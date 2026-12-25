@@ -168,7 +168,7 @@ input{width:190px;font-family:'JetBrains Mono',monospace}
  background:#070c17;border:1px solid rgba(148,163,184,.24);font-size:.76rem;font-weight:700;color:#e2e8f0}
 .fleet-chip.done{opacity:.38;text-decoration:line-through;border-color:#334155}
 .fleet-dots{display:inline-flex;gap:2.5px}
-.fleet-dots i{display:block;width:6px;height:6px;border-radius:1.5px;background:#38bdf8}
+.fleet-dots i{display:block;width:6px;height:6px;border-radius:1.5px;background:#22c55e}
 .fleet-chip.enemy-chip .fleet-dots i{background:#f43f5e}
 .fleet-chip.done .fleet-dots i{background:#64748b}
 
@@ -239,7 +239,7 @@ input{width:190px;font-family:'JetBrains Mono',monospace}
 .fleet-mini{display:flex;flex-direction:column;gap:4px;margin:2px 0 8px;align-items:center}
 .fleet-mini-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .mini-ship{display:inline-flex;gap:2.5px;padding:2px 4px;border-radius:5px;background:#070c17;border:1px solid rgba(148,163,184,.22)}
-.mini-ship i{display:block;width:7px;height:7px;border-radius:1.5px;background:#38bdf8}
+.mini-ship i{display:block;width:7px;height:7px;border-radius:1.5px;background:#22c55e}
 .mini-ship.enemy i{background:#64748b}
 .mini-ship.hit{border-color:#f43f5e;animation:hitBlink 1.05s ease-in-out infinite}
 .mini-ship.hit i.dmg{background:#f43f5e}
@@ -284,6 +284,13 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
 #avatarRow button{font-size:1.5rem;padding:4px 8px}#avatarRow button.active{border:2px solid #fde047}
 #versus em{font-style:normal;font-weight:900;color:#fbbf24}
 .news{font-weight:900;font-size:1.15rem;color:#fde047;margin-bottom:10px}
+  .dock-ship{border-color:#22c55e!important;background:rgba(34,197,94,.18)!important}
+  #duelPopup{position:fixed;inset:0;z-index:50;display:flex;justify-content:center;align-items:flex-start;padding:14vh 16px;background:rgba(3,7,18,.85)}
+  #duelPopup.hide{display:none}
+  #duelPopup .pop{width:min(420px,100%);padding:26px;border-radius:24px;text-align:center;background:#0f172a;border:2px solid #fde047;box-shadow:0 0 40px rgba(250,204,21,.35)}
+  #duelPopup .emoji{font-size:3.6rem}#duelPopup h2{margin:6px 0;font-size:1.8rem;color:#fde047}
+  #duelPopup.lost .pop{border-color:#38bdf8;box-shadow:0 0 40px rgba(56,189,248,.3)}#duelPopup.lost h2{color:#7dd3fc}
+  #duelPopup button{margin:6px}
 </style></head><body>
 
 <section id="menu">
@@ -298,6 +305,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
   <div id="profileEdit" class="hide">
     <input id="nameInput" maxlength="16" placeholder="Tu nombre o apodo" aria-label="Tu nombre">
     <div id="avatarRow"></div>
+    <button type="button" id="resetProfile">Reiniciar mi progreso</button>
   </div>
   <h1 class="hero-title">Barquitos <span>Cartesianos</span></h1>
   <p class="hero-sub">Aprende las coordenadas (x, y) en batallas navales</p>
@@ -390,7 +398,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     <button id="back">← Menú</button>
     <div class="topbar-right">
       <span class="quad-hint hide" id="quadHint"></span>
-      <button type="button" id="guideBtn" class="toggle-btn">Cuadrantes</button>
+      <button type="button" id="guideBtn" class="toggle-btn hide">Cuadrantes</button>
       <button type="button" id="soundBtn" class="toggle-btn on">Sonido</button>
       <button type="button" id="duelUndo" class="hide">Deshacer disparo</button>
       <span class="mode-tag" id="modeTag"></span>
@@ -422,6 +430,10 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     <button id="start" class="primary">Empezar la batalla</button>
   </div>
 
+  <div id="duelPopup" class="hide" role="dialog" aria-modal="true" aria-labelledby="popTitle">
+    <div class="pop"><div class="emoji" id="popEmoji"></div><h2 id="popTitle"></h2><p id="popText"></p>
+      <button type="button" class="primary" id="popAgain">Revancha</button><button type="button" id="popClose">Ver los planos</button><button type="button" id="popMenu">Volver al menú</button></div>
+  </div>
   <form class="bar" id="fire">
     <input id="coord" placeholder="(x, y)" aria-label="Coordenadas (x, y)" autocomplete="off">
     <button id="send" class="primary">Disparar</button>
@@ -571,7 +583,6 @@ function loadPrefs(){
     const raw=localStorage.getItem(PREFS_KEY);
     if(raw){
       const p=JSON.parse(raw);
-      if(typeof p.guideOn==='boolean')guideOn=p.guideOn;
       if(typeof p.soundOn==='boolean')soundOn=p.soundOn;
     }
   }catch(_){}
@@ -938,7 +949,7 @@ function draw(id,fleet,shots,show,hover,lastShot){
     if(!show&&!down)continue;
     const [a,b]=s[0],[c,d]=s[s.length-1];
     const cls=touched?' class="ship-hit-blink"':'';
-    const col=down?'#f43f5e':(touched?'#fb7185':'#38bdf8');
+    const col=down?'#f43f5e':(touched?'#fb7185':'#22c55e');
     h+=`<line${cls} x1="${px(a)}" y1="${py(b)}" x2="${px(c)}" y2="${py(d)}" stroke="${col}" stroke-width="${down?15:13}" stroke-linecap="round" opacity="${down?.78:.72}"/>`;
   }
 
@@ -979,7 +990,7 @@ function draw(id,fleet,shots,show,hover,lastShot){
     });
   }
 
-  if(id==='enemy'&&(phase==='battle'||phase==='learn')&&!busy&&typingGuide){
+  if(id===(duel&&turn!==me?'mine':'enemy')&&(phase==='battle'||phase==='learn')&&!busy&&typingGuide){
     h+=drawTypingPreview(typingGuide,phase==='learn'?'#2dd4bf':'#fbbf24');
   }
   if(id==='mine'&&phase==='setup'&&typingGuide){
@@ -1023,7 +1034,7 @@ function draw(id,fleet,shots,show,hover,lastShot){
         }
       }
       h+=drawGuides(x,y,'#fbbf24');
-    }else if(id==='enemy'&&phase==='battle'&&!busy){
+    }else if(id==='enemy'&&phase==='battle'&&!busy&&!(duel&&turn!==me)){
       const already=myShots.has(key(x,y));
       const stroke=already?'#94a3b8':'#38bdf8';
       h+=drawGuides(x,y,stroke);
@@ -1064,7 +1075,7 @@ function render(){
   $('enemyTitle').textContent=isLearn?'Barco objetivo en el plano':'Flota enemiga';
   $('learnBar').classList.toggle('hide',!isLearn);
   $('setup').classList.toggle('hide',!setup);
-  $('fire').classList.toggle('hide',!(phase==='battle'||isLearn||setup));
+  $('fire').classList.toggle('hide',!(phase==='battle'||isLearn));
   const hideEnemy=setup||(phase==='end'&&learnDone);
   const hideMine=isLearn||(phase==='end'&&learnDone);
   $('enemyPanel').classList.toggle('hide',hideEnemy);
@@ -1194,7 +1205,7 @@ const face=(icon,color,crown)=>`<span class="face" style="border-color:${color};
 const myFace=()=>face(profile.avatar,AURAS[profile.level-1],profile.crown);
 const myName=()=>esc(profile.name||'Jugador');
 function renderProfile(){
-  $('profileChip').innerHTML=`${myFace()}<b>${myName()}</b><span>${profile.crown?'Corona conseguida':`Nivel ${profile.level} de 10 · gana para subir`}</span>`;
+  $('profileChip').innerHTML=`${myFace()}<b>${myName()}</b><span>${profile.crown?'Corona conseguida':`Nivel ${profile.level} de 10 · gana en ${planeName(profile.level)} para subir`}</span>`;
   document.querySelectorAll('[data-avatar]').forEach(b=>b.classList.toggle('active',b.dataset.avatar===profile.avatar));
 }
 function renderVersus(){
@@ -1202,7 +1213,10 @@ function renderVersus(){
   $('versus').classList.toggle('hide',phase==='learn');
   $('versus').innerHTML=`${myFace()}<b>${myName()}</b><em>VS</em>${rival}`;
 }
+const planeFor=level=>level>=7?-10:(level>=4?-5:0);
+const planeName=level=>({0:'cualquier plano',[-5]:'−5 a 5 o −10 a 10',[-10]:'−10 a 10'})[planeFor(level)];
 function levelUp(){
+  if(MIN>planeFor(profile.level))return `Victoria, pero para subir de nivel tienes que ganar en ${planeName(profile.level)}.`;
   if(profile.level<10){profile.level++;saveProfile();return `⬆️ Subes al nivel ${profile.level}. Nueva aura.`;}
   if(!profile.crown){profile.crown=true;saveProfile();return '👑 ¡Has conseguido la corona!';}
   return '👑 Defiendes la corona.';
@@ -1573,7 +1587,9 @@ function seeded(text){
   for(const c of text){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}
   return ()=>{h=(h+0x6D2B79F5)|0;let t=Math.imul(h^(h>>>15),1|h);t^=t+Math.imul(t^(t>>>7),61|t);return((t^(t>>>14))>>>0)/4294967296;};
 }
-function startDuel(player){
+let duelStarter=1;
+const nextCode=c=>c.slice(0,2)+(1000+(+c.slice(2)-1000+1)%9000);
+function startDuel(player,starter=1){
   const found=$('duelCode').value.trim().toUpperCase().match(/^([ABC])\s*-?\s*(\d{4})$/);
   if(!found){$('duelError').textContent='Escribe el código completo, como B-4821, o pulsa «Crear código».';return;}
   const code=`${found[1]}-${found[2]}`;
@@ -1583,7 +1599,7 @@ function startDuel(player){
   const real=Math.random;let one,two;
   try{Math.random=seeded(`${code}|${MIN}|${MAX}`);one=randomFleet();two=randomFleet();}
   finally{Math.random=real;}
-  duel=true;me=player;turn=1;duelCodeText=code;duelLog=[];phase='battle';
+  duel=true;me=player;duelStarter=starter;turn=starter;duelCodeText=code;duelLog=[];phase='battle';
   mine=me===1?one:two;enemy=me===1?two:one;
   showDuelScreen(false);$('duelUndo').classList.remove('hide');
   $('menu').classList.add('hide');$('game').classList.remove('hide');
@@ -1618,12 +1634,22 @@ function duelShot(x,y){
   pushSideFeed(own?'mine':'enemy',own?profile.avatar:'🧑',x,y,res);
   if(res==='agua')turn=3-turn;
   if(allSunk(fleet,shots)){
-    phase='end';render();
+    phase='end';typingGuide=null;render();showDuelResult(own);
     return say(text+(own?'🏆 ¡Has ganado!':'Ha hundido toda tu flota.')+' Enseñaos las pantallas para comprobarlo.');
   }
   render();sayTurn(text);
   $('coord').focus({preventScroll:true});
   $(turn===me?'enemyPanel':'minePanel').scrollIntoView?.({block:'nearest',behavior:'smooth'});
+}
+function showDuelResult(won){
+  $('popEmoji').textContent=won?'🏆':'🌊';
+  $('popTitle').textContent=won?'¡Enhorabuena, has ganado!':'Has perdido';
+  $('popText').textContent=won?'Has hundido toda la flota de tu compañero.':'Tu compañero ha hundido toda tu flota. ¡A por la revancha!';
+  $('duelPopup').classList.toggle('lost',!won);$('duelPopup').classList.remove('hide');
+  $('popAgain').textContent=`Revancha (${nextCode(duelCodeText)})`;
+  $('popText').textContent+=` En la revancha empieza el jugador ${3-duelStarter}: pulsadla los dos.`;
+  $('popAgain').focus({preventScroll:true});
+  if(won)sfxWin();else sfxLose();
 }
 function duelUndo(){
   const last=duelLog.pop();
@@ -1635,6 +1661,7 @@ function duelUndo(){
 }
 
 function reset(){
+  $('duelPopup').classList.add('hide');
   duel=false;$('duelInfo').classList.add('hide');$('duelUndo').classList.add('hide');
   clearTimeout(timer);mine=[];enemy=[];myShots=new Set();cpuShots=new Set();
   aiTargets=[];aiHits=[];hoverCell=null;typingGuide=null;lastMyShot=null;lastCpuShot=null;historyStack=[];
@@ -1646,6 +1673,13 @@ function reset(){
 $('startLearn').onclick=startLearnMode;
 $('avatarRow').innerHTML=AVATARS.map(a=>`<button type="button" data-avatar="${a}" aria-label="Avatar ${a}">${a}</button>`).join('');
 $('nameInput').value=profile.name;
+let resetArmed=0;
+$('resetProfile').onclick=()=>{
+  if(Date.now()-resetArmed>4000){resetArmed=Date.now();$('resetProfile').textContent='¿Seguro? Pulsa otra vez';
+    setTimeout(()=>{$('resetProfile').textContent='Reiniciar mi progreso';},4000);return;}
+  resetArmed=0;profile={name:'',avatar:'🦊',level:1,crown:false};saveProfile();
+  $('nameInput').value='';$('resetProfile').textContent='Reiniciar mi progreso';renderProfile();
+};
 $('editProfile').onclick=()=>$('profileEdit').classList.toggle('hide');
 $('nameInput').oninput=()=>{profile.name=$('nameInput').value.trim();saveProfile();renderProfile();};
 document.querySelectorAll('[data-avatar]').forEach(b=>b.onclick=()=>{profile.avatar=b.dataset.avatar;saveProfile();renderProfile();});
@@ -1663,6 +1697,14 @@ document.querySelectorAll('[data-player]').forEach(b=>b.onclick=()=>startDuel(+b
 $('duelNew').onclick=()=>{const letter={'0,10':'A','-5,5':'B','-10,10':'C'}[$('duelPlane').value];
   $('duelCode').value=`${letter}-${1000+Math.floor(Math.random()*9000)}`;$('duelError').textContent='';};
 $('duelUndo').onclick=duelUndo;
+$('duelPlane').onchange=()=>{if($('duelCode').value.trim())$('duelNew').click();};
+$('duelCode').addEventListener('input',()=>{
+  const plane={A:'0,10',B:'-5,5',C:'-10,10'}[$('duelCode').value.trim().charAt(0).toUpperCase()];
+  if(plane)$('duelPlane').value=plane;
+});
+$('popAgain').onclick=()=>{$('duelCode').value=nextCode(duelCodeText);startDuel(me,3-duelStarter);};
+$('popClose').onclick=()=>$('duelPopup').classList.add('hide');
+$('popMenu').onclick=()=>{$('duelPopup').classList.add('hide');$('back').click();};
 document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{
   MIN=+b.dataset.min;MAX=+(b.dataset.max||10);FLEET=MIN===-10?BIG_FLEET:CLASSIC_FLEET;reset();$('menu').classList.add('hide');$('game').classList.remove('hide');render();
 });

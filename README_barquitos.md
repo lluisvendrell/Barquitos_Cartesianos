@@ -12,7 +12,17 @@ El juego de hundir la flota en el plano de coordenadas. Los barcos se sitúan en
 | Plano de −10 a 10 | Cuatro cuadrantes, el plano más grande |
 | Contra un compañero | Dos pantallas, con los disparos dichos en voz alta |
 
-La máquina tiene tres niveles: Tranquila, Táctica y Veterana.
+## Perfil y niveles
+
+Cada jugador elige nombre y avatar. La máquina es un robot 🤖. Cada victoria contra ella sube un nivel, con un aura nueva, y ganar en el nivel 10 da la corona. A más nivel, la máquina juega con más estrategia.
+
+| Nivel | Para subir hay que ganar en |
+|---|---|
+| 1 a 3 | Cualquier plano |
+| 4 a 6 | −5 a 5 o −10 a 10 |
+| 7 a 10 | −10 a 10 |
+
+**Reiniciar mi progreso** (en Editar perfil) sirve para dispositivos compartidos.
 
 ## Reglas
 
@@ -37,6 +47,8 @@ La máquina tiene tres niveles: Tranquila, Táctica y Veterana.
 5. Se ilumina el plano que está esperando un dato.
 
 Comparad siempre el **turno** y el número de **control**: deben ser iguales en las dos pantallas. Si no lo son, pulsad **Deshacer disparo**.
+
+Al terminar, una ventana dice quién ha ganado. **Ver los planos** muestra las dos flotas para resolver dudas. **Revancha** pasa al código siguiente y cambia quién empieza: deben pulsarla los dos.
 
 Las flotas se colocan solas a partir del código. No es un sistema a prueba de trampas.
 
