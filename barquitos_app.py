@@ -291,6 +291,12 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
   #duelPopup .emoji{font-size:3.6rem}#duelPopup h2{margin:6px 0;font-size:1.8rem;color:#fde047}
   #duelPopup.lost .pop{border-color:#38bdf8;box-shadow:0 0 40px rgba(56,189,248,.3)}#duelPopup.lost h2{color:#7dd3fc}
   #duelPopup button{margin:6px}
+  #levelPath{margin:6px auto 16px;text-align:center}#levelPath small{color:#94a3b8}
+  .steps{display:flex;gap:5px;justify-content:center;margin-bottom:6px}
+  .step{display:grid;place-items:center;flex:0 1 34px;aspect-ratio:1;min-width:0;border-radius:9px;border:2px solid #334155;color:#94a3b8;font-weight:800;font-size:.85rem}
+  .step.done{background:var(--c,#fde047);border-color:var(--c,#fde047);color:#0f172a}
+  .step.now{border-color:var(--c);color:#fff;box-shadow:0 0 14px var(--c)}
+  .accuracy{display:block;margin-top:10px;color:#e0f2fe;font-weight:700}
 </style></head><body>
 
 <section id="menu">
@@ -302,6 +308,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     </svg>
   </div>
   <div class="profile-bar"><div id="profileChip"></div><button type="button" id="editProfile">Editar perfil</button></div>
+  <div id="levelPath" aria-label="Camino de niveles"></div>
   <div id="profileEdit" class="hide">
     <input id="nameInput" maxlength="16" placeholder="Tu nombre o apodo" aria-label="Tu nombre">
     <div id="avatarRow"></div>
@@ -1191,13 +1198,14 @@ function showSummary(won,isLearnDone=false){
 const PROFILE_KEY='barquitos_profile';
 const AVATARS=['🦊','🐼','🦉','🐱','🐸','🐯','🐰','🐵'];
 const AURAS=['#38bdf8','#2dd4bf','#4ade80','#a3e635','#facc15','#fb923c','#fb7185','#e879f9','#a78bfa','#fde047'];
-let profile={name:'',avatar:'🦊',level:1,crown:false};
+let profile={name:'',avatar:'🦊',level:1,crown:false,best:{}};
 try{
   const p=JSON.parse(localStorage.getItem(PROFILE_KEY))||{};
   if(typeof p.name==='string')profile.name=p.name.slice(0,16);
   if(AVATARS.includes(p.avatar))profile.avatar=p.avatar;
   if(Number.isInteger(p.level)&&p.level>=1&&p.level<=10)profile.level=p.level;
   profile.crown=p.crown===true;
+  if(p.best&&typeof p.best==='object')for(const k of ['0','-5','-10'])if(Number.isFinite(p.best[k]))profile.best[k]=p.best[k];
 }catch(_){}
 const saveProfile=()=>{try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch(_){}};
 const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1206,6 +1214,10 @@ const myFace=()=>face(profile.avatar,AURAS[profile.level-1],profile.crown);
 const myName=()=>esc(profile.name||'Jugador');
 function renderProfile(){
   $('profileChip').innerHTML=`${myFace()}<b>${myName()}</b><span>${profile.crown?'Corona conseguida':`Nivel ${profile.level} de 10 · gana en ${planeName(profile.level)} para subir`}</span>`;
+  const cell=i=>{const n=i+1,done=profile.crown||n<profile.level,now=!profile.crown&&n===profile.level;
+    return `<span class="step${done?' done':''}${now?' now':''}" style="--c:${AURAS[i]}" title="Nivel ${n}">${done?'✓':n}</span>`;};
+  $('levelPath').innerHTML=`<div class="steps">${AURAS.map((_,i)=>cell(i)).join('')}<span class="step crown${profile.crown?' done':''}">👑</span></div>
+    <small>1–3: cualquier plano · 4–6: −5 a 5 o −10 a 10 · 7–10: −10 a 10</small>`;
   document.querySelectorAll('[data-avatar]').forEach(b=>b.classList.toggle('active',b.dataset.avatar===profile.avatar));
 }
 function renderVersus(){
@@ -1222,6 +1234,27 @@ function levelUp(){
   return '👑 Defiendes la corona.';
 }
 
+function showMachineResult(won,news){
+  const crowned=won&&news.startsWith('👑 ¡Has conseguido');
+  $('popEmoji').innerHTML=crowned?'👑':(won?'🏆':'🤖');
+  $('popTitle').textContent=crowned?'¡La corona es tuya!':(won?'¡Enhorabuena, has ganado!':'Gana la máquina');
+  $('popText').innerHTML=won?`${myFace()}<br>${news}`:`Sigues en el nivel ${profile.level}. ¡A por la revancha!`;
+  $('popAgain').textContent='Otra partida';
+  $('duelPopup').classList.toggle('lost',!won);$('duelPopup').classList.remove('hide');
+  $('popAgain').focus({preventScroll:true});
+}
+
+// la marca personal solo cuenta en partidas ganadas, y por separado en cada plano
+function accuracyReport(won){
+  const shots=myShots.size;
+  const hits=[...myShots].filter(k=>{const [x,y]=k.split(',').map(Number);return shipAt(enemy,x,y);}).length;
+  const pct=shots?Math.round(100*hits/shots):0;
+  const before=profile.best[MIN];
+  let record=before===undefined?'':` · Tu mejor marca: ${before} %`;
+  if(won&&(before===undefined||pct>before)){profile.best[MIN]=pct;saveProfile();record=before===undefined?' · Primera marca guardada':` · ¡Nueva marca! (antes ${before} %)`;}
+  return `🎯 ${hits} aciertos en ${shots} disparos: ${pct} % de precisión${record}`;
+}
+
 function end(text,won){
   const news=won?levelUp():'';
   phase='end';hoverCell=null;typingGuide=null;busy=false;
@@ -1231,6 +1264,10 @@ function end(text,won){
   renderProfile();
   render();
   say(news?`${text} ${news}`:text);
+  const report=accuracyReport(won);
+  $('summaryCard').insertAdjacentHTML('beforeend',`<p class="accuracy">${report}</p>`);
+  showMachineResult(won,news);
+  $('popText').insertAdjacentHTML('beforeend',`<span class="accuracy">${report}</span>`);
   if(won)sfxWin();else sfxLose();
 }
 
@@ -1677,7 +1714,7 @@ let resetArmed=0;
 $('resetProfile').onclick=()=>{
   if(Date.now()-resetArmed>4000){resetArmed=Date.now();$('resetProfile').textContent='¿Seguro? Pulsa otra vez';
     setTimeout(()=>{$('resetProfile').textContent='Reiniciar mi progreso';},4000);return;}
-  resetArmed=0;profile={name:'',avatar:'🦊',level:1,crown:false};saveProfile();
+  resetArmed=0;profile={name:'',avatar:'🦊',level:1,crown:false,best:{}};saveProfile();
   $('nameInput').value='';$('resetProfile').textContent='Reiniciar mi progreso';renderProfile();
 };
 $('editProfile').onclick=()=>$('profileEdit').classList.toggle('hide');
@@ -1702,7 +1739,9 @@ $('duelCode').addEventListener('input',()=>{
   const plane={A:'0,10',B:'-5,5',C:'-10,10'}[$('duelCode').value.trim().charAt(0).toUpperCase()];
   if(plane)$('duelPlane').value=plane;
 });
-$('popAgain').onclick=()=>{$('duelCode').value=nextCode(duelCodeText);startDuel(me,3-duelStarter);};
+$('popAgain').onclick=()=>{
+  if(!duel){reset();render();return;}
+  $('duelCode').value=nextCode(duelCodeText);startDuel(me,3-duelStarter);};
 $('popClose').onclick=()=>$('duelPopup').classList.add('hide');
 $('popMenu').onclick=()=>{$('duelPopup').classList.add('hide');$('back').click();};
 document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{
