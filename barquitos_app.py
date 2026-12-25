@@ -354,7 +354,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
       <span class="mode-badge">Modo principal</span>
       <div class="mode-icon" aria-hidden="true">👑</div>
       <b>Aventura</b>
-      <small>Sube 10 niveles hasta la corona. Cada vez más difícil.</small>
+      <small>Sube tu nivel ganando batallas</small>
       <span class="mode-pill" id="advLevel"></span>
     </button>
     <button class="mode-card rose" id="duelCard">
@@ -365,7 +365,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
         </svg>
       </div>
       <b>Contra un compañero</b>
-      <small>Dos pantallas con el mismo código. Los disparos se dicen en voz alta</small>
+      <small>Dos pantallas con el mismo código<b>Los disparos se dicen en voz alta</small>
       <span class="mode-pill">2 jugadores</span>
     </button>
     <button class="mode-card teal" id="startLearn">
