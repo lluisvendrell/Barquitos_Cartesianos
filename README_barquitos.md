@@ -1,0 +1,56 @@
+# Barquitos Cartesianos
+
+El juego de hundir la flota en el plano de coordenadas. Los barcos se sitúan en las intersecciones y cada disparo es un punto (x, y): primero la horizontal y después la vertical.
+
+## Modos
+
+| Modo | Para qué sirve |
+|---|---|
+| Modo Aprendizaje | 10 barcos objetivo para practicar coordenadas. Al final resume los errores: x e y cambiadas, signos y otros |
+| Plano de 0 a 10 | Partida contra la máquina con números positivos |
+| Plano de −5 a 5 | Cuatro cuadrantes, con puntos más separados |
+| Plano de −10 a 10 | Cuatro cuadrantes, el plano más grande |
+| Contra un compañero | Dos pantallas, con los disparos dichos en voz alta |
+
+La máquina tiene tres niveles: Tranquila, Táctica y Veterana.
+
+## Reglas
+
+- Los barcos van en horizontal o vertical y **no pueden tocarse**, ni en diagonal.
+- **Quien toca un barco vuelve a disparar** hasta que falle.
+- Al hundir un barco, los puntos de alrededor se marcan como agua.
+- Gana quien hunde antes toda la flota contraria.
+
+## Flota (10 barcos)
+
+| Plano | Puntos por barco |
+|---|---|
+| 0 a 10 y −5 a 5 | 4 · 3 · 3 · 2 · 2 · 2 · 1 · 1 · 1 · 1 |
+| −10 a 10 | 5 · 4 · 4 · 3 · 3 · 3 · 2 · 2 · 2 · 2 |
+
+## Jugar en pareja
+
+1. El primer jugador elige el plano y pulsa **Crear código** (por ejemplo, B-4821).
+2. El segundo escribe el mismo código. Cada uno elige un jugador distinto, 1 o 2.
+3. Empieza el jugador 1. Dice el punto en voz alta y lo marca en **Tus disparos**.
+4. El otro lo marca en **Tu flota** y lee la respuesta: agua, tocado o tocado y hundido.
+5. Se ilumina el plano que está esperando un dato.
+
+Comparad siempre el **turno** y el número de **control**: deben ser iguales en las dos pantallas. Si no lo son, pulsad **Deshacer disparo**.
+
+Las flotas se colocan solas a partir del código. No es un sistema a prueba de trampas.
+
+## Controles
+
+- Colocar barcos: tocar el plano o arrastrarlos. Tocar un barco lo gira y Mayús + clic lo quita. **R** cambia la orientación.
+- Disparar: tocar un punto o escribir sus coordenadas. En pantalla táctil, confirmar con **Disparar**.
+- Teclado: flechas para mover la mira y **Enter** para disparar. Con la flota completa, **Enter** empieza la partida.
+
+## Cómo ejecutarlo
+
+```bash
+pip install streamlit
+streamlit run barquitos_app.py
+```
+
+Las preferencias y las estadísticas se guardan en el navegador de cada dispositivo.

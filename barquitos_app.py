@@ -1,0 +1,1641 @@
+import streamlit as st
+import streamlit.components.v1 as components
+
+st.set_page_config(page_title="Barquitos Cartesianos", page_icon="🚢", layout="wide")
+st.markdown("""<style>
+.stApp{background:#060913}header,footer,#MainMenu{display:none!important}
+.block-container{padding:0!important;max-width:100%!important}
+</style>""", unsafe_allow_html=True)
+
+html_code = r"""<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&family=JetBrains+Mono:wght@700&display=swap');
+*{box-sizing:border-box;font-family:'Outfit',system-ui,sans-serif}
+body{margin:0;min-height:100vh;padding:18px 16px 28px;color:#f8fafc;text-align:center;
+ background:radial-gradient(circle at 50% 8%,#142142 0%,#060913 72%) fixed #060913}
+
+/* --- HERO / INICIO (estilo Make 24) --- */
+#menu{max-width:940px;margin:14px auto 0;padding:8px 0}
+.logo{width:76px;height:76px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;
+ background:linear-gradient(145deg,#fde047,#f59e0b);
+ border:2px solid #fef08a;
+ box-shadow:0 0 32px rgba(251,191,36,.32),inset 0 2px 6px rgba(255,255,255,.35)}
+.hero-title{margin:0;font-size:2.4rem;font-weight:900;letter-spacing:-.02em;color:#ffffff}
+.hero-title span{color:#fbbf24}
+.hero-sub{color:#94a3b8;margin:8px auto 18px;max-width:560px;font-size:1rem;line-height:1.45}
+
+/* Barra de ajustes en inicio */
+.prefs-bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;
+ margin:0 auto 20px;padding:10px 14px;max-width:740px;border-radius:16px;
+ background:rgba(13,19,34,.85);border:1px solid rgba(148,163,184,.22)}
+.prefs-group{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;color:#cbd5e1;font-weight:700}
+.seg{display:inline-flex;background:#070c17;border:1px solid #334155;border-radius:10px;padding:2px;gap:2px}
+.seg button{padding:5px 10px;border:none;border-radius:8px;background:transparent;color:#94a3b8;font-size:.78rem;font-weight:700}
+.seg button.active{background:#1d4ed8;color:#fff;box-shadow:0 0 12px rgba(56,189,248,.3)}
+.toggle-btn{padding:6px 11px;font-size:.78rem;border-radius:10px;border:1px solid #334155;background:#070c17;color:#cbd5e1}
+.toggle-btn.on{border-color:#38bdf8;color:#e0f2fe;background:rgba(56,189,248,.16)}
+
+/* Estadísticas locales */
+.stats-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px auto 0;max-width:760px}
+.stat-pill{padding:6px 12px;border-radius:999px;background:rgba(13,19,34,.9);
+ border:1px solid rgba(148,163,184,.2);font-size:.78rem;color:#cbd5e1;font-weight:700}
+.stat-pill b{color:#fbbf24}
+
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:18px;justify-content:center}
+.mode-card{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;
+ padding:26px 20px 22px;border-radius:20px;cursor:pointer;color:#f8fafc;
+ transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+ text-decoration:none}
+.mode-card:hover{transform:translateY(-4px)}
+.mode-card.teal{
+ background:linear-gradient(180deg,rgba(13,148,136,.5) 0%,rgba(9,31,38,.96) 100%);
+ border:1.5px solid #2dd4bf;
+ box-shadow:0 10px 28px rgba(45,212,191,.16)}
+.mode-card.teal:hover{box-shadow:0 14px 34px rgba(45,212,191,.32);border-color:#99f6e4}
+.mode-card.blue{
+ background:linear-gradient(180deg,rgba(29,78,216,.55) 0%,rgba(13,25,52,.95) 100%);
+ border:1.5px solid #38bdf8;
+ box-shadow:0 10px 28px rgba(14,165,233,.18)}
+.mode-card.blue:hover{box-shadow:0 14px 34px rgba(56,189,248,.32);border-color:#7dd3fc}
+.mode-card.purple{
+ background:linear-gradient(180deg,rgba(109,40,217,.52) 0%,rgba(23,19,48,.95) 100%);
+ border:1.5px solid #a855f7;
+ box-shadow:0 10px 28px rgba(168,85,247,.16)}
+.mode-card.purple:hover{box-shadow:0 14px 34px rgba(168,85,247,.32);border-color:#d8b4fe}
+
+.mode-badge{position:absolute;top:14px;right:14px;font-size:.66rem;font-weight:900;
+ letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+.mode-card.teal .mode-badge{background:#2dd4bf;color:#042f2e}
+.mode-card.blue .mode-badge{background:#fbbf24;color:#0f172a}
+.mode-card.purple .mode-badge{background:#c084fc;color:#1e1b4b}
+
+.mode-icon{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;
+ margin:6px 0 12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.mode-card b{display:block;font-size:1.22rem;font-weight:900;margin-bottom:6px;letter-spacing:-.01em}
+.mode-card small{color:#cbd5e1;font-size:.87rem;line-height:1.4;min-height:2.6em}
+.mode-pill{margin-top:14px;font-size:.76rem;font-weight:700;padding:5px 12px;border-radius:999px;
+ background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#e2e8f0}
+
+/* --- BOTONES / INPUTS --- */
+.row{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:flex-start}
+button,input{font-size:.9rem;font-weight:700;border-radius:12px;border:1px solid #334155;background:#172138;color:#f8fafc;padding:9px 14px}
+button{cursor:pointer}button:hover{border-color:#38bdf8}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.primary{background:linear-gradient(135deg,#1d4ed8,#0369a1);border-color:#7dd3fc}
+.teal-btn{background:linear-gradient(135deg,#0d9488,#0f766e);border-color:#5eead4}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+input{width:190px;font-family:'JetBrains Mono',monospace}
+.kbd-hint{font-size:.76rem;color:#94a3b8;margin:2px 0 8px}
+.kbd-hint kbd{background:#0f172a;border:1px solid #334155;border-radius:5px;padding:1px 5px;color:#e2e8f0;font-family:'JetBrains Mono',monospace;font-size:.72rem}
+
+/* --- JUEGO / PANELES ILUMINADOS --- */
+#game{max-width:1020px;margin:0 auto}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.topbar-right{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.mode-tag{font-size:.78rem;font-weight:900;padding:5px 11px;border-radius:999px;
+ background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);color:#7dd3fc;text-transform:uppercase;letter-spacing:.05em}
+.quad-hint{font-size:.78rem;font-weight:700;padding:5px 11px;border-radius:999px;min-height:28px;
+ background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35);color:#fde047}
+#status{font-weight:900;font-size:1.05rem;min-height:1.5em;margin:6px 0 6px;color:#fde047}
+
+/* Barra de progreso del modo aprendizaje */
+.learn-bar{max-width:540px;margin:6px auto 10px;padding:10px 14px;border-radius:14px;
+ background:rgba(13,148,136,.14);border:1px solid rgba(45,212,191,.4)}
+.learn-top{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;font-weight:700;color:#99f6e4;margin-bottom:6px}
+.learn-progress{height:7px;border-radius:999px;background:#07191d;overflow:hidden}
+.learn-progress i{display:block;height:100%;background:linear-gradient(90deg,#2dd4bf,#fbbf24);transition:width .25s ease}
+.learn-mission{font-size:.94rem;color:#f8fafc;margin-top:8px;font-weight:700}
+
+/* Tarjeta resumen de fin de partida */
+.summary-card{max-width:580px;margin:10px auto 14px;padding:16px 18px;border-radius:18px;
+ background:linear-gradient(160deg,rgba(15,23,42,.98),rgba(23,37,84,.9));
+ border:1.5px solid #fbbf24;box-shadow:0 0 28px rgba(251,191,36,.22)}
+.summary-card h3{margin:0 0 10px;font-size:1.25rem;color:#fff}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:12px}
+.summary-box{background:#070c17;border:1px solid rgba(148,163,184,.22);border-radius:12px;padding:8px}
+.summary-box b{display:block;font-size:1.2rem;color:#38bdf8}
+.summary-box small{color:#94a3b8;font-size:.75rem}
+
+.panel{width:min(470px,100%);background:#0d1322;border:1.5px solid rgba(148,163,184,.22);
+ border-radius:20px;padding:12px;transition:border-color .25s ease,box-shadow .25s ease,opacity .25s ease}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;padding:0 4px}
+.panel-head h2{margin:0;font-size:1rem;font-weight:900;display:flex;align-items:center;gap:8px}
+.turn-dot{width:9px;height:9px;border-radius:50%;background:#475569;display:inline-block;transition:background .2s,box-shadow .2s}
+.fleet-count{font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px;
+ background:rgba(15,23,42,.9);border:1px solid rgba(148,163,184,.25);color:#cbd5e1}
+
+/* Estado iluminado cuando te toca disparar (enemigo) */
+.panel.active-enemy{
+ border-color:#38bdf8;
+ box-shadow:0 0 0 2px rgba(56,189,248,.35),0 0 30px rgba(56,189,248,.32);
+ opacity:1}
+.panel.active-enemy .turn-dot{background:#38bdf8;box-shadow:0 0 10px #38bdf8}
+.panel.active-enemy h2{color:#e0f2fe}
+
+/* Estado iluminado cuando te disparan o colocas (tu flota) */
+.panel.active-mine{
+ border-color:#fbbf24;
+ box-shadow:0 0 0 2px rgba(251,191,36,.32),0 0 30px rgba(251,191,36,.28);
+ opacity:1}
+.panel.active-mine .turn-dot{background:#fbbf24;box-shadow:0 0 10px #fbbf24}
+.panel.active-mine h2{color:#fef3c7}
+
+/* Panel modo aprendizaje */
+.panel.active-learn{
+ border-color:#2dd4bf;
+ box-shadow:0 0 0 2px rgba(45,212,191,.35),0 0 30px rgba(45,212,191,.28);
+ opacity:1}
+.panel.active-learn .turn-dot{background:#2dd4bf;box-shadow:0 0 10px #2dd4bf}
+.panel.active-learn h2{color:#ccfbf1}
+
+.panel.dim{opacity:.72}
+
+@keyframes flashHit{0%{box-shadow:0 0 0 3px #f43f5e,0 0 40px rgba(244,63,94,.65)}100%{}}
+@keyframes flashWater{0%{box-shadow:0 0 0 3px #fbbf24,0 0 34px rgba(251,191,36,.5)}100%{}}
+.panel.flash-hit{animation:flashHit .45s ease-out}
+.panel.flash-water{animation:flashWater .45s ease-out}
+
+@keyframes pulseRing{
+  0%{r:9;opacity:.95;stroke-width:2.8}
+  100%{r:17;opacity:0;stroke-width:1.2}
+}
+.last-ring{animation:pulseRing 1.35s ease-out infinite;pointer-events:none}
+
+.fleet-bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 8px}
+.fleet-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;
+ background:#070c17;border:1px solid rgba(148,163,184,.24);font-size:.76rem;font-weight:700;color:#e2e8f0}
+.fleet-chip.done{opacity:.38;text-decoration:line-through;border-color:#334155}
+.fleet-dots{display:inline-flex;gap:2.5px}
+.fleet-dots i{display:block;width:6px;height:6px;border-radius:1.5px;background:#38bdf8}
+.fleet-chip.enemy-chip .fleet-dots i{background:#f43f5e}
+.fleet-chip.done .fleet-dots i{background:#64748b}
+
+/* --- DOCK DE BARCOS ARRASTRABLES (LATERAL EN COLOCACIÓN) --- */
+.stage-wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:flex-start;margin:10px auto 12px;max-width:1260px}
+.stage-wrap.is-setup .row{flex:1 1 470px;max-width:500px;margin:0}
+.stage-wrap:not(.is-setup) .row{width:100%}
+.ship-dock{flex:0 0 290px;width:min(320px,100%);background:#0d1322;border:1.5px solid rgba(56,189,248,.35);
+ border-radius:20px;padding:14px;text-align:left;position:sticky;top:12px}
+@media (max-width:860px){.ship-dock{position:static;flex:1 1 100%;max-width:500px}}
+.ship-dock h3{margin:0 0 8px;font-size:.94rem;color:#e0f2fe}
+.ship-dock p{margin:0 0 10px;font-size:.78rem;color:#94a3b8;line-height:1.35}
+.dock-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:9px;align-items:center}
+.dock-ship{display:inline-flex;align-items:center;justify-content:center;height:30px;border-radius:7px;
+ background:rgba(56,189,248,.16);border:2px solid #38bdf8;color:#e0f2fe;font-size:.75rem;font-weight:800;
+ cursor:grab;user-select:none;transition:transform .12s ease,opacity .15s ease,border-color .15s ease}
+.dock-ship:active{cursor:grabbing;transform:scale(1.04)}
+.dock-ship.placed{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease}
+.dock-ship.picking{opacity:.12;transform:scale(.96);border-style:dashed;border-color:#fbbf24}
+.dock-ship.selected{border-color:#fbbf24;box-shadow:0 0 0 2px rgba(251,191,36,.35);background:rgba(251,191,36,.2)}
+.dock-ship.w5{width:154px}.dock-ship.w4{width:124px}.dock-ship.w3{width:94px}.dock-ship.w2{width:64px}.dock-ship.w1{width:32px}
+.dock-ship.vert{height:auto;min-height:32px;padding:6px 0}
+
+/* --- PARPADEO DE BARCOS TOCADOS --- */
+@keyframes hitBlink{
+  0%,100%{filter:drop-shadow(0 0 2px #f43f5e);opacity:1}
+  50%{filter:drop-shadow(0 0 10px #fb7185);opacity:.42}
+}
+@keyframes cellBlink{
+  0%,100%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.16);opacity:.55}
+}
+.ship-hit-blink{animation:hitBlink 1.05s ease-in-out infinite}
+.cell-hit-blink{animation:cellBlink .95s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+
+/* --- MARCADOR VISUAL DE FLOTA POR TAMAÑOS --- */
+.fleet-mini{display:flex;flex-direction:column;gap:4px;margin:2px 0 8px;align-items:center}
+.fleet-mini-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.mini-ship{display:inline-flex;gap:2.5px;padding:2px 4px;border-radius:5px;background:#070c17;border:1px solid rgba(148,163,184,.22)}
+.mini-ship i{display:block;width:7px;height:7px;border-radius:1.5px;background:#38bdf8}
+.mini-ship.enemy i{background:#64748b}
+.mini-ship.hit{border-color:#f43f5e;animation:hitBlink 1.05s ease-in-out infinite}
+.mini-ship.hit i.dmg{background:#f43f5e}
+.mini-ship.sunk{opacity:.45;border-color:#f43f5e;background:rgba(244,63,94,.16)}
+.mini-ship.sunk i{background:#f43f5e}
+
+svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;cursor:crosshair}
+.hide{display:none!important}
+#log{color:#cbd5e1;font-size:.85rem;margin-top:10px;max-height:140px;overflow:auto;
+ background:#0d1322;border:1px solid rgba(148,163,184,.18);border-radius:12px;padding:8px 12px;text-align:left}
+#log:empty{display:none}
+#log div{padding:4px 0;border-bottom:1px solid rgba(148,163,184,.08);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#log div:last-child{border-bottom:none}
+.log-wrap{margin-top:10px}
+.log-bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:.78rem;color:#94a3b8}
+.log-bar button{padding:3px 8px;font-size:.74rem;border-radius:8px}
+.log-bar button.active{border-color:#38bdf8;color:#e0f2fe;background:rgba(56,189,248,.16)}
+.badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.02em}
+.badge-hit{background:rgba(244,63,94,.22);color:#fda4af;border:1px solid rgba(244,63,94,.45)}
+.badge-sunk{background:rgba(244,63,94,.38);color:#fff;border:1px solid #f43f5e}
+.badge-water{background:rgba(251,191,36,.16);color:#fde68a;border:1px solid rgba(251,191,36,.38)}
+.reset-stats-btn{padding:4px 10px;font-size:.74rem;border-radius:999px;background:rgba(15,23,42,.8);border:1px solid rgba(148,163,184,.25);color:#94a3b8}
+.reset-stats-btn:hover{border-color:#f43f5e;color:#fda4af}
+.learn-quiz{margin-top:8px;padding-top:8px;border-top:1px solid rgba(45,212,191,.28);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;font-size:.82rem;color:#ccfbf1}
+.learn-quiz button{padding:4px 9px;font-size:.76rem;border-radius:8px;border-color:rgba(45,212,191,.45);background:#07191d}
+.learn-quiz button.ok{background:rgba(34,197,94,.28);border-color:#22c55e;color:#bbf7d0}
+.learn-quiz button.err{background:rgba(244,63,94,.25);border-color:#f43f5e;color:#fecdd3}
+  #start:not(:disabled){background:linear-gradient(135deg,#facc15,#f59e0b)!important;color:#1e1b04!important;border-color:#fef08a!important;box-shadow:0 0 22px rgba(250,204,21,.75);animation:listo 1.4s ease-in-out infinite}
+  @keyframes listo{50%{box-shadow:0 0 6px rgba(250,204,21,.35)}}
+  @media (prefers-reduced-motion:reduce){#start:not(:disabled){animation:none}}
+  .duel-box{max-width:660px;margin:16px auto;padding:14px;border-radius:18px;border:2px solid #f43f5e;background:linear-gradient(160deg,rgba(136,19,55,.4),rgba(23,33,56,.9))}
+  .duel-box p{margin:6px 0;color:#cbd5e1;font-size:.88rem}
+  .duel-box select{background:#172138;color:#f8fafc;border-radius:10px;padding:8px}
+  .mode-card.rose{border-color:#f43f5e;background:linear-gradient(160deg,rgba(136,19,55,.55),rgba(23,33,56,.9))}
+  #enemyPanel.waiting,#minePanel.waiting{border:3px solid #fde047!important;box-shadow:0 0 28px rgba(250,204,21,.7);animation:espera 1.3s ease-in-out infinite}
+  @keyframes espera{50%{box-shadow:0 0 8px rgba(250,204,21,.3)}}
+  @media (prefers-reduced-motion:reduce){#enemyPanel.waiting,#minePanel.waiting{animation:none}}
+  #duelInfo{margin:8px auto;text-align:center}
+  #duelInfo .answer{font-size:2rem;font-weight:900;color:#fb7185}
+  #duelInfo .answer.water{color:#7dd3fc}
+  #duelInfo .turn{font-size:1.25rem;font-weight:800;color:#f8fafc}
+  #duelInfo small{color:#94a3b8}
+  #menu.duel-view>*:not(#duelBox){display:none!important}
+</style></head><body>
+
+<section id="menu">
+  <div class="logo" aria-hidden="true">
+    <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 20c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/>
+      <path d="M4 16l2-7h12l2 7"/>
+      <path d="M12 9V4l5 2.5L12 9"/>
+    </svg>
+  </div>
+  <h1 class="hero-title">Barquitos <span>Cartesianos</span></h1>
+  <p class="hero-sub">Aprende a leer coordenadas (x, y) y hunde la flota de la máquina antes de que hunda la tuya.</p>
+
+  <div class="prefs-bar" aria-label="Ajustes de partida">
+    <div class="prefs-group">
+      <span>IA:</span>
+      <div class="seg" role="group" aria-label="Dificultad de la máquina">
+        <button type="button" data-ai="easy">Tranquila</button>
+        <button type="button" data-ai="tactical" class="active">Táctica</button>
+        <button type="button" data-ai="veteran">Veterana</button>
+      </div>
+    </div>
+    <button type="button" id="menuGuideBtn" class="toggle-btn">Guía cuadrantes: OFF</button>
+    <button type="button" id="menuSoundBtn" class="toggle-btn on">Sonido: ON</button>
+  </div>
+
+  <div class="mode-grid">
+    <button class="mode-card rose" id="duelCard">
+      <span class="mode-badge">En pareja</span>
+      <div class="mode-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fda4af" stroke-width="2.2" stroke-linecap="round">
+          <circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-6 10-6 10 0M14 20c0-4 7-4 7 0"/>
+        </svg>
+      </div>
+      <b>Contra un compañero</b>
+      <small>Dos pantallas con el mismo código. Los disparos se dicen en voz alta.</small>
+      <span class="mode-pill">2 jugadores</span>
+    </button>
+    <button class="mode-card teal" id="startLearn">
+      <span class="mode-badge">Empieza aquí</span>
+      <div class="mode-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10L12 5 2 10l10 5 10-5z"/>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+      </div>
+      <b>Modo Aprendizaje</b>
+      <small>10 barcos objetivo en el plano con dificultad progresiva: cuadrante I, ejes y negativos.</small>
+      <span class="mode-pill">10 barcos · Escribe (x, y)</span>
+    </button>
+
+    <button class="mode-card blue" data-min="0">
+      <span class="mode-badge">Batalla</span>
+      <div class="mode-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 20h16M4 20V4"/>
+          <circle cx="10" cy="14" r="2" fill="#fbbf24" stroke="none"/>
+          <circle cx="16" cy="8" r="2" fill="#38bdf8" stroke="none"/>
+        </svg>
+      </div>
+      <b>Plano de 0 a 10</b>
+      <small>Solo coordenadas positivas en el primer cuadrante. Ideal para empezar a jugar.</small>
+      <span class="mode-pill">0 ≤ x, y ≤ 10 · 10 barcos</span>
+    </button>
+
+    <button class="mode-card teal" data-min="-5" data-max="5">
+      <span class="mode-badge">Como en papel</span>
+      <div class="mode-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/>
+          <circle cx="16.5" cy="7.5" r="1.8" fill="#fbbf24" stroke="none"/><circle cx="7.5" cy="16.5" r="1.8" fill="#38bdf8" stroke="none"/>
+        </svg>
+      </div>
+      <b>Plano de −5 a 5</b>
+      <small>Cuatro cuadrantes, con puntos más grandes. Cómodo en el móvil.</small>
+      <span class="mode-pill">−5 ≤ x, y ≤ 5 · 10 barcos</span>
+    </button>
+    <button class="mode-card purple" data-min="-10">
+      <span class="mode-badge">4 cuadrantes</span>
+      <div class="mode-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d8b4fe" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v18M3 12h18"/>
+          <circle cx="7" cy="7" r="1.8" fill="#fbbf24" stroke="none"/>
+          <circle cx="17" cy="16" r="1.8" fill="#f43f5e" stroke="none"/>
+          <circle cx="8" cy="17" r="1.8" fill="#38bdf8" stroke="none"/>
+        </svg>
+      </div>
+      <b>Plano de −10 a 10</b>
+      <small>Cuatro cuadrantes completos con números positivos y negativos.</small>
+      <span class="mode-pill">−10 ≤ x, y ≤ 10 · 10 barcos de 2 a 5 puntos</span>
+    </button>
+  </div>
+
+  <div class="duel-box hide" id="duelBox">
+    <div style="text-align:left"><button type="button" id="duelBack">← Volver</button></div>
+    <b>Contra un compañero, en dos pantallas</b>
+    <p>Uno elige el plano y crea el código, el otro lo copia, y cada uno escoge un jugador distinto. Las flotas se colocan solas y los disparos se dicen en voz alta.</p>
+    <div class="bar">
+      <input id="duelCode" placeholder="ej. B-4821" aria-label="Código de partida" autocomplete="off" maxlength="12">
+      <button type="button" id="duelNew">Crear código</button>
+      <select id="duelPlane" aria-label="Plano"><option value="0,10">De 0 a 10</option><option value="-5,5">De −5 a 5</option><option value="-10,10">De −10 a 10</option></select>
+    </div>
+    <div class="bar"><button type="button" data-player="1" class="primary">Soy el jugador 1</button><button type="button" data-player="2" class="primary">Soy el jugador 2</button></div>
+    <p id="duelError" aria-live="polite"></p>
+  </div>
+  <p class="hero-sub">Se escribe (x, y): primero la horizontal y después la vertical. Los barcos van en horizontal o vertical y no pueden tocarse, ni en diagonal. Quien toca un barco vuelve a disparar hasta que falle.</p>
+  <div id="statsRow" class="stats-row" aria-label="Estadísticas guardadas"></div>
+</section>
+
+<section id="game" class="hide">
+  <div class="topbar">
+    <button id="back">← Menú</button>
+    <div class="topbar-right">
+      <span class="quad-hint hide" id="quadHint"></span>
+      <button type="button" id="guideBtn" class="toggle-btn">Cuadrantes</button>
+      <button type="button" id="soundBtn" class="toggle-btn on">Sonido</button>
+      <button type="button" id="duelUndo" class="hide">Deshacer disparo</button>
+      <span class="mode-tag" id="modeTag"></span>
+    </div>
+  </div>
+
+  <div id="learnBar" class="learn-bar hide">
+    <div class="learn-top">
+      <span id="learnStep">Barco 1 / 10</span>
+      <span id="learnScore">Aciertos a la 1.ª: 0</span>
+    </div>
+    <div class="learn-progress"><i id="learnFill" style="width:0%"></i></div>
+    <div class="learn-mission" id="learnMission"></div>
+    <div class="learn-quiz hide" id="learnQuiz"></div>
+  </div>
+
+  <div id="duelInfo" class="hide" aria-live="polite"></div>
+  <div id="status" aria-live="polite"></div>
+
+  <div id="summaryCard" class="summary-card hide"></div>
+
+  <div class="bar" id="setup">
+    <button id="rot"></button>
+    <button id="undo" disabled>Deshacer</button>
+    <button id="autofill">Completar al azar</button>
+    <button id="rand">Todo al azar</button>
+    <button id="clear">Vaciar</button>
+    <button id="start" class="primary">Empezar la batalla</button>
+  </div>
+
+  <form class="bar" id="fire">
+    <input id="coord" placeholder="(x, y)" aria-label="Coordenadas (x, y)" autocomplete="off">
+    <button id="send" class="primary">Disparar</button>
+  </form>
+  <div id="kbdHint" class="kbd-hint hide">
+    Teclado: <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> mover mira · <kbd>Enter</kbd> disparar · en colocación: clic en un barco para <b>rotarlo ↔/↕</b> (Shift+clic para quitarlo)
+  </div>
+
+  <div class="stage-wrap is-setup" id="stageWrap">
+    <aside class="ship-dock hide" id="dockWrap" aria-label="Bandeja de barcos">
+      <h3>Arrastra los barcos al lateral</h3>
+      <p>Suelta un barco sobre <b>Tu flota</b>. Haz clic en un barco puesto para <b>girarlo ↔/↕</b> (o <b>Shift+clic</b> para quitarlo).</p>
+      <div id="dockShips"></div>
+    </aside>
+
+    <div class="row">
+    <div class="panel" id="enemyPanel">
+      <div class="panel-head">
+        <h2><span class="turn-dot"></span><span id="enemyTitle">Flota enemiga</span></h2>
+        <span class="fleet-count" id="enemyCount"></span>
+      </div>
+      <div class="fleet-bar" id="enemyFleetBar"></div>
+      <svg id="enemy" viewBox="0 0 460 460"></svg>
+    </div>
+
+    <div class="panel" id="minePanel">
+      <div class="panel-head">
+        <h2><span class="turn-dot"></span>Tu flota</h2>
+        <span class="fleet-count" id="mineCount"></span>
+      </div>
+      <div class="fleet-bar" id="mineFleetBar"></div>
+      <svg id="mine" viewBox="0 0 460 460"></svg>
+    </div>
+    </div>
+  </div>
+
+  <div class="log-wrap hide" id="logWrap">
+    <div class="log-bar">
+      <span>Historial de disparos</span>
+      <div style="display:flex;gap:4px">
+        <button type="button" data-lfilter="all" class="active">Todos</button>
+        <button type="button" data-lfilter="hit">Tocados/Hundidos</button>
+        <button type="button" id="clearLogBtn">Limpiar</button>
+      </div>
+    </div>
+    <div id="log"></div>
+  </div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+const CLASSIC_FLEET=[4,3,3,2,2,2,1,1,1,1];
+// En −10 a 10 no hay barcos de 1 punto: en 441 puntos cuesta demasiado encontrarlos
+const BIG_FLEET=[5,4,4,3,3,3,2,2,2,2];
+let FLEET=CLASSIC_FLEET;
+const fleetRows=()=>[...new Set(FLEET)].map(n=>FLEET.filter(x=>x===n));
+let MAX=10,readySign='';
+const STATS_KEY='barquitos_cartesianos_stats_v1';
+const PREFS_KEY='barquitos_cartesianos_prefs_v1';
+
+// 10 barcos objetivo progresivos para el Modo Aprendizaje
+const LEARN_STEPS=[
+  {min:0, x:3, y:2, len:1, hor:true,  hint:'Nivel 1 · Primer cuadrante: apunta al barco en (x, y).'},
+  {min:0, x:6, y:5, len:2, hor:true,  hint:'Nivel 2 · Primer cuadrante: dispara a una casilla del barco.'},
+  {min:0, x:0, y:6, len:1, hor:true,  hint:'Nivel 3 · Sobre el eje Y: ¿cuánto vale x cuando estás en el eje vertical?'},
+  {min:0, x:8, y:0, len:1, hor:true,  hint:'Nivel 4 · Sobre el eje X: ¿cuánto vale y cuando estás en el eje horizontal?'},
+  {min:0, x:0, y:0, len:1, hor:true,  hint:'Nivel 5 · El origen: el punto donde se cruzan ambos ejes.'},
+  {min:-10, x:-4, y:3, len:2, hor:true,  hint:'Nivel 6 · Cuadrante II (−, +): x negativa, y positiva.'},
+  {min:-10, x:5, y:-6, len:2, hor:false, hint:'Nivel 7 · Cuadrante IV (+, −): x positiva, y negativa.'},
+  {min:-10, x:-7, y:-2, len:2, hor:true,  hint:'Nivel 8 · Cuadrante III (−, −): ambas coordenadas negativas.'},
+  {min:-10, x:0, y:-8, len:1, hor:true,  hint:'Nivel 9 · Eje Y negativo: lee con cuidado el signo.'},
+  {min:-10, x:-9, y:9, len:1, hor:true,  hint:'Nivel 10 · Reto final: barco en la esquina del cuadrante II.'},
+];
+
+let MIN=0,mine=[],enemy=[],myShots=new Set(),cpuShots=new Set(),phase='setup',horizontal=true,busy=false,timer;
+let hoverCell=null,aiTargets=[],aiHits=[],lastMyShot=null,lastCpuShot=null,historyStack=[];
+let aiLevel='tactical',soundOn=true,guideOn=false,audioCtx=null;
+let cursorCell={x:0,y:0};
+let typingGuide=null; // {x: number|null, y: number|null}
+let learnIdx=0,learnAttempts=0,learnFirstTry=0,learnFirstFlag=true,learnHitCells=new Set(),learnDone=false;
+let learnFails=0,logEntries=[],logFilter='all',dragLen=null;
+
+const key=(x,y)=>x+','+y;
+const fmt=n=>String(n).replace('-','−');
+const pt=(x,y)=>`(${fmt(x)}, ${fmt(y)})`;
+const inside=(x,y)=>x>=MIN&&x<=MAX&&y>=MIN&&y<=MAX;
+const px=x=>30+(x-MIN)*400/(MAX-MIN), py=y=>430-(y-MIN)*400/(MAX-MIN);
+const rnd=()=>MIN+Math.floor(Math.random()*(MAX-MIN+1));
+
+/* --- AUDIO WEB AUDIO --- */
+function getCtx(){
+  if(!audioCtx){
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(C)audioCtx=new C();
+  }
+  return audioCtx;
+}
+function playTone(freq,dur,type='sine',vol=0.08,slide=null){
+  if(!soundOn)return;
+  const ctx=getCtx(); if(!ctx)return;
+  if(ctx.state==='suspended')ctx.resume();
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=type; o.frequency.setValueAtTime(freq,ctx.currentTime);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,ctx.currentTime+dur);
+  g.gain.setValueAtTime(vol,ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(); o.stop(ctx.currentTime+dur);
+}
+function sfxWater(){playTone(260,0.16,'sine',0.06,150);}
+function sfxHit(){playTone(420,0.14,'triangle',0.09,180);}
+function sfxSunk(){playTone(520,0.12,'sawtooth',0.07,260);setTimeout(()=>playTone(300,0.22,'triangle',0.08,140),110);}
+function sfxWin(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>playTone(f,0.18,'triangle',0.08),i*100));}
+function sfxLose(){[392,330,262].forEach((f,i)=>setTimeout(()=>playTone(f,0.22,'sawtooth',0.06),i*130));}
+
+/* --- ESTADÍSTICAS LOCALSTORAGE --- */
+function loadStats(){
+  try{
+    const raw=localStorage.getItem(STATS_KEY);
+    if(raw){const st=JSON.parse(raw);if(!st.mid)st.mid={played:0,won:0,streak:0};return st;}
+  }catch(_){}
+  return {pos:{played:0,won:0,streak:0},neg:{played:0,won:0,streak:0},mid:{played:0,won:0,streak:0},learn:{best:0,done:0}};
+}
+function saveStats(st){
+  try{localStorage.setItem(STATS_KEY,JSON.stringify(st));}catch(_){}
+}
+function recordResult(won){
+  const st=loadStats();
+  const bucket=MIN===-5?st.mid:(MIN<0?st.neg:st.pos);
+  bucket.played++;
+  if(won){bucket.won++;bucket.streak++;}
+  else{bucket.streak=0;}
+  saveStats(st);
+  renderStatsMenu();
+}
+function recordLearnResult(score){
+  const st=loadStats();
+  if(!st.learn)st.learn={best:0,done:0};
+  st.learn.done++;
+  if(score>st.learn.best)st.learn.best=score;
+  saveStats(st);
+  renderStatsMenu();
+}
+function loadPrefs(){
+  try{
+    const raw=localStorage.getItem(PREFS_KEY);
+    if(raw){
+      const p=JSON.parse(raw);
+      if(['easy','tactical','veteran'].includes(p.aiLevel))aiLevel=p.aiLevel;
+      if(typeof p.guideOn==='boolean')guideOn=p.guideOn;
+      if(typeof p.soundOn==='boolean')soundOn=p.soundOn;
+    }
+  }catch(_){}
+}
+function savePrefs(){
+  try{localStorage.setItem(PREFS_KEY,JSON.stringify({aiLevel,guideOn,soundOn}));}catch(_){}
+}
+function renderStatsMenu(){
+  const st=loadStats();
+  const items=[];
+  if(st.learn&&st.learn.done)items.push(`<span class="stat-pill">Aprendizaje: mejor <b>${st.learn.best}/10</b></span>`);
+  if(st.pos.played)items.push(`<span class="stat-pill">0–10: <b>${st.pos.won}/${st.pos.played}</b> victor. · racha ${st.pos.streak}</span>`);
+  if(st.mid.played)items.push(`<span class="stat-pill">−5–5: <b>${st.mid.won}/${st.mid.played}</b> victor. · racha ${st.mid.streak}</span>`);
+  if(st.neg.played)items.push(`<span class="stat-pill">−10–10: <b>${st.neg.won}/${st.neg.played}</b> victor. · racha ${st.neg.streak}</span>`);
+  if(items.length)items.push(`<button type="button" class="reset-stats-btn" id="resetStatsBtn" title="Borrar estadísticas guardadas">Reiniciar stats</button>`);
+  $('statsRow').innerHTML=items.join('');
+  const rb=$('resetStatsBtn');
+  if(rb)rb.onclick=()=>{
+    try{localStorage.removeItem(STATS_KEY);}catch(_){}
+    renderStatsMenu();
+  };
+}
+
+/* --- PREFERENCIAS --- */
+function syncPrefButtons(){
+  document.querySelectorAll('[data-ai]').forEach(b=>b.classList.toggle('active',b.dataset.ai===aiLevel));
+  $('menuGuideBtn').textContent=`Guía cuadrantes: ${guideOn?'ON':'OFF'}`;
+  $('menuGuideBtn').classList.toggle('on',guideOn);
+  $('guideBtn').classList.toggle('on',guideOn);
+  $('menuSoundBtn').textContent=`Sonido: ${soundOn?'ON':'OFF'}`;
+  $('menuSoundBtn').classList.toggle('on',soundOn);
+  $('soundBtn').classList.toggle('on',soundOn);
+  $('quadHint').classList.toggle('hide',!guideOn);
+}
+document.querySelectorAll('[data-ai]').forEach(b=>b.onclick=()=>{aiLevel=b.dataset.ai;savePrefs();syncPrefButtons();});
+$('menuGuideBtn').onclick=$('guideBtn').onclick=()=>{guideOn=!guideOn;savePrefs();syncPrefButtons();updateQuadHint();};
+$('menuSoundBtn').onclick=$('soundBtn').onclick=()=>{soundOn=!soundOn;savePrefs();syncPrefButtons();};
+
+function quadrantLabel(x,y){
+  if(x===0&&y===0)return 'Origen (0, 0)';
+  if(x===0)return 'Eje Y';
+  if(y===0)return 'Eje X';
+  if(x>0&&y>0)return 'Cuadrante I (+, +)';
+  if(x<0&&y>0)return 'Cuadrante II (−, +)';
+  if(x<0&&y<0)return 'Cuadrante III (−, −)';
+  return 'Cuadrante IV (+, −)';
+}
+function updateQuadHint(){
+  if(!guideOn)return;
+  const active=typingGuide&&(typingGuide.x!==null||typingGuide.y!==null)
+    ?{x:typingGuide.x??0,y:typingGuide.y??0}
+    :((phase==='battle'&&!hoverCell)?cursorCell:hoverCell);
+  if(active&&inside(active.x,active.y)){
+    $('quadHint').textContent=`${pt(active.x,active.y)} · ${quadrantLabel(active.x,active.y)}`;
+  }else{
+    $('quadHint').textContent='Pasa por el plano para ver el cuadrante';
+  }
+}
+
+/* --- PARSEO PARCIAL MIENTRAS SE ESCRIBE --- */
+function parseTypingGuide(raw){
+  const s=raw.trim().replace(/−/g,'-').replace(/[()]/g,'');
+  if(!s)return null;
+  const parts=s.split(/\s*[,; ]\s*/).filter(Boolean);
+  const numRe=/^-?\d+$/;
+  let x=null,y=null;
+  if(parts.length>=1&&numRe.test(parts[0])){
+    const candX=Number(parts[0]);
+    if(candX>=MIN&&candX<=MAX)x=candX;
+  }
+  if(parts.length>=2&&numRe.test(parts[1])){
+    const candY=Number(parts[1]);
+    if(candY>=MIN&&candY<=MAX)y=candY;
+  }
+  if(x===null&&y===null)return null;
+  return {x,y};
+}
+
+/* --- FLOTA Y REGLAS --- */
+function remainingSizes(fleet){
+  const left=[...FLEET];
+  for(const s of fleet){
+    const idx=left.indexOf(s.length);
+    if(idx!==-1)left.splice(idx,1);
+  }
+  return left;
+}
+function makeShip(fleet,x,y,len,hor){
+  const cells=[...Array(len)].map((_,i)=>hor?[x+i,y]:[x,y+i]);
+  const ok=cells.every(([a,b])=>inside(a,b)&&!fleet.some(s=>s.some(([c,d])=>Math.abs(a-c)<2&&Math.abs(b-d)<2)));
+  return ok?cells:null;
+}
+function fillFleet(baseFleet=[]){
+  const sizes=remainingSizes(baseFleet);
+  if(!sizes.length)return baseFleet.map(s=>s.map(c=>[...c]));
+  for(let attempt=0;attempt<60;attempt++){
+    const fleet=baseFleet.map(s=>s.map(c=>[...c]));
+    let okAll=true;
+    for(const len of sizes){
+      let placed=null;
+      for(let tries=0;tries<260;tries++){
+        const cand=makeShip(fleet,rnd(),rnd(),len,Math.random()<.5);
+        if(cand){placed=cand;break;}
+      }
+      if(!placed){okAll=false;break;}
+      fleet.push(placed);
+    }
+    if(okAll)return fleet;
+  }
+  return null;
+}
+function randomFleet(){return fillFleet([])||[];}
+
+const shipAt=(fleet,x,y)=>fleet.find(s=>s.some(([a,b])=>a===x&&b===y));
+const sunk=(s,shots)=>s.every(([a,b])=>shots.has(key(a,b)));
+const allSunk=(fleet,shots)=>fleet.every(s=>sunk(s,shots));
+
+function pushHistory(){
+  historyStack.push(mine.map(s=>s.map(c=>[...c])));
+  if(historyStack.length>20)historyStack.shift();
+}
+function rotateShipAt(ship){
+  if(ship.length===1)return false;
+  const [ax,ay]=ship[0];
+  const isHor=ship[0][1]===ship[1][1];
+  const others=mine.filter(s=>s!==ship);
+  const rotated=makeShip(others,ax,ay,ship.length,!isHor);
+  if(!rotated)return false;
+  pushHistory();
+  const idx=mine.indexOf(ship);
+  mine[idx]=rotated;
+  return true;
+}
+
+function buildChips(counts,isEnemy){
+  return [...new Set(FLEET)].map(len=>{
+    const n=counts[len];
+    const dots=Array.from({length:len},()=>'<i></i>').join('');
+    return `<span class="fleet-chip ${isEnemy?'enemy-chip':''} ${n===0?'done':''}" title="${n} de tamaño ${len}">
+      <span class="fleet-dots">${dots}</span><span>×${n}</span>
+    </span>`;
+  }).join('');
+}
+function buildVisualFleetBar(fleet,shots,isEnemy){
+  const rows=fleetRows();
+  if(phase==='setup'&&!isEnemy){
+    const rem=remainingSizes(fleet);
+    const pool=[...rem];
+    return `<div class="fleet-mini">`+rows.map(r=>`<div class="fleet-mini-row">`+r.map(len=>{
+      const idx=pool.indexOf(len);
+      const isLeft=idx!==-1;
+      if(isLeft)pool.splice(idx,1);
+      const dots=Array.from({length:len},()=>'<i></i>').join('');
+      return `<span class="mini-ship" style="opacity:${isLeft?'.35':'1'}">${dots}</span>`;
+    }).join('')+`</div>`).join('')+`</div>`;
+  }
+  const byLen={5:[],4:[],3:[],2:[],1:[]};
+  for(const s of fleet)byLen[s.length].push(s);
+  return `<div class="fleet-mini">`+rows.map(r=>`<div class="fleet-mini-row">`+r.map(len=>{
+    const s=byLen[len].shift();
+    if(!s)return `<span class="mini-ship ${isEnemy?'enemy':''}" style="opacity:.25">${Array.from({length:len},()=>'<i></i>').join('')}</span>`;
+    const isSunk=sunk(s,shots);
+    const hits=s.filter(([a,b])=>shots.has(key(a,b))).length;
+    const isHit=hits>0&&!isSunk;
+    const cls=`mini-ship ${isEnemy?'enemy':''} ${isSunk?'sunk':(isHit?'hit':'')}`;
+    const dots=s.map((_,i)=>{
+      const damaged=isSunk||(isHit&&(isEnemy?(i<hits):shots.has(key(s[i][0],s[i][1]))));
+      return `<i class="${damaged?'dmg':''}"></i>`;
+    }).join('');
+    return `<span class="${cls}" title="${isSunk?'Hundido':(isHit?'Tocado':'Intacto')}">${dots}</span>`;
+  }).join('')+`</div>`).join('')+`</div>`;
+}
+function renderDock(){
+  const wrap=$('dockWrap'),box=$('dockShips');
+  if(!wrap||!box)return;
+  wrap.classList.toggle('hide',phase!=='setup');
+  const stage=$('stageWrap');
+  if(stage)stage.classList.toggle('is-setup',phase==='setup');
+  if(phase!=='setup')return;
+  const rem=remainingSizes(mine);
+  const pool=[...rem];
+  const rows=fleetRows();
+  box.innerHTML=rows.map(r=>`<div class="dock-row">`+r.map(len=>{
+    const idx=pool.indexOf(len);
+    const avail=idx!==-1;
+    if(avail)pool.splice(idx,1);
+    const sel=avail&&dragLen===len;
+    const stateCls=!avail?'placed':(sel?'picking':'');
+    return `<div class="dock-ship w${len} ${stateCls}"
+      draggable="${avail}" data-len="${len}" title="${avail?'Arrastra al tablero o clic para seleccionar':'Ya colocado'}">${len}</div>`;
+  }).join('')+`</div>`).join('');
+  box.querySelectorAll('.dock-ship:not(.placed)').forEach(el=>{
+    el.addEventListener('dragstart',e=>{
+      dragLen=+el.dataset.len;
+      e.dataTransfer.setData('text/plain',el.dataset.len);
+      e.dataTransfer.effectAllowed='copy';
+      // Ocultar la imagen fantasma nativa del navegador para que solo se vea el barco SVG perfectamente alineado con los puntos
+      const img=new Image();
+      img.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+      e.dataTransfer.setDragImage(img,0,0);
+      setTimeout(()=>renderDock(),0);
+    });
+    el.addEventListener('dragend',()=>{dragLen=null;hoverCell=null;renderDock();render();});
+    el.addEventListener('click',()=>{
+      const len=+el.dataset.len;
+      dragLen=(dragLen===len)?null:len;
+      renderDock();
+      if(dragLen)say(`Barco de ${len} tomado: haz clic en tu tablero para colocarlo.`);
+    });
+  });
+}
+function renderFleetCounters(){
+  if(phase==='learn'){
+    $('enemyCount').textContent=`Barco ${Math.min(learnIdx+1,LEARN_STEPS.length)}/${LEARN_STEPS.length}`;
+    $('enemyFleetBar').innerHTML='';
+    return;
+  }
+  if(phase==='setup'){
+    $('mineCount').textContent=`${mine.length}/${FLEET.length} colocados`;
+    $('mineFleetBar').innerHTML=buildVisualFleetBar(mine,cpuShots,false);
+  }else{
+    const mineAlive=mine.filter(s=>!sunk(s,cpuShots)).length;
+    const enemyAlive=enemy.filter(s=>!sunk(s,myShots)).length;
+    $('mineCount').textContent=`${mineAlive}/${FLEET.length} a flote`;
+    $('enemyCount').textContent=`${enemyAlive}/${FLEET.length} a flote`;
+    $('mineFleetBar').innerHTML=buildVisualFleetBar(mine,cpuShots,false);
+    $('enemyFleetBar').innerHTML=buildVisualFleetBar(enemy,myShots,true);
+  }
+  renderDock();
+}
+
+function updatePanelHighlights(){
+  const ep=$('enemyPanel'),mp=$('minePanel');
+  ep.classList.remove('active-enemy','active-learn','dim','waiting');
+  mp.classList.remove('waiting');
+  renderDuelInfo();
+  if(duel&&phase==='battle'){
+    mp.classList.remove('active-mine','dim');
+    (turn===me?ep:mp).classList.add('waiting');
+    (turn===me?mp:ep).classList.add('dim');
+    return;
+  }
+  mp.classList.remove('active-mine','dim');
+  if(phase==='learn'){
+    ep.classList.add('active-learn');
+  }else if(phase==='setup'){
+    mp.classList.add('active-mine');
+  }else if(phase==='battle'){
+    if(busy){
+      mp.classList.add('active-mine');
+      ep.classList.add('dim');
+    }else{
+      ep.classList.add('active-enemy');
+      mp.classList.add('dim');
+    }
+  }
+}
+function flashPanel(panelId,isHit){
+  const el=$(panelId);
+  el.classList.remove('flash-hit','flash-water');
+  void el.offsetWidth;
+  el.classList.add(isHit?'flash-hit':'flash-water');
+}
+
+/* --- GUÍAS A EJES, PREVIEW DE ESCRITURA Y ETIQUETA (x, y) --- */
+function drawGuides(x,y,color='#38bdf8'){
+  const cx=px(x),cy=py(y),ox=px(0),oy=py(0);
+  let g='';
+  g+=`<path d="M${cx} ${cy}V${oy}M${cx} ${cy}H${ox}" stroke="${color}" stroke-width="1.3" stroke-dasharray="4 4" opacity=".75" pointer-events="none"/>`;
+  g+=`<rect x="${cx-13}" y="${oy+3}" width="26" height="14" rx="4" fill="#0f172a" stroke="${color}" stroke-width="1" pointer-events="none"/>
+      <text x="${cx}" y="${oy+13}" fill="${color}" font-size="9.5" text-anchor="middle" pointer-events="none">${fmt(x)}</text>`;
+  if(y!==0){
+    g+=`<rect x="${ox-30}" y="${cy-7}" width="24" height="14" rx="4" fill="#0f172a" stroke="${color}" stroke-width="1" pointer-events="none"/>
+        <text x="${ox-18}" y="${cy+3}" fill="${color}" font-size="9.5" text-anchor="middle" pointer-events="none">${fmt(y)}</text>`;
+  }
+  const tx=cx+10>385?cx-64:cx+10;
+  const ty=cy-24<22?cy+12:cy-24;
+  g+=`<rect x="${tx}" y="${ty}" width="56" height="17" rx="5" fill="#0f172a" fill-opacity=".94" stroke="${color}" stroke-width="1.1" pointer-events="none"/>
+      <text x="${tx+28}" y="${ty+12}" fill="#f8fafc" font-size="9.5" text-anchor="middle" pointer-events="none">${pt(x,y)}</text>`;
+  return g;
+}
+
+function drawTypingPreview(guide,color='#fbbf24'){
+  if(!guide)return '';
+  const ox=px(0),oy=py(0);
+  const hasX=guide.x!==null&&guide.x>=MIN&&guide.x<=MAX;
+  const hasY=guide.y!==null&&guide.y>=MIN&&guide.y<=MAX;
+  let g='';
+  if(hasX&&!hasY){
+    const cx=px(guide.x);
+    g+=`<line x1="${cx}" y1="30" x2="${cx}" y2="430" stroke="${color}" stroke-width="2" stroke-dasharray="6 4" opacity=".8" pointer-events="none"/>`;
+    g+=`<rect x="${cx-14}" y="${oy+3}" width="28" height="15" rx="4" fill="#0f172a" stroke="${color}" stroke-width="1.4" pointer-events="none"/>
+        <text x="${cx}" y="${oy+14}" fill="${color}" font-size="9.5" text-anchor="middle" pointer-events="none">${fmt(guide.x)}</text>`;
+  }
+  if(hasY&&!hasX){
+    const cy=py(guide.y);
+    g+=`<line x1="30" y1="${cy}" x2="430" y2="${cy}" stroke="${color}" stroke-width="2" stroke-dasharray="6 4" opacity=".8" pointer-events="none"/>`;
+    if(guide.y!==0){
+      g+=`<rect x="${ox-32}" y="${cy-7}" width="26" height="15" rx="4" fill="#0f172a" stroke="${color}" stroke-width="1.4" pointer-events="none"/>
+          <text x="${ox-19}" y="${cy+4}" fill="${color}" font-size="9.5" text-anchor="middle" pointer-events="none">${fmt(guide.y)}</text>`;
+    }
+  }
+  if(hasX&&hasY){
+    const cx=px(guide.x),cy=py(guide.y);
+    g+=`<path d="M${cx} ${cy}V${oy}M${cx} ${cy}H${ox}" stroke="${color}" stroke-width="2" stroke-dasharray="5 4" opacity=".88" pointer-events="none"/>`;
+    g+=`<rect x="${cx-14}" y="${oy+3}" width="28" height="15" rx="4" fill="#0f172a" stroke="${color}" stroke-width="1.4" pointer-events="none"/>
+        <text x="${cx}" y="${oy+14}" fill="${color}" font-size="9.5" text-anchor="middle" pointer-events="none">${fmt(guide.x)}</text>`;
+    if(guide.y!==0){
+      g+=`<rect x="${ox-32}" y="${cy-7}" width="26" height="15" rx="4" fill="#0f172a" stroke="${color}" stroke-width="1.4" pointer-events="none"/>
+          <text x="${ox-19}" y="${cy+4}" fill="${color}" font-size="9.5" text-anchor="middle" pointer-events="none">${fmt(guide.y)}</text>`;
+    }
+    g+=`<circle cx="${cx}" cy="${cy}" r="11" fill="${color}" fill-opacity=".22" stroke="${color}" stroke-width="2.4" pointer-events="none"/>`;
+    const tx=cx+12>380?cx-68:cx+12;
+    const ty=cy-26<22?cy+12:cy-26;
+    g+=`<rect x="${tx}" y="${ty}" width="58" height="18" rx="5" fill="#0f172a" stroke="${color}" stroke-width="1.3" pointer-events="none"/>
+        <text x="${tx+29}" y="${ty+13}" fill="#fef08a" font-size="9.5" text-anchor="middle" pointer-events="none">${pt(guide.x,guide.y)}</text>`;
+  }
+  return g;
+}
+
+function learnShipCells(step){
+  return [...Array(step.len)].map((_,i)=>step.hor?[step.x+i,step.y]:[step.x,step.y+i]);
+}
+
+const nextToSunk=(fleet,shots,x,y)=>!shipAt(fleet,x,y)&&fleet.some(s=>sunk(s,shots)&&s.some(([a,b])=>Math.abs(a-x)<2&&Math.abs(b-y)<2));
+function waterMarks(fleet,shots){
+  let g='';
+  for(let x=MIN;x<=MAX;x++)for(let y=MIN;y<=MAX;y++)
+    if(!shots.has(key(x,y))&&nextToSunk(fleet,shots,x,y))g+=`<circle class="around" cx="${px(x)}" cy="${py(y)}" r="3.5" fill="#60a5fa" opacity=".85" pointer-events="none"/>`;
+  return g;
+}
+function draw(id,fleet,shots,show,hover,lastShot){
+  let h='';
+  for(let v=MIN;v<=MAX;v++){
+    const axis=v===0?'#e2e8f0':'#334155',w=v===0?2.5:1;
+    h+=`<path d="M${px(v)} 30V430M30 ${py(v)}H430" stroke="${axis}" stroke-width="${w}" fill="none"/>`;
+    h+=`<g fill="#cbd5e1" font-size="10" stroke="#0d1322" stroke-width="3" paint-order="stroke">
+      <text x="${px(v)}" y="${py(0)+14}" text-anchor="middle">${fmt(v)}</text>
+      ${v?`<text x="${px(0)-6}" y="${py(v)+3}" text-anchor="end">${fmt(v)}</text>`:''}</g>`;
+  }
+  h+=`<text x="442" y="${py(0)+4}" fill="#fbbf24">X</text><text x="${px(0)-4}" y="18" fill="#fbbf24">Y</text>`;
+
+  // Barcos de batalla
+  for(const s of fleet){
+    const down=sunk(s,shots);
+    const touched=!down&&s.some(([a,b])=>shots.has(key(a,b)));
+    if(!show&&!down)continue;
+    const [a,b]=s[0],[c,d]=s[s.length-1];
+    const cls=touched?' class="ship-hit-blink"':'';
+    const col=down?'#f43f5e':(touched?'#fb7185':'#38bdf8');
+    h+=`<line${cls} x1="${px(a)}" y1="${py(b)}" x2="${px(c)}" y2="${py(d)}" stroke="${col}" stroke-width="${down?15:13}" stroke-linecap="round" opacity="${down?.78:.72}"/>`;
+  }
+
+  // En modo aprendizaje, dibujar el barco objetivo real en el plano
+  if(id==='enemy'&&phase==='learn'&&learnIdx<LEARN_STEPS.length){
+    const step=LEARN_STEPS[learnIdx];
+    const cells=learnShipCells(step);
+    const last=cells[cells.length-1];
+    h+=`<line x1="${px(step.x)}" y1="${py(step.y)}" x2="${px(last[0])}" y2="${py(last[1])}" stroke="#2dd4bf" stroke-width="15" stroke-linecap="round" opacity=".38"/>`;
+    for(const [cx,cy] of cells){
+      const hit=learnHitCells.has(key(cx,cy));
+      h+=`<circle cx="${px(cx)}" cy="${py(cy)}" r="9.5" fill="${hit?'#f43f5e':'#2dd4bf'}" fill-opacity="${hit?'.85':'.32'}" stroke="${hit?'#fff':'#5eead4'}" stroke-width="2.2"/>`;
+    }
+  }
+
+  // Halo sutil de zona de exclusión en setup (regla de no contacto)
+  if(id==='mine'&&phase==='setup'&&fleet.length){
+    const excl=new Set();
+    for(const s of fleet){
+      for(const [sx,sy] of s){
+        for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+          const nx=sx+dx,ny=sy+dy;
+          if(inside(nx,ny)&&!shipAt(fleet,nx,ny))excl.add(key(nx,ny));
+        }
+      }
+    }
+    excl.forEach(k=>{
+      const [ex,ey]=k.split(',').map(Number);
+      h+=`<circle cx="${px(ex)}" cy="${py(ey)}" r="3.4" fill="#f43f5e" opacity=".32" pointer-events="none"/>`;
+    });
+  }
+
+  // Previsualización al escribir coordenadas en el input
+  if(id==='enemy'&&(phase==='battle'||phase==='learn')&&!busy&&typingGuide){
+    h+=drawTypingPreview(typingGuide,phase==='learn'?'#2dd4bf':'#fbbf24');
+  }
+  if(id==='mine'&&phase==='setup'&&typingGuide){
+    h+=drawTypingPreview(typingGuide,'#fbbf24');
+    if(typingGuide.x!==null&&typingGuide.y!==null&&inside(typingGuide.x,typingGuide.y)){
+      const left=remainingSizes(mine);
+      if(left.length){
+        const len=left[0];
+        const cells=[...Array(len)].map((_,i)=>horizontal?[typingGuide.x+i,typingGuide.y]:[typingGuide.x,typingGuide.y+i]);
+        const valid=makeShip(mine,typingGuide.x,typingGuide.y,len,horizontal)!==null;
+        const col=valid?'#22c55e':'#ef4444';
+        for(const [cx,cy] of cells){
+          if(inside(cx,cy))h+=`<circle cx="${px(cx)}" cy="${py(cy)}" r="9" fill="${col}" fill-opacity=".28" stroke="${col}" stroke-width="2" pointer-events="none"/>`;
+        }
+      }
+    }
+  }
+
+  // Guías a ejes y preview de puntero/teclado
+  const activePoint=hover;
+  if(activePoint&&inside(activePoint.x,activePoint.y)){
+    const {x,y}=activePoint;
+    if(id==='mine'&&phase==='setup'){
+      const existing=shipAt(mine,x,y);
+      if(existing){
+        const [a,b]=existing[0],[c,d]=existing[existing.length-1];
+        h+=`<line x1="${px(a)}" y1="${py(b)}" x2="${px(c)}" y2="${py(d)}" stroke="#f59e0b" stroke-width="15" stroke-linecap="round" stroke-dasharray="6 4" opacity=".9"/>`;
+      }else{
+        const left=remainingSizes(mine);
+        if(left.length){
+          const len=(dragLen&&left.includes(dragLen))?dragLen:left[0];
+          const cells=[...Array(len)].map((_,i)=>horizontal?[x+i,y]:[x,y+i]);
+          const valid=makeShip(mine,x,y,len,horizontal)!==null;
+          const color=valid?'#22c55e':'#ef4444';
+          for(const [cx,cy] of cells){
+            if(inside(cx,cy)){
+              h+=`<circle cx="${px(cx)}" cy="${py(cy)}" r="9" fill="${color}" fill-opacity=".28" stroke="${color}" stroke-width="2"/>`;
+            }
+          }
+          const last=cells[cells.length-1];
+          h+=`<line x1="${px(x)}" y1="${py(y)}" x2="${px(last[0])}" y2="${py(last[1])}" stroke="${color}" stroke-width="11" stroke-linecap="round" opacity=".45"/>`;
+        }
+      }
+      h+=drawGuides(x,y,'#fbbf24');
+    }else if(id==='enemy'&&phase==='battle'&&!busy){
+      const already=myShots.has(key(x,y));
+      const stroke=already?'#94a3b8':'#38bdf8';
+      h+=drawGuides(x,y,stroke);
+      h+=`<circle cx="${px(x)}" cy="${py(y)}" r="11" fill="${stroke}" fill-opacity=".18" stroke="${stroke}" stroke-width="2.2" stroke-dasharray="${already?'3 3':'none'}"/>`;
+      h+=`<path d="M${px(x)-15} ${py(y)}h30M${px(x)} ${py(y)-15}v30" stroke="${stroke}" stroke-width="1.2" opacity=".65"/>`;
+    }else if(id==='enemy'&&phase==='learn'){
+      h+=drawGuides(x,y,'#2dd4bf');
+    }
+  }
+
+  for(const k of shots){
+    const [x,y]=k.split(',').map(Number),hit=shipAt(fleet,x,y);
+    const isBlinking=hit&&!sunk(hit,shots);
+    h+=hit?`<circle${isBlinking?' class="cell-hit-blink"':''} cx="${px(x)}" cy="${py(y)}" r="7.2" fill="#f43f5e" stroke="#fff" stroke-width="1.6"/>`
+          :`<path d="M${px(x)-4} ${py(y)-4}l8 8m0 -8l-8 8" stroke="#fbbf24" stroke-width="2.5"/>`;
+  }
+
+  if(lastShot&&inside(lastShot.x,lastShot.y)){
+    const ringColor=shipAt(fleet,lastShot.x,lastShot.y)?'#f43f5e':'#fde047';
+    h+=`<circle class="last-ring" cx="${px(lastShot.x)}" cy="${py(lastShot.y)}" r="11" fill="none" stroke="${ringColor}"/>`;
+  }
+
+  h+=waterMarks(fleet,shots);
+  $(id).innerHTML=h;
+}
+
+function render(){
+  const isLearn=phase==='learn';
+  const setup=phase==='setup';
+  draw('enemy',enemy,myShots,phase==='end',hoverCell?.board==='enemy'?hoverCell:null,lastMyShot);
+  draw('mine',mine,cpuShots,true,hoverCell?.board==='mine'?hoverCell:null,lastCpuShot);
+  renderFleetCounters();
+  updatePanelHighlights();
+  updateQuadHint();
+
+  const aiName=aiLevel==='easy'?'IA Tranquila':aiLevel==='veteran'?'IA Veterana':'IA Táctica';
+  $('modeTag').textContent=duel?`Jugador ${me} · código ${duelCodeText}`:isLearn?`Aprendizaje · ${MIN<0?'−10 a 10':'0 a 10'}`:`${MIN<0?fmt(MIN)+' a '+MAX:'0 a 10'} · ${aiName}`;
+  $('enemyTitle').textContent=isLearn?'Barco objetivo en el plano':'Flota enemiga';
+  $('learnBar').classList.toggle('hide',!isLearn);
+  $('setup').classList.toggle('hide',!setup);
+  $('fire').classList.toggle('hide',!(phase==='battle'||isLearn||setup));
+  const hideEnemy=setup||(phase==='end'&&learnDone);
+  const hideMine=isLearn||(phase==='end'&&learnDone);
+  $('enemyPanel').classList.toggle('hide',hideEnemy);
+  $('minePanel').classList.toggle('hide',hideMine);
+  $('summaryCard').classList.toggle('hide',phase!=='end');
+  $('kbdHint').classList.toggle('hide',!(phase==='battle'||setup));
+  $('rot').textContent=horizontal?'Horizontal ↔ (R)':'Vertical ↕ (R)';
+  $('undo').disabled=historyStack.length===0;
+  $('autofill').disabled=mine.length===FLEET.length;
+  $('start').disabled=mine.length<FLEET.length;
+  // flota recién completada: el botón recibe el foco y Enter empieza
+  const fleetSign=setup&&mine.length===FLEET.length?JSON.stringify(mine):'';
+  if(fleetSign&&fleetSign!==readySign)setTimeout(()=>{if(phase==='setup')$('start').focus({preventScroll:true});},0);
+  readySign=fleetSign;
+  $('coord').placeholder=isLearn?'(x, y)  ej. (3, 2)':(setup?'(x, y)':'(x, y)  ej. (3, '+(MIN<0?-4:4)+')');
+  $('send').textContent=setup?'Poner barco':'Disparar';
+
+  if(isLearn&&learnIdx<LEARN_STEPS.length){
+    const step=LEARN_STEPS[learnIdx];
+    $('learnStep').textContent=`Barco ${learnIdx+1} / ${LEARN_STEPS.length}`;
+    $('learnScore').textContent=`Aciertos a la 1.ª: ${learnFirstTry}`;
+    $('learnFill').style.width=`${(learnIdx/LEARN_STEPS.length)*100}%`;
+    $('learnMission').textContent=step.hint;
+    renderLearnQuiz(step);
+  }else{
+    $('learnQuiz').classList.add('hide');
+  }
+  if(setup){
+    const left=remainingSizes(mine);
+    $('status').textContent=left.length
+      ?`Coloca un barco de ${left[0]} punto(s) · clic en uno puesto para rotarlo (Shift+clic para quitar)`
+      :'Flota lista. Pulsa «Empezar la batalla».';
+  }
+}
+const say=t=>$('status').textContent=t;
+
+function place(x,y,shiftKey=false){
+  const old=shipAt(mine,x,y);
+  if(old){
+    if(shiftKey||old.length===1){
+      pushHistory();
+      mine.splice(mine.indexOf(old),1);
+      mine.sort((a,b)=>b.length-a.length);
+      return render();
+    }
+    const ok=rotateShipAt(old);
+    if(ok){render();return say('Barco rotado. (Shift+clic si quieres quitarlo)');}
+    return say('No cabe rotado ahí: mueve o usa Shift+clic para quitarlo.');
+  }
+  const left=remainingSizes(mine);
+  if(!left.length)return;
+  const chosenLen=(dragLen&&left.includes(dragLen))?dragLen:left[0];
+  const s=makeShip(mine,x,y,chosenLen,horizontal);
+  if(!s)return say('Ahí no cabe: se sale del plano o toca otro barco.');
+  pushHistory();
+  mine.push(s);mine.sort((a,b)=>b.length-a.length);
+  dragLen=null;
+  render();
+}
+
+function result(fleet,shots,x,y){
+  const s=shipAt(fleet,x,y);
+  return !s?'agua':sunk(s,shots)?'tocado y hundido':'tocado';
+}
+
+function showSummary(won,isLearnDone=false){
+  if(isLearnDone){
+    $('summaryCard').innerHTML=`
+      <h3>🎓 ¡Modo Aprendizaje completado!</h3>
+      <div class="summary-grid">
+        <div class="summary-box"><b>${learnFirstTry}/10</b><small>A la primera</small></div>
+        <div class="summary-box"><b>${learnAttempts}</b><small>Disparos</small></div>
+        <div class="summary-box"><b>${learnErrors.swap}</b><small>x e y cambiadas</small></div>
+        <div class="summary-box"><b>${learnErrors.sign}</b><small>Signos equivocados</small></div>
+        <div class="summary-box"><b>${learnErrors.other}</b><small>Otros fallos</small></div>
+      </div>
+      <p>${learnErrors.swap>learnErrors.sign?'Para repasar: primero la x (horizontal) y después la y (vertical).':learnErrors.sign?'Para repasar: negativo es a la izquierda en la x y hacia abajo en la y.':'Sin confusiones de orden ni de signo.'}</p>
+      <div class="bar" style="margin:0">
+        <button type="button" class="primary teal-btn" id="replayBtn">Repetir retos</button>
+        <button type="button" id="summaryMenuBtn">Ir al menú</button>
+      </div>`;
+    $('replayBtn').onclick=startLearnMode;
+    $('summaryMenuBtn').onclick=()=>{reset();$('game').classList.add('hide');$('menu').classList.remove('hide');};
+    return;
+  }
+  const totalShots=myShots.size;
+  let hits=0;
+  myShots.forEach(k=>{const [x,y]=k.split(',').map(Number);if(shipAt(enemy,x,y))hits++;});
+  const acc=totalShots?Math.round(hits*100/totalShots):0;
+  const enemySunk=enemy.filter(s=>sunk(s,myShots)).length;
+  $('summaryCard').innerHTML=`
+    <h3>${won?'🏆 ¡Victoria! Flota enemiga hundida':'💥 Derrota: la máquina hundió tu flota'}</h3>
+    <div class="summary-grid">
+      <div class="summary-box"><b>${totalShots}</b><small>Disparos</small></div>
+      <div class="summary-box"><b>${hits}</b><small>Aciertos</small></div>
+      <div class="summary-box"><b>${acc}%</b><small>Precisión</small></div>
+      <div class="summary-box"><b>${enemySunk}/${FLEET.length}</b><small>Hundidos</small></div>
+    </div>
+    <div class="bar" style="margin:0">
+      <button type="button" class="primary" id="replayBtn">Revancha</button>
+      <button type="button" id="summaryMenuBtn">Volver al menú</button>
+    </div>`;
+  $('replayBtn').onclick=()=>{reset();render();};
+  $('summaryMenuBtn').onclick=()=>{reset();$('game').classList.add('hide');$('menu').classList.remove('hide');};
+}
+
+function end(text,won){
+  phase='end';hoverCell=null;typingGuide=null;busy=false;
+  recordResult(won);
+  showSummary(won,false);
+  render();
+  say(text);
+  if(won)sfxWin();else sfxLose();
+}
+
+/* --- MODO APRENDIZAJE (BARCOS REALES) --- */
+function startLearnMode(){
+  learnErrors={swap:0,sign:0,other:0};
+  FLEET=CLASSIC_FLEET;
+  reset();
+  phase='learn';
+  learnDone=false;
+  learnIdx=0;learnAttempts=0;learnFirstTry=0;learnFirstFlag=true;learnHitCells=new Set();learnFails=0;
+  MIN=LEARN_STEPS[0].min;MAX=10;
+  $('menu').classList.add('hide');$('game').classList.remove('hide');
+  render();
+  say('Escribe las coordenadas (x, y) de una casilla del barco objetivo.');
+  $('coord').focus();
+}
+
+let learnErrors={swap:0,sign:0,other:0};
+function handleLearnShot(x,y){
+  if(learnIdx>=LEARN_STEPS.length)return;
+  const step=LEARN_STEPS[learnIdx];
+  const cells=learnShipCells(step);
+  const isShipCell=cells.some(([a,b])=>a===x&&b===y);
+  learnAttempts++;
+  lastMyShot={x,y};
+  typingGuide=null;
+
+  if(isShipCell){
+    learnHitCells.add(key(x,y));
+    const allDone=cells.every(([a,b])=>learnHitCells.has(key(a,b)));
+    if(!allDone){
+      sfxHit();
+      flashPanel('enemyPanel',true);
+      render();
+      say(`¡Tocado en ${pt(x,y)}! Dispara al resto del barco.`);
+      $('coord').focus();
+      return;
+    }
+    if(learnFirstFlag)learnFirstTry++;
+    sfxSunk();
+    flashPanel('enemyPanel',true);
+    learnIdx++;
+    learnFirstFlag=true;
+    learnFails=0;
+    learnHitCells=new Set();learnDone=false;
+    if(learnIdx>=LEARN_STEPS.length){
+      $('learnFill').style.width='100%';
+      recordLearnResult(learnFirstTry);
+      learnDone=true;
+      phase='end';
+      showSummary(true,true);
+      render();
+      say('¡Excelente! Has hundido los 10 barcos del modo aprendizaje.');
+      sfxWin();
+      return;
+    }
+    MIN=LEARN_STEPS[learnIdx].min;
+    lastMyShot=null;
+    render();
+    say(`¡Hundido! Pasas al barco ${learnIdx+1} de ${LEARN_STEPS.length}.`);
+    $('coord').focus();
+  }else{
+    learnFirstFlag=false;
+    learnFails++;
+    sfxWater();
+    flashPanel('enemyPanel',false);
+    const target=cells[0];
+    const dx=target[0]-x,dy=target[1]-y;
+    const tipX=dx===0?'tu X coincide con el barco':(dx>0?'más a la derecha (+X)':'más a la izquierda (−X)');
+    const tipY=dy===0?'tu Y coincide con el barco':(dy>0?'más arriba (+Y)':'más abajo (−Y)');
+    const extra=learnFails>=2?` (Pista extra: prueba cerca de x=${fmt(target[0])}, y=${fmt(target[1])})`:'';
+    const swapped=cells.some(([a,b])=>a===y&&b===x&&!learnHitCells.has(key(a,b)));
+    const signed=!swapped&&cells.some(([a,b])=>!learnHitCells.has(key(a,b))&&Math.abs(a)===Math.abs(x)&&Math.abs(b)===Math.abs(y));
+    learnErrors[swapped?'swap':signed?'sign':'other']++;
+    render();
+    say(signed?`Agua en ${pt(x,y)}. Los números están bien, pero revisa los signos.`:swapped
+      ?`Agua en ${pt(x,y)}. Has cambiado la x por la y: primero va la horizontal (x) y después la vertical (y).`
+      :`Agua en ${pt(x,y)}. Pista: ${tipX} · ${tipY}.${extra}`);
+    $('coord').focus();
+  }
+}
+
+/* --- IA --- */
+function isBlockedByDiagonalRule(x,y){
+  for(const s of mine){
+    if(!sunk(s,cpuShots))continue;
+    for(const [sx,sy] of s){
+      if(Math.abs(x-sx)<=1&&Math.abs(y-sy)<=1&&!s.some(([a,b])=>a===x&&b===y))return true;
+    }
+  }
+  return false;
+}
+function updateAiQueue(x,y,ship){
+  if(aiLevel==='easy'||!ship)return;
+  aiHits.push([x,y]);
+  if(sunk(ship,cpuShots)){
+    const sunkSet=new Set(ship.map(([a,b])=>key(a,b)));
+    aiHits=aiHits.filter(([hx,hy])=>!sunkSet.has(key(hx,hy)));
+    aiTargets=aiTargets.filter(([tx,ty])=>!sunkSet.has(key(tx,ty)));
+    return;
+  }
+  const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+  const sameShipHits=aiHits.filter(([hx,hy])=>ship.some(([sx,sy])=>sx===hx&&sy===hy));
+  let candidates=[];
+  if(sameShipHits.length>=2){
+    const sameX=sameShipHits.every(([hx])=>hx===sameShipHits[0][0]);
+    const sameY=sameShipHits.every(([,hy])=>hy===sameShipHits[0][1]);
+    if(sameX){
+      const cx=sameShipHits[0][0];
+      const ys=sameShipHits.map(([,hy])=>hy);
+      candidates=[[cx,Math.min(...ys)-1],[cx,Math.max(...ys)+1]];
+    }else if(sameY){
+      const cy=sameShipHits[0][1];
+      const xs=sameShipHits.map(([hx])=>hx);
+      candidates=[[Math.min(...xs)-1,cy],[Math.max(...xs)+1,cy]];
+    }
+  }
+  if(!candidates.length)candidates=dirs.map(([dx,dy])=>[x+dx,y+dy]);
+  for(const [nx,ny] of candidates){
+    if(inside(nx,ny)&&!cpuShots.has(key(nx,ny))&&!isBlockedByDiagonalRule(nx,ny)){
+      if(!aiTargets.some(([tx,ty])=>tx===nx&&ty===ny))aiTargets.unshift([nx,ny]);
+    }
+  }
+}
+function chooseCpuShot(){
+  if(aiLevel!=='easy'){
+    while(aiTargets.length){
+      const [tx,ty]=aiTargets.shift();
+      if(inside(tx,ty)&&!cpuShots.has(key(tx,ty))&&!isBlockedByDiagonalRule(tx,ty))return [tx,ty];
+    }
+  }
+  if(aiLevel==='veteran'){
+    const bigAlive=mine.some(s=>!sunk(s,cpuShots)&&s.length>=2);
+    if(bigAlive){
+      for(let guard=0;guard<400;guard++){
+        const a=rnd(),b=rnd();
+        if((a+b)%2===0&&!cpuShots.has(key(a,b))&&!isBlockedByDiagonalRule(a,b))return [a,b];
+      }
+    }
+  }
+  let a,b,guard=0;
+  do{a=rnd();b=rnd();guard++;}
+  while((cpuShots.has(key(a,b))||(aiLevel!=='easy'&&isBlockedByDiagonalRule(a,b)))&&guard<500);
+  if(cpuShots.has(key(a,b))){
+    do{a=rnd();b=rnd();}while(cpuShots.has(key(a,b)));
+  }
+  return [a,b];
+}
+
+function shoot(x,y){
+  if(duel)return duelShot(x,y);
+  if(phase==='learn')return handleLearnShot(x,y);
+  if(phase!=='battle'||busy)return;
+  if(nextToSunk(enemy,myShots,x,y))return say(`En ${pt(x,y)} solo hay agua: los barcos no se tocan. Elige otro punto.`);
+  if(myShots.has(key(x,y)))return say(`Ya disparaste a ${pt(x,y)}. Elige otro punto.`);
+  myShots.add(key(x,y));
+  lastMyShot={x,y};
+  cursorCell={x,y};
+  typingGuide=null;
+  const myShip=shipAt(enemy,x,y);
+  const myHit=!!myShip;
+  const myRes=result(enemy,myShots,x,y);
+  if(myRes==='tocado y hundido')sfxSunk();
+  else if(myHit)sfxHit();
+  else sfxWater();
+
+  const mineResult=`Tu disparo ${pt(x,y)}${MIN<0?' · '+quadrantLabel(x,y):''}: ${myRes}.`;
+  busy=true;render();flashPanel('enemyPanel',myHit);
+  logShot('Tú',x,y,myRes);
+  if(allSunk(enemy,myShots))return end('🏆 ¡Has ganado! Has hundido toda la flota.',true);
+  // quien toca vuelve a disparar, hasta que falle
+  if(myHit){busy=false;return say(mineResult+' Vuelves a disparar.');}
+  say(mineResult+' Dispara la máquina…');
+  timer=setTimeout(()=>cpuTurn(mineResult),700);
+}
+function logShot(who,x,y,res){
+  const cls=res==='tocado y hundido'?'badge-sunk':(res==='tocado'?'badge-hit':'badge-water');
+  const txt=res==='tocado y hundido'?'Hundido':(res==='tocado'?'Tocado':'Agua');
+  logEntries.unshift({html:`<span>${who} ${pt(x,y)} <span class="badge ${cls}">${txt}</span></span>`,hit:res!=='agua'});
+  renderLog();
+}
+function cpuTurn(before){
+  const [a,b]=chooseCpuShot();
+  cpuShots.add(key(a,b));
+  lastCpuShot={x:a,y:b};
+  const hitShip=shipAt(mine,a,b);
+  const cpuRes=result(mine,cpuShots,a,b);
+  updateAiQueue(a,b,hitShip);
+  busy=!!hitShip;render();flashPanel('minePanel',!!hitShip);
+  if(cpuRes==='tocado y hundido')sfxSunk();
+  else if(hitShip)sfxHit();
+  else sfxWater();
+  logShot('IA',a,b,cpuRes);
+  if(allSunk(mine,cpuShots))return end('La máquina ha hundido tu flota. ¡Otra partida!',false);
+  const text=`${before} La máquina dispara a ${pt(a,b)}: ${cpuRes}.`;
+  if(!hitShip)return say(text+' Tu turno.');
+  say(text+' Vuelve a disparar…');
+  timer=setTimeout(()=>cpuTurn(`Tu flota recibe fuego.`),1100);
+}
+const act=(x,y,shiftKey=false)=>phase==='setup'?place(x,y,shiftKey):shoot(x,y);
+
+/* --- EVENTOS DE PUNTERO --- */
+function getCellFromEvent(e){
+  const r=e.currentTarget.getBoundingClientRect();
+  const x=Math.round(((e.clientX-r.left)*460/r.width-30)*(MAX-MIN)/400+MIN);
+  const y=Math.round((430-(e.clientY-r.top)*460/r.height)*(MAX-MIN)/400+MIN);
+  return inside(x,y)?{x,y}:null;
+}
+function clickBoard(e){
+  const cell=getCellFromEvent(e);
+  if(!cell)return;
+  typingGuide=null;
+  if(phase==='learn'&&e.currentTarget.id==='enemy'){
+    return say('En el Modo Aprendizaje escribe las coordenadas (x, y) arriba y pulsa Enter.');
+  }
+  if((e.currentTarget.id==='mine')===(duel&&phase==='battle'?turn!==me:phase==='setup')){
+    cursorCell={x:cell.x,y:cell.y};
+    if(phase==='battle'&&e.pointerType==='touch'){
+      if(busy)return;
+      hoverCell=null;render();
+      $('coord').value=`${cell.x}, ${cell.y}`;
+      return say(`Apuntas a ${pt(cell.x,cell.y)}. Pulsa «Disparar».`);
+    }
+    act(cell.x,cell.y,e.shiftKey);
+    if(e.pointerType==='touch'){hoverCell=null;render();}
+  }
+}
+function moveBoard(e){
+  if(e.pointerType==='touch')return;
+  const board=e.currentTarget.id;
+  const cell=getCellFromEvent(e);
+  if(!cell){
+    if(hoverCell?.board===board){hoverCell=null;render();}
+    return;
+  }
+  if(hoverCell?.board===board&&hoverCell.x===cell.x&&hoverCell.y===cell.y)return;
+  hoverCell={board,x:cell.x,y:cell.y};
+  if(phase==='battle'&&board==='enemy')cursorCell={x:cell.x,y:cell.y};
+  render();
+}
+function leaveBoard(e){
+  if(hoverCell?.board===e.currentTarget.id){hoverCell=null;render();}
+}
+
+$('enemy').addEventListener('click',clickBoard);
+$('mine').addEventListener('click',clickBoard);
+$('enemy').addEventListener('pointermove',moveBoard);
+$('mine').addEventListener('pointermove',moveBoard);
+$('enemy').addEventListener('pointerleave',leaveBoard);
+$('mine').addEventListener('pointerleave',leaveBoard);
+$('mine').addEventListener('dragover',e=>{
+  if(phase!=='setup')return;
+  e.preventDefault();
+  const cell=getCellFromEvent(e);
+  if(cell){hoverCell={board:'mine',x:cell.x,y:cell.y};render();}
+});
+$('mine').addEventListener('drop',e=>{
+  if(phase!=='setup')return;
+  e.preventDefault();
+  const len=Number(e.dataTransfer.getData('text/plain'))||dragLen;
+  if(len)dragLen=len;
+  const cell=getCellFromEvent(e);
+  hoverCell=null;
+  if(cell)place(cell.x,cell.y,false);
+  else render();
+});
+
+$('coord').addEventListener('input',e=>{
+  typingGuide=parseTypingGuide(e.target.value);
+  render();
+});
+$('coord').addEventListener('blur',()=>{
+  if(typingGuide){typingGuide=null;render();}
+});
+$('coord').addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    $('coord').value='';
+    typingGuide=null;
+    render();
+  }
+});
+
+function parseCoord(raw){
+  const cleaned=raw.trim().replace(/−/g,'-');
+  if(!cleaned)return {error:'Escribe dos coordenadas, por ejemplo (3, 4).'};
+  if(/[.,]\s*\d|\d\s*[.,]\s*\d/.test(cleaned)&&!/^\s*\(?\s*-?\d+\s*,\s*-?\d+\s*\)?\s*$/.test(cleaned)){
+    return {error:'No se admiten decimales: usa números enteros del plano.'};
+  }
+  const parts=cleaned.replace(/[()]/g,'').split(/\s*[,; ]\s*/).filter(Boolean);
+  if(parts.length!==2)return {error:`Escribe (x, y) con números enteros del ${fmt(MIN)} al ${MAX}.`};
+  const numRe=/^-?\d+(?:[.,]\d+)?$/;
+  if(!numRe.test(parts[0])||!numRe.test(parts[1])){
+    return {error:`Formato no válido: usa enteros del ${fmt(MIN)} al ${MAX} (ej. (3, -4)).`};
+  }
+  if(/[.,]/.test(parts[0])||/[.,]/.test(parts[1])){
+    return {error:'El plano cartesiano aquí es de cuadrícula entera (sin decimales como 0,5).'};
+  }
+  const x=Number(parts[0]),y=Number(parts[1]);
+  if(!inside(x,y)){
+    return {error:`Fuera de rango: ${pt(x,y)} está fuera de [${fmt(MIN)}, ${MAX}].`};
+  }
+  return {x,y};
+}
+
+$('fire').onsubmit=e=>{
+  e.preventDefault();
+  if(busy)return say('Espera: está disparando la máquina.');
+  const parsed=parseCoord($('coord').value);
+  if(parsed.error)return say(parsed.error);
+  $('coord').value='';
+  typingGuide=null;
+  act(parsed.x,parsed.y);
+};
+
+/* --- ATAJOS DE TECLADO EN BATALLA Y SETUP --- */
+document.addEventListener('keydown',e=>{
+  const inInput=e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA';
+  if(e.key==='Escape'&&typingGuide){typingGuide=null;render();return;}
+  if(e.key.toLowerCase()==='r'&&phase==='setup'&&!inInput&&!e.ctrlKey&&!e.metaKey){
+    horizontal=!horizontal;render();return;
+  }
+  // Enter empieza la partida (un botón con foco conserva su propia acción)
+  if(e.key==='Enter'&&phase==='setup'&&!e.repeat&&!$('game').classList.contains('hide')&&mine.length===FLEET.length
+     &&e.target.tagName!=='BUTTON'&&(!inInput||!e.target.value.trim())){
+    e.preventDefault();$('start').click();return;
+  }
+  if(phase==='battle'&&!busy&&!inInput&&!(duel&&turn!==me)){
+    let moved=false;
+    if(e.key==='ArrowRight'&&cursorCell.x<MAX){cursorCell.x++;moved=true;}
+    else if(e.key==='ArrowLeft'&&cursorCell.x>MIN){cursorCell.x--;moved=true;}
+    else if(e.key==='ArrowUp'&&cursorCell.y<MAX){cursorCell.y++;moved=true;}
+    else if(e.key==='ArrowDown'&&cursorCell.y>MIN){cursorCell.y--;moved=true;}
+    if(moved){
+      e.preventDefault();
+      hoverCell=null;
+      typingGuide=null;
+      render();
+      return;
+    }
+    if(e.key==='Enter'){
+      e.preventDefault();
+      shoot(cursorCell.x,cursorCell.y);
+    }
+  }
+});
+
+/* --- DUELO EN DOS PANTALLAS: la misma semilla da las mismas flotas --- */
+let duel=false,me=1,turn=1,duelCodeText='',duelLog=[];
+function seeded(text){
+  let h=2166136261;
+  for(const c of text){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}
+  return ()=>{h=(h+0x6D2B79F5)|0;let t=Math.imul(h^(h>>>15),1|h);t^=t+Math.imul(t^(t>>>7),61|t);return((t^(t>>>14))>>>0)/4294967296;};
+}
+function startDuel(player){
+  const found=$('duelCode').value.trim().toUpperCase().match(/^([ABC])\s*-?\s*(\d{4})$/);
+  if(!found){$('duelError').textContent='Escribe el código completo, como B-4821, o pulsa «Crear código».';return;}
+  const code=`${found[1]}-${found[2]}`;
+  [MIN,MAX]={A:[0,10],B:[-5,5],C:[-10,10]}[found[1]];
+  FLEET=MIN===-10?BIG_FLEET:CLASSIC_FLEET;
+  reset();
+  const real=Math.random;let one,two;
+  try{Math.random=seeded(`${code}|${MIN}|${MAX}`);one=randomFleet();two=randomFleet();}
+  finally{Math.random=real;}
+  duel=true;me=player;turn=1;duelCodeText=code;duelLog=[];phase='battle';
+  mine=me===1?one:two;enemy=me===1?two:one;
+  showDuelScreen(false);$('duelUndo').classList.remove('hide');
+  $('menu').classList.add('hide');$('game').classList.remove('hide');
+  render();sayTurn('');
+}
+// Igual en las dos pantallas si ambos han marcado los mismos disparos en el mismo orden
+const controlNumber=()=>10+Math.floor(seeded(duelCodeText+duelLog.map(d=>d[1]).join(';'))()*90);
+function renderDuelInfo(){
+  const box=$('duelInfo');
+  box.classList.toggle('hide',!duel);
+  if(!duel)return;
+  let big='';
+  const last=duelLog[duelLog.length-1];
+  if(last){
+    const [own,k]=last,[x,y]=k.split(',').map(Number);
+    const res=result(own?enemy:mine,own?myShots:cpuShots,x,y).toUpperCase();
+    big=`<div class="answer ${res==='AGUA'?'water':''}">${own?`${pt(x,y)}: ${res}`:`Contesta: ${res}`}</div>`;
+  }
+  box.innerHTML=`${big}<div class="turn">Turno ${duelLog.length+1} · Control <b>${controlNumber()}</b></div><small>Los dos debéis ver el mismo turno y control.</small>`;
+}
+function sayTurn(before){
+  say(before+(turn===me
+    ?'Tu turno: di un punto en voz alta y márcalo en «Tus disparos».'
+    :'Turno de tu compañero: marca en «Tu flota» el punto que te diga.'));
+}
+function duelShot(x,y){
+  if(phase!=='battle')return;
+  const own=turn===me,shots=own?myShots:cpuShots,fleet=own?enemy:mine;
+  if(shots.has(key(x,y)))return say(`El punto ${pt(x,y)} ya estaba marcado.`);
+  shots.add(key(x,y));duelLog.push([own,key(x,y),turn]);
+  const res=result(fleet,shots,x,y);
+  const text=`${own?'Tu disparo':'Su disparo'} ${pt(x,y)}: ${res}. `;
+  if(res==='agua')turn=3-turn;   // quien toca, repite
+  if(allSunk(fleet,shots)){
+    phase='end';render();
+    return say(text+(own?'🏆 ¡Has ganado!':'Ha hundido toda tu flota.')+' Enseñaos las pantallas para comprobarlo.');
+  }
+  render();sayTurn(text);
+  $('coord').focus({preventScroll:true});
+  $(turn===me?'enemyPanel':'minePanel').scrollIntoView?.({block:'nearest',behavior:'smooth'});
+}
+function duelUndo(){
+  const last=duelLog.pop();
+  if(!last)return;
+  (last[0]?myShots:cpuShots).delete(last[1]);turn=last[2];phase='battle';
+  render();sayTurn('Disparo anulado. ');
+}
+
+function reset(){
+  duel=false;$('duelInfo').classList.add('hide');$('duelUndo').classList.add('hide');
+  clearTimeout(timer);mine=[];enemy=[];myShots=new Set();cpuShots=new Set();
+  aiTargets=[];aiHits=[];hoverCell=null;typingGuide=null;lastMyShot=null;lastCpuShot=null;historyStack=[];
+  learnHitCells=new Set();
+  cursorCell={x:MIN<0?0:5,y:MIN<0?0:5};
+  phase='setup';busy=false;logEntries=[];renderLog();$('summaryCard').classList.add('hide');
+  learnFails=0;$('learnQuiz').classList.add('hide');$('learnQuiz').innerHTML='';
+}
+$('startLearn').onclick=startLearnMode;
+function showDuelScreen(open){
+  $('menu').classList.toggle('duel-view',open);
+  $('duelBox').classList.toggle('hide',!open);
+  $('duelError').textContent='';
+  window.scrollTo?.(0,0);
+  if(open)$('duelCode').focus({preventScroll:true});
+}
+$('duelCard').onclick=()=>showDuelScreen(true);
+$('duelBack').onclick=()=>showDuelScreen(false);
+document.querySelectorAll('[data-player]').forEach(b=>b.onclick=()=>startDuel(+b.dataset.player));
+$('duelNew').onclick=()=>{const letter={'0,10':'A','-5,5':'B','-10,10':'C'}[$('duelPlane').value];
+  $('duelCode').value=`${letter}-${1000+Math.floor(Math.random()*9000)}`;$('duelError').textContent='';};
+$('duelUndo').onclick=duelUndo;
+document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{
+  MIN=+b.dataset.min;MAX=+(b.dataset.max||10);FLEET=MIN===-10?BIG_FLEET:CLASSIC_FLEET;reset();$('menu').classList.add('hide');$('game').classList.remove('hide');render();
+});
+let leaveAt=0;
+$('back').onclick=()=>{
+  if((phase==='battle'||phase==='learn')&&!learnDone&&Date.now()-leaveAt>3000){
+    leaveAt=Date.now();return say('Si sales, pierdes la partida. Pulsa «Menú» otra vez para salir.');
+  }
+  leaveAt=0;reset();$('game').classList.add('hide');$('menu').classList.remove('hide');};
+$('rot').onclick=()=>{horizontal=!horizontal;render();};
+$('undo').onclick=()=>{if(historyStack.length){mine=historyStack.pop();render();}};
+$('autofill').onclick=()=>{
+  const filled=fillFleet(mine);
+  if(filled){pushHistory();mine=filled;mine.sort((a,b)=>b.length-a.length);render();}
+  else say('No se pudo completar desde esa posición; prueba a deshacer o vaciar.');
+};
+$('rand').onclick=()=>{pushHistory();mine=randomFleet();render();};
+$('clear').onclick=()=>{if(mine.length){pushHistory();mine=[];render();}};
+$('start').onclick=()=>{
+  enemy=randomFleet();phase='battle';
+  cursorCell={x:MIN<0?0:5,y:MIN<0?0:5};
+  render();say('Tu turno: toca un punto, usa las flechas o escribe sus coordenadas.');$('coord').focus();
+};
+
+function renderLog(){
+  const wrap=$('logWrap'),el=$('log');
+  if(!logEntries.length){wrap.classList.add('hide');el.innerHTML='';return;}
+  wrap.classList.remove('hide');
+  const shown=logFilter==='hit'?logEntries.filter(e=>e.hit):logEntries;
+  el.innerHTML=shown.length?shown.map(e=>`<div>${e.html}</div>`).join(''):'<div style="color:#94a3b8">Sin aciertos todavía en el filtro.</div>';
+}
+document.querySelectorAll('[data-lfilter]').forEach(b=>b.onclick=()=>{
+  logFilter=b.dataset.lfilter;
+  document.querySelectorAll('[data-lfilter]').forEach(x=>x.classList.toggle('active',x===b));
+  renderLog();
+});
+$('clearLogBtn').onclick=()=>{logEntries=[];renderLog();};
+
+function renderLearnQuiz(step){
+  const q=$('learnQuiz');
+  if(q.dataset.step===String(learnIdx))return;
+  q.dataset.step=String(learnIdx);
+  const ans=quadrantLabel(step.x,step.y);
+  const opts=['Cuadrante I (+, +)','Cuadrante II (−, +)','Cuadrante III (−, −)','Cuadrante IV (+, −)','Eje X','Eje Y','Origen (0, 0)'];
+  const shortOpts=step.min===0
+    ?['Cuadrante I (+, +)','Eje X','Eje Y','Origen (0, 0)']
+    :opts;
+  q.classList.remove('hide');
+  q.innerHTML=`<span>¿Dónde está? (opcional):</span>`+shortOpts.map(o=>`<button type="button" data-q="${o}">${o}</button>`).join('');
+  q.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+    q.querySelectorAll('button').forEach(b=>b.classList.remove('ok','err'));
+    btn.classList.add(btn.dataset.q===ans?'ok':'err');
+  });
+}
+
+/* --- ALTURA DINÁMICA DEL IFRAME EN STREAMLIT --- */
+function notifyHeight(){
+  requestAnimationFrame(()=>{
+    try{
+      window.parent.postMessage({isStreamlitMessage:true,type:'streamlit:setFrameHeight',height:document.documentElement.scrollHeight+12},'*');
+    }catch(_){}
+  });
+}
+if(window.ResizeObserver){
+  new ResizeObserver(notifyHeight).observe(document.body);
+}
+window.addEventListener('load',notifyHeight);
+
+loadPrefs();
+renderStatsMenu();
+syncPrefButtons();
+</script></body></html>"""
+
+components.html(html_code, height=960, scrolling=True)
