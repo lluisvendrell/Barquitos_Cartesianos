@@ -306,6 +306,14 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
   .overlay.hide{display:none}.overlay .box{width:min(520px,100%);padding:16px;border-radius:20px;background:#0f172a;border:2px solid #fde047}
   #quizPlane{width:min(440px,100%,58vh);touch-action:manipulation;cursor:crosshair}#dipCanvas{width:100%;height:auto;border-radius:12px}
   #quiz h3{margin:8px 0}#menuDiploma{display:block;margin:0 auto 12px}#menuDiploma.hide{display:none}
+  #editProfile{border-radius:999px}
+  #profileModal{z-index:55}#profileModal h3{margin:14px 0 8px;font-size:1rem}
+  .modal-head{display:flex;justify-content:space-between;align-items:center}.modal-head h2{margin:0;font-size:1.3rem}
+  #profileBig{display:flex;flex-direction:column;align-items:center;gap:6px;margin:14px 0 6px}
+  #profileBig .face{width:86px;height:86px;flex-basis:86px;font-size:3rem;border-width:4px}#profileBig .face i{top:-24px;font-size:1.6rem}
+  #profileBig span:last-child{color:#94a3b8}
+  #auraInfo i{display:inline-block;width:18px;height:18px;border-radius:50%;margin:3px}#auraInfo small,#marks{display:block;color:#94a3b8;font-size:.82rem}
+  #resetProfile{margin-top:12px}
 </style></head><body>
 
 <div id="quiz" class="overlay hide" role="dialog" aria-modal="true"><div class="box">
@@ -317,6 +325,18 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     <canvas id="dipCanvas" width="1000" height="700" role="img" aria-label="Diploma de la corona"></canvas>
     <div class="bar"><button type="button" class="primary" id="dipSave">Descargar diploma</button><button type="button" id="dipClose">Cerrar</button></div>
   </div></div>
+  <div id="profileModal" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="profileTitle"><div class="box">
+    <div class="modal-head"><h2 id="profileTitle">👤 Mi perfil</h2><button type="button" id="profileClose">Cerrar ✕</button></div>
+    <div id="profileBig"></div>
+    <div id="profileEdit">
+      <input id="nameInput" maxlength="16" placeholder="Tu nombre o apodo" aria-label="Tu nombre">
+      <div id="avatarRow"></div>
+    </div>
+    <h3>✨ Auras</h3><div id="auraInfo"></div>
+    <h3>📚 Mi recorrido</h3><div id="levelPath" aria-label="Camino de niveles"></div><div id="marks"></div>
+    <button type="button" id="menuDiploma" class="hide">🎓 Mi diploma</button>
+    <button type="button" id="resetProfile">Reiniciar mi progreso</button>
+  </div></div>
   <section id="menu">
   <div class="logo" aria-hidden="true">
     <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -325,14 +345,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
       <path d="M12 9V4l5 2.5L12 9"/>
     </svg>
   </div>
-  <div class="profile-bar"><div id="profileChip"></div><button type="button" id="editProfile">Editar perfil</button></div>
-  <div id="levelPath" aria-label="Camino de niveles"></div>
-  <button type="button" id="menuDiploma" class="hide">🎓 Mi diploma</button>
-  <div id="profileEdit" class="hide">
-    <input id="nameInput" maxlength="16" placeholder="Tu nombre o apodo" aria-label="Tu nombre">
-    <div id="avatarRow"></div>
-    <button type="button" id="resetProfile">Reiniciar mi progreso</button>
-  </div>
+  <div class="profile-bar"><div id="profileChip"></div><button type="button" id="editProfile">👤 Mi perfil</button></div>
   <h1 class="hero-title">Barquitos <span>Cartesianos</span></h1>
   <p class="hero-sub">Aprende las coordenadas (x, y) en batallas navales</p>
 
@@ -1247,6 +1260,11 @@ function renderProfile(){
   $('levelPath').innerHTML=`<div class="steps">${AURAS.map((_,i)=>cell(i)).join('')}<span class="step crown${profile.crown?' done':''}">👑</span></div>
     <small>1–3: 0 a 10, 5 barcos · 4–6: −5 a 5, 7 barcos · 7–10: −10 a 10, 10 barcos</small>`;
   $('menuDiploma').classList.toggle('hide',!profile.crown);
+  $('profileBig').innerHTML=`${myFace()}<b>${myName()}</b><span>${profile.crown?'Corona conseguida':`Nivel ${profile.level} de 10`}</span>`;
+  $('auraInfo').innerHTML=AURAS.map((c,i)=>`<i style="background:${c};opacity:${i<profile.level?1:.22}" title="Aura del nivel ${i+1}"></i>`).join('')
+    +`<small>${profile.crown?'Tienes la aura dorada y la corona.':'El aura cambia de color en cada nivel. La corona llega al ganar el 10.'}</small>`;
+  const marks=[['a0','0 a 10'],['a-5','−5 a 5'],['a-10','−10 a 10']].filter(([k])=>profile.best[k]!==undefined);
+  $('marks').textContent=marks.length?'Mejor precisión: '+marks.map(([k,n])=>`${n}: ${profile.best[k]} %`).join(' · '):'';
   $('advLevel').textContent=profile.crown?'Corona conseguida · juega el final':`Jugar nivel ${profile.level}`;
   document.querySelectorAll('[data-avatar]').forEach(b=>b.classList.toggle('active',b.dataset.avatar===profile.avatar));
 }
@@ -1843,7 +1861,9 @@ $('resetProfile').onclick=()=>{
   resetArmed=0;profile={name:'',avatar:'🦊',level:1,crown:false,best:{}};saveProfile();
   $('nameInput').value='';$('resetProfile').textContent='Reiniciar mi progreso';renderProfile();
 };
-$('editProfile').onclick=()=>$('profileEdit').classList.toggle('hide');
+$('editProfile').onclick=()=>{renderProfile();$('profileModal').classList.remove('hide');$('profileClose').focus({preventScroll:true});};
+$('profileClose').onclick=()=>$('profileModal').classList.add('hide');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('diploma').classList.contains('hide'))$('profileModal').classList.add('hide');});
 $('nameInput').oninput=()=>{profile.name=$('nameInput').value.trim();saveProfile();renderProfile();};
 document.querySelectorAll('[data-avatar]').forEach(b=>b.onclick=()=>{profile.avatar=b.dataset.avatar;saveProfile();renderProfile();});
 renderProfile();

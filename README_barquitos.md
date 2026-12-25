@@ -29,11 +29,11 @@ Al subir de nivel hay un **reto de coordenadas** de un minuto (hasta 8 preguntas
 
 Los **planos libres** no suben nivel. Ahí se elige la máquina: fácil, normal o difícil.
 
-En el menú, un camino de diez casillas muestra los niveles superados y lo que falta para la corona.
+En **Mi perfil** están el nombre, el avatar, las auras y el diploma. Un camino de diez casillas muestra los niveles superados y lo que falta para la corona.
 
 Al terminar contra la máquina, una ventana muestra el resultado, los aciertos y el porcentaje de precisión. La mejor marca se guarda para cada plano y solo cuenta en partidas ganadas.
 
-**Reiniciar mi progreso** (en Editar perfil) sirve para dispositivos compartidos.
+**Reiniciar mi progreso** (en Mi perfil) sirve para dispositivos compartidos.
 
 ## Reglas
 
