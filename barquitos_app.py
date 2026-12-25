@@ -11,37 +11,30 @@ html_code = r"""<!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&family=JetBrains+Mono:wght@700&display=swap');
-*{box-sizing:border-box;font-family:'Outfit',system-ui,sans-serif}
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap');
+*{box-sizing:border-box;font-family:'Outfit',system-ui,-apple-system,sans-serif}
 body{margin:0;min-height:100vh;padding:18px 16px 28px;color:#f8fafc;text-align:center;
  background:radial-gradient(circle at 50% 8%,#142142 0%,#060913 72%) fixed #060913}
 
-/* --- HERO / INICIO (estilo Make 24) --- */
+/* --- HERO / INICIO (tipografía y tamaños EquilibraX) --- */
 #menu{max-width:940px;margin:14px auto 0;padding:8px 0}
-.logo{width:76px;height:76px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;
+.logo{width:82px;height:72px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;
+ font-family:'JetBrains Mono',monospace;font-weight:800;font-size:2.85rem;line-height:1;
  background:linear-gradient(145deg,#fde047,#f59e0b);
  border:2px solid #fef08a;
  box-shadow:0 0 32px rgba(251,191,36,.32),inset 0 2px 6px rgba(255,255,255,.35)}
-.hero-title{margin:0;font-size:2.4rem;font-weight:900;letter-spacing:-.02em;color:#ffffff}
+.hero-title{margin:0;font-size:2.3rem;font-weight:900;letter-spacing:-0.5px;color:#ffffff}
 .hero-title span{color:#fbbf24}
-.hero-sub{color:#94a3b8;margin:8px auto 18px;max-width:560px;font-size:1rem;line-height:1.45}
+.hero-sub{color:#94a3b8;margin:8px auto 18px;max-width:560px;font-size:0.94rem;line-height:1.4}
 
-/* Barra de ajustes en inicio */
-.prefs-bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;
- margin:0 auto 20px;padding:10px 14px;max-width:740px;border-radius:16px;
- background:rgba(13,19,34,.85);border:1px solid rgba(148,163,184,.22)}
-.prefs-group{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;color:#cbd5e1;font-weight:700}
-.seg{display:inline-flex;background:#070c17;border:1px solid #334155;border-radius:10px;padding:2px;gap:2px}
-.seg button{padding:5px 10px;border:none;border-radius:8px;background:transparent;color:#94a3b8;font-size:.78rem;font-weight:700}
-.seg button.active{background:#1d4ed8;color:#fff;box-shadow:0 0 12px rgba(56,189,248,.3)}
 .toggle-btn{padding:6px 11px;font-size:.78rem;border-radius:10px;border:1px solid #334155;background:#070c17;color:#cbd5e1}
 .toggle-btn.on{border-color:#38bdf8;color:#e0f2fe;background:rgba(56,189,248,.16)}
 
 /* Estadísticas locales */
 .stats-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px auto 0;max-width:760px}
 .stat-pill{padding:6px 12px;border-radius:999px;background:rgba(13,19,34,.9);
- border:1px solid rgba(148,163,184,.2);font-size:.78rem;color:#cbd5e1;font-weight:700}
-.stat-pill b{color:#fbbf24}
+ border:1px solid rgba(148,163,184,.2);font-size:0.68rem;color:#cbd5e1;font-weight:800}
+.stat-pill b{color:#fbbf24;font-family:'JetBrains Mono',monospace;font-weight:800}
 
 .mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:18px;justify-content:center}
 .mode-card{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;
@@ -65,18 +58,25 @@ body{margin:0;min-height:100vh;padding:18px 16px 28px;color:#f8fafc;text-align:c
  box-shadow:0 10px 28px rgba(168,85,247,.16)}
 .mode-card.purple:hover{box-shadow:0 14px 34px rgba(168,85,247,.32);border-color:#d8b4fe}
 
-.mode-badge{position:absolute;top:14px;right:14px;font-size:.66rem;font-weight:900;
- letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+.mode-badge{position:absolute;top:14px;right:14px;font-size:0.62rem;font-weight:900;
+ letter-spacing:0.5px;text-transform:uppercase;padding:4px 10px;border-radius:999px}
 .mode-card.teal .mode-badge{background:#2dd4bf;color:#042f2e}
 .mode-card.blue .mode-badge{background:#fbbf24;color:#0f172a}
 .mode-card.purple .mode-badge{background:#c084fc;color:#1e1b4b}
 
 .mode-icon{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;
- margin:6px 0 12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
-.mode-card b{display:block;font-size:1.22rem;font-weight:900;margin-bottom:6px;letter-spacing:-.01em}
-.mode-card small{color:#cbd5e1;font-size:.87rem;line-height:1.4;min-height:2.6em}
-.mode-pill{margin-top:14px;font-size:.76rem;font-weight:700;padding:5px 12px;border-radius:999px;
+ font-size:2rem;margin:6px 0 12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.mode-card b{display:block;font-size:1.02rem;font-weight:800;margin-bottom:6px;letter-spacing:-.01em}
+.mode-card small{color:#cbd5e1;font-size:0.78rem;line-height:1.35;min-height:2.6em;font-weight:400}
+.mode-pill{margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:0.7rem;font-weight:800;padding:5px 12px;border-radius:999px;
  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#e2e8f0}
+
+@media (max-width: 900px) {
+  .logo{width:68px;height:58px;font-size:2.2rem}
+  .hero-title{font-size:1.85rem;line-height:1.15}
+  .hero-sub{font-size:0.84rem}
+  .mode-icon{font-size:1.8rem}
+}
 
 /* --- BOTONES / INPUTS --- */
 .row{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:flex-start}
@@ -91,8 +91,8 @@ input{width:190px;font-family:'JetBrains Mono',monospace}
 .kbd-hint kbd{background:#0f172a;border:1px solid #334155;border-radius:5px;padding:1px 5px;color:#e2e8f0;font-family:'JetBrains Mono',monospace;font-size:.72rem}
 
 /* --- JUEGO / PANELES ILUMINADOS --- */
-#game{max-width:1020px;margin:0 auto}
-.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+#game{max-width:1420px;margin:0 auto}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;max-width:1020px;margin-left:auto;margin-right:auto}
 .topbar-right{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
 .mode-tag{font-size:.78rem;font-weight:900;padding:5px 11px;border-radius:999px;
  background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);color:#7dd3fc;text-transform:uppercase;letter-spacing:.05em}
@@ -118,7 +118,7 @@ input{width:190px;font-family:'JetBrains Mono',monospace}
 .summary-box b{display:block;font-size:1.2rem;color:#38bdf8}
 .summary-box small{color:#94a3b8;font-size:.75rem}
 
-.panel{width:min(470px,100%);background:#0d1322;border:1.5px solid rgba(148,163,184,.22);
+.panel{width:min(450px,100%);background:#0d1322;border:1.5px solid rgba(148,163,184,.22);
  border-radius:20px;padding:12px;transition:border-color .25s ease,box-shadow .25s ease,opacity .25s ease}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;padding:0 4px}
 .panel-head h2{margin:0;font-size:1rem;font-weight:900;display:flex;align-items:center;gap:8px}
@@ -172,10 +172,41 @@ input{width:190px;font-family:'JetBrains Mono',monospace}
 .fleet-chip.enemy-chip .fleet-dots i{background:#f43f5e}
 .fleet-chip.done .fleet-dots i{background:#64748b}
 
-/* --- DOCK DE BARCOS ARRASTRABLES (LATERAL EN COLOCACIÓN) --- */
-.stage-wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:flex-start;margin:10px auto 12px;max-width:1260px}
+/* --- DOCK DE BARCOS Y LATERALES DE DISPAROS --- */
+.stage-wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:flex-start;margin:10px auto 12px;max-width:1380px}
 .stage-wrap.is-setup .row{flex:1 1 470px;max-width:500px;margin:0}
-.stage-wrap:not(.is-setup) .row{width:100%}
+.stage-wrap:not(.is-setup){display:grid;grid-template-columns:200px minmax(0,1fr) 200px;gap:14px;align-items:start}
+.stage-wrap.is-learn{display:flex!important;justify-content:center}
+@media (max-width:1180px){
+  .stage-wrap:not(.is-setup){grid-template-columns:1fr}
+}
+.side-feed{
+  background:#0d1322;border:1.5px solid rgba(148,163,184,.22);
+  border-radius:18px;padding:12px;text-align:left;max-height:520px;overflow:auto;
+  transition:border-color .22s ease,box-shadow .22s ease;
+}
+.side-feed.active-feed{
+  border-color:#38bdf8;
+  box-shadow:0 0 0 1px rgba(56,189,248,.28),0 0 18px rgba(56,189,248,.16);
+}
+.side-feed.active-enemy-feed{
+  border-color:#fbbf24;
+  box-shadow:0 0 0 1px rgba(251,191,36,.28),0 0 18px rgba(251,191,36,.16);
+}
+.side-feed h3{margin:0 0 8px;font-size:.86rem;font-weight:900;color:#e2e8f0;display:flex;justify-content:space-between;align-items:center}
+.side-feed h3 span{font-size:.74rem;color:#94a3b8;font-weight:700}
+.feed-list{display:flex;flex-direction:column;gap:6px}
+.feed-item{
+  display:flex;justify-content:space-between;align-items:center;gap:6px;
+  padding:6px 8px;border-radius:10px;
+  background:#070c17;border:1px solid rgba(148,163,184,.16);font-size:.78rem;
+}
+.feed-item:first-child{border-color:#38bdf8;box-shadow:0 0 0 1px rgba(56,189,248,.25)}
+.feed-left{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.feed-num{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:800;color:#94a3b8;min-width:1.8em;text-align:right}
+.feed-item b{font-family:'JetBrains Mono',monospace;color:#f8fafc;white-space:nowrap}
+.feed-empty{color:#64748b;font-size:.78rem;text-align:center;padding:8px 0}
+
 .ship-dock{flex:0 0 290px;width:min(320px,100%);background:#0d1322;border:1.5px solid rgba(56,189,248,.35);
  border-radius:20px;padding:14px;text-align:left;position:sticky;top:12px}
 @media (max-width:860px){.ship-dock{position:static;flex:1 1 100%;max-width:500px}}
@@ -217,15 +248,7 @@ input{width:190px;font-family:'JetBrains Mono',monospace}
 
 svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;cursor:crosshair}
 .hide{display:none!important}
-#log{color:#cbd5e1;font-size:.85rem;margin-top:10px;max-height:140px;overflow:auto;
- background:#0d1322;border:1px solid rgba(148,163,184,.18);border-radius:12px;padding:8px 12px;text-align:left}
-#log:empty{display:none}
-#log div{padding:4px 0;border-bottom:1px solid rgba(148,163,184,.08);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-#log div:last-child{border-bottom:none}
-.log-wrap{margin-top:10px}
-.log-bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:.78rem;color:#94a3b8}
-.log-bar button{padding:3px 8px;font-size:.74rem;border-radius:8px}
-.log-bar button.active{border-color:#38bdf8;color:#e0f2fe;background:rgba(56,189,248,.16)}
+
 .badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.02em}
 .badge-hit{background:rgba(244,63,94,.22);color:#fda4af;border:1px solid rgba(244,63,94,.45)}
 .badge-sunk{background:rgba(244,63,94,.38);color:#fff;border:1px solid #f43f5e}
@@ -236,22 +259,31 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
 .learn-quiz button{padding:4px 9px;font-size:.76rem;border-radius:8px;border-color:rgba(45,212,191,.45);background:#07191d}
 .learn-quiz button.ok{background:rgba(34,197,94,.28);border-color:#22c55e;color:#bbf7d0}
 .learn-quiz button.err{background:rgba(244,63,94,.25);border-color:#f43f5e;color:#fecdd3}
-  #start:not(:disabled){background:linear-gradient(135deg,#facc15,#f59e0b)!important;color:#1e1b04!important;border-color:#fef08a!important;box-shadow:0 0 22px rgba(250,204,21,.75);animation:listo 1.4s ease-in-out infinite}
-  @keyframes listo{50%{box-shadow:0 0 6px rgba(250,204,21,.35)}}
-  @media (prefers-reduced-motion:reduce){#start:not(:disabled){animation:none}}
-  .duel-box{max-width:660px;margin:16px auto;padding:14px;border-radius:18px;border:2px solid #f43f5e;background:linear-gradient(160deg,rgba(136,19,55,.4),rgba(23,33,56,.9))}
-  .duel-box p{margin:6px 0;color:#cbd5e1;font-size:.88rem}
-  .duel-box select{background:#172138;color:#f8fafc;border-radius:10px;padding:8px}
-  .mode-card.rose{border-color:#f43f5e;background:linear-gradient(160deg,rgba(136,19,55,.55),rgba(23,33,56,.9))}
-  #enemyPanel.waiting,#minePanel.waiting{border:3px solid #fde047!important;box-shadow:0 0 28px rgba(250,204,21,.7);animation:espera 1.3s ease-in-out infinite}
-  @keyframes espera{50%{box-shadow:0 0 8px rgba(250,204,21,.3)}}
-  @media (prefers-reduced-motion:reduce){#enemyPanel.waiting,#minePanel.waiting{animation:none}}
-  #duelInfo{margin:8px auto;text-align:center}
-  #duelInfo .answer{font-size:2rem;font-weight:900;color:#fb7185}
-  #duelInfo .answer.water{color:#7dd3fc}
-  #duelInfo .turn{font-size:1.25rem;font-weight:800;color:#f8fafc}
-  #duelInfo small{color:#94a3b8}
-  #menu.duel-view>*:not(#duelBox){display:none!important}
+#start:not(:disabled){background:linear-gradient(135deg,#facc15,#f59e0b)!important;color:#1e1b04!important;border-color:#fef08a!important;box-shadow:0 0 22px rgba(250,204,21,.75);animation:listo 1.4s ease-in-out infinite}
+@keyframes listo{50%{box-shadow:0 0 6px rgba(250,204,21,.35)}}
+@media (prefers-reduced-motion:reduce){#start:not(:disabled){animation:none}}
+.duel-box{max-width:660px;margin:16px auto;padding:14px;border-radius:18px;border:2px solid #f43f5e;background:linear-gradient(160deg,rgba(136,19,55,.4),rgba(23,33,56,.9))}
+.duel-box p{margin:6px 0;color:#cbd5e1;font-size:.88rem}
+.duel-box select{background:#172138;color:#f8fafc;border-radius:10px;padding:8px}
+.mode-card.rose{border-color:#f43f5e;background:linear-gradient(160deg,rgba(136,19,55,.55),rgba(23,33,56,.9))}
+#enemyPanel.waiting,#minePanel.waiting{border:3px solid #fde047!important;box-shadow:0 0 28px rgba(250,204,21,.7);animation:espera 1.3s ease-in-out infinite}
+@keyframes espera{50%{box-shadow:0 0 8px rgba(250,204,21,.3)}}
+@media (prefers-reduced-motion:reduce){#enemyPanel.waiting,#minePanel.waiting{animation:none}}
+#duelInfo{margin:8px auto;text-align:center}
+#duelInfo .answer{font-size:2rem;font-weight:900;color:#fb7185}
+#duelInfo .answer.water{color:#7dd3fc}
+#duelInfo .turn{font-size:1.25rem;font-weight:800;color:#f8fafc}
+#duelInfo small{color:#94a3b8}
+#menu.duel-view>*:not(#duelBox){display:none!important}
+.profile-bar,#versus{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin:8px auto}
+#profileChip{display:flex;gap:10px;align-items:center}#profileChip span:last-child{color:#94a3b8;font-size:.85rem}
+.face{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid;font-size:1.6rem;background:#0f172a;flex:0 0 44px}
+.face i{position:absolute;top:-15px;font-style:normal;font-size:1rem}
+#profileEdit{margin:8px auto;text-align:center}
+#avatarRow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+#avatarRow button{font-size:1.5rem;padding:4px 8px}#avatarRow button.active{border:2px solid #fde047}
+#versus em{font-style:normal;font-weight:900;color:#fbbf24}
+.news{font-weight:900;font-size:1.15rem;color:#fde047;margin-bottom:10px}
 </style></head><body>
 
 <section id="menu">
@@ -262,21 +294,13 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
       <path d="M12 9V4l5 2.5L12 9"/>
     </svg>
   </div>
-  <h1 class="hero-title">Barquitos <span>Cartesianos</span></h1>
-  <p class="hero-sub">Aprende a leer coordenadas (x, y) y hunde la flota de la máquina antes de que hunda la tuya.</p>
-
-  <div class="prefs-bar" aria-label="Ajustes de partida">
-    <div class="prefs-group">
-      <span>IA:</span>
-      <div class="seg" role="group" aria-label="Dificultad de la máquina">
-        <button type="button" data-ai="easy">Tranquila</button>
-        <button type="button" data-ai="tactical" class="active">Táctica</button>
-        <button type="button" data-ai="veteran">Veterana</button>
-      </div>
-    </div>
-    <button type="button" id="menuGuideBtn" class="toggle-btn">Guía cuadrantes: OFF</button>
-    <button type="button" id="menuSoundBtn" class="toggle-btn on">Sonido: ON</button>
+  <div class="profile-bar"><div id="profileChip"></div><button type="button" id="editProfile">Editar perfil</button></div>
+  <div id="profileEdit" class="hide">
+    <input id="nameInput" maxlength="16" placeholder="Tu nombre o apodo" aria-label="Tu nombre">
+    <div id="avatarRow"></div>
   </div>
+  <h1 class="hero-title">Barquitos <span>Cartesianos</span></h1>
+  <p class="hero-sub">Aprende las coordenadas (x, y) en batallas navales</p>
 
   <div class="mode-grid">
     <button class="mode-card rose" id="duelCard">
@@ -287,7 +311,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
         </svg>
       </div>
       <b>Contra un compañero</b>
-      <small>Dos pantallas con el mismo código. Los disparos se dicen en voz alta.</small>
+      <small>Dos pantallas con el mismo código. Los disparos se dicen en voz alta</small>
       <span class="mode-pill">2 jugadores</span>
     </button>
     <button class="mode-card teal" id="startLearn">
@@ -299,7 +323,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
         </svg>
       </div>
       <b>Modo Aprendizaje</b>
-      <small>10 barcos objetivo en el plano con dificultad progresiva: cuadrante I, ejes y negativos.</small>
+      <small>10 barcos objetivo con dificultad progresiva: cuadrante I, ejes y negativos</small>
       <span class="mode-pill">10 barcos · Escribe (x, y)</span>
     </button>
 
@@ -313,7 +337,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
         </svg>
       </div>
       <b>Plano de 0 a 10</b>
-      <small>Solo coordenadas positivas en el primer cuadrante. Ideal para empezar a jugar.</small>
+      <small>Solo coordenadas positivas en el primer cuadrante. Ideal para empezar a jugar</small>
       <span class="mode-pill">0 ≤ x, y ≤ 10 · 10 barcos</span>
     </button>
 
@@ -326,7 +350,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
         </svg>
       </div>
       <b>Plano de −5 a 5</b>
-      <small>Cuatro cuadrantes, con puntos más grandes. Cómodo en el móvil.</small>
+      <small>Cuatro cuadrantes, con puntos más grandes. Cómodo en el móvil</small>
       <span class="mode-pill">−5 ≤ x, y ≤ 5 · 10 barcos</span>
     </button>
     <button class="mode-card purple" data-min="-10">
@@ -340,7 +364,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
         </svg>
       </div>
       <b>Plano de −10 a 10</b>
-      <small>Cuatro cuadrantes completos con números positivos y negativos.</small>
+      <small>Cuatro cuadrantes completos con números positivos y negativos</small>
       <span class="mode-pill">−10 ≤ x, y ≤ 10 · 10 barcos de 2 a 5 puntos</span>
     </button>
   </div>
@@ -348,7 +372,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
   <div class="duel-box hide" id="duelBox">
     <div style="text-align:left"><button type="button" id="duelBack">← Volver</button></div>
     <b>Contra un compañero, en dos pantallas</b>
-    <p>Uno elige el plano y crea el código, el otro lo copia, y cada uno escoge un jugador distinto. Las flotas se colocan solas y los disparos se dicen en voz alta.</p>
+    <p>Uno elige el plano y crea el código, el otro lo copia, y cada uno escoge un jugador distinto. Las flotas se colocan solas y los disparos se dicen en voz alta</p>
     <div class="bar">
       <input id="duelCode" placeholder="ej. B-4821" aria-label="Código de partida" autocomplete="off" maxlength="12">
       <button type="button" id="duelNew">Crear código</button>
@@ -357,7 +381,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     <div class="bar"><button type="button" data-player="1" class="primary">Soy el jugador 1</button><button type="button" data-player="2" class="primary">Soy el jugador 2</button></div>
     <p id="duelError" aria-live="polite"></p>
   </div>
-  <p class="hero-sub">Se escribe (x, y): primero la horizontal y después la vertical. Los barcos van en horizontal o vertical y no pueden tocarse, ni en diagonal. Quien toca un barco vuelve a disparar hasta que falle.</p>
+  <p class="hero-sub">Se escribe (x, y): primero la horizontal y después la vertical. Los barcos van en horizontal o vertical y no pueden tocarse, ni en diagonal. Quien toca un barco vuelve a disparar hasta que falle</p>
   <div id="statsRow" class="stats-row" aria-label="Estadísticas guardadas"></div>
 </section>
 
@@ -383,6 +407,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     <div class="learn-quiz hide" id="learnQuiz"></div>
   </div>
 
+  <div id="versus"></div>
   <div id="duelInfo" class="hide" aria-live="polite"></div>
   <div id="status" aria-live="polite"></div>
 
@@ -408,42 +433,42 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
   <div class="stage-wrap is-setup" id="stageWrap">
     <aside class="ship-dock hide" id="dockWrap" aria-label="Bandeja de barcos">
       <h3>Arrastra los barcos al lateral</h3>
-      <p>Suelta un barco sobre <b>Tu flota</b>. Haz clic en un barco puesto para <b>girarlo ↔/↕</b> (o <b>Shift+clic</b> para quitarlo).</p>
+      <p>Suelta un barco sobre <b>Tu flota</b>. Haz clic en un barco puesto para <b>girarlo ↔/↕</b> (o <b>Shift+clic</b> para quitarlo)</p>
       <div id="dockShips"></div>
     </aside>
 
+    <aside class="side-feed hide" id="leftFeed" aria-label="Tus disparos">
+      <h3 id="leftFeedTitle">Tus disparos <span id="leftFeedCount">0</span></h3>
+      <div class="feed-list" id="leftFeedList"></div>
+    </aside>
+
     <div class="row">
-    <div class="panel" id="enemyPanel">
-      <div class="panel-head">
-        <h2><span class="turn-dot"></span><span id="enemyTitle">Flota enemiga</span></h2>
-        <span class="fleet-count" id="enemyCount"></span>
+      <div class="panel" id="enemyPanel">
+        <div class="panel-head">
+          <h2><span class="turn-dot"></span><span id="enemyTitle">Flota enemiga</span></h2>
+          <span class="fleet-count" id="enemyCount"></span>
+        </div>
+        <div class="fleet-bar" id="enemyFleetBar"></div>
+        <svg id="enemy" viewBox="0 0 460 460"></svg>
       </div>
-      <div class="fleet-bar" id="enemyFleetBar"></div>
-      <svg id="enemy" viewBox="0 0 460 460"></svg>
+
+      <div class="panel" id="minePanel">
+        <div class="panel-head">
+          <h2><span class="turn-dot"></span>Tu flota</h2>
+          <span class="fleet-count" id="mineCount"></span>
+        </div>
+        <div class="fleet-bar" id="mineFleetBar"></div>
+        <svg id="mine" viewBox="0 0 460 460"></svg>
+      </div>
     </div>
 
-    <div class="panel" id="minePanel">
-      <div class="panel-head">
-        <h2><span class="turn-dot"></span>Tu flota</h2>
-        <span class="fleet-count" id="mineCount"></span>
-      </div>
-      <div class="fleet-bar" id="mineFleetBar"></div>
-      <svg id="mine" viewBox="0 0 460 460"></svg>
-    </div>
-    </div>
+    <aside class="side-feed hide" id="rightFeed" aria-label="Disparos del rival">
+      <h3 id="rightFeedTitle">Disparos del rival <span id="rightFeedCount">0</span></h3>
+      <div class="feed-list" id="rightFeedList"></div>
+    </aside>
   </div>
 
-  <div class="log-wrap hide" id="logWrap">
-    <div class="log-bar">
-      <span>Historial de disparos</span>
-      <div style="display:flex;gap:4px">
-        <button type="button" data-lfilter="all" class="active">Todos</button>
-        <button type="button" data-lfilter="hit">Tocados/Hundidos</button>
-        <button type="button" id="clearLogBtn">Limpiar</button>
-      </div>
-    </div>
-    <div id="log"></div>
-  </div>
+
 </section>
 
 <script>
@@ -473,11 +498,12 @@ const LEARN_STEPS=[
 
 let MIN=0,mine=[],enemy=[],myShots=new Set(),cpuShots=new Set(),phase='setup',horizontal=true,busy=false,timer;
 let hoverCell=null,aiTargets=[],aiHits=[],lastMyShot=null,lastCpuShot=null,historyStack=[];
-let aiLevel='tactical',soundOn=true,guideOn=false,audioCtx=null;
+let aiLevel='veteran',soundOn=true,guideOn=false,audioCtx=null;
 let cursorCell={x:0,y:0};
-let typingGuide=null; // {x: number|null, y: number|null}
+let typingGuide=null;
 let learnIdx=0,learnAttempts=0,learnFirstTry=0,learnFirstFlag=true,learnHitCells=new Set(),learnDone=false;
-let learnFails=0,logEntries=[],logFilter='all',dragLen=null;
+let learnFails=0,dragLen=null,learnGhost=null,learnGhostTimer=null,learnRun=0;
+let sideFeeds={mine:[],enemy:[]};
 
 const key=(x,y)=>x+','+y;
 const fmt=n=>String(n).replace('-','−');
@@ -545,7 +571,6 @@ function loadPrefs(){
     const raw=localStorage.getItem(PREFS_KEY);
     if(raw){
       const p=JSON.parse(raw);
-      if(['easy','tactical','veteran'].includes(p.aiLevel))aiLevel=p.aiLevel;
       if(typeof p.guideOn==='boolean')guideOn=p.guideOn;
       if(typeof p.soundOn==='boolean')soundOn=p.soundOn;
     }
@@ -570,20 +595,14 @@ function renderStatsMenu(){
   };
 }
 
-/* --- PREFERENCIAS --- */
+/* --- PREFERENCIAS EN PARTIDA --- */
 function syncPrefButtons(){
-  document.querySelectorAll('[data-ai]').forEach(b=>b.classList.toggle('active',b.dataset.ai===aiLevel));
-  $('menuGuideBtn').textContent=`Guía cuadrantes: ${guideOn?'ON':'OFF'}`;
-  $('menuGuideBtn').classList.toggle('on',guideOn);
   $('guideBtn').classList.toggle('on',guideOn);
-  $('menuSoundBtn').textContent=`Sonido: ${soundOn?'ON':'OFF'}`;
-  $('menuSoundBtn').classList.toggle('on',soundOn);
   $('soundBtn').classList.toggle('on',soundOn);
   $('quadHint').classList.toggle('hide',!guideOn);
 }
-document.querySelectorAll('[data-ai]').forEach(b=>b.onclick=()=>{aiLevel=b.dataset.ai;savePrefs();syncPrefButtons();});
-$('menuGuideBtn').onclick=$('guideBtn').onclick=()=>{guideOn=!guideOn;savePrefs();syncPrefButtons();updateQuadHint();};
-$('menuSoundBtn').onclick=$('soundBtn').onclick=()=>{soundOn=!soundOn;savePrefs();syncPrefButtons();};
+$('guideBtn').onclick=()=>{guideOn=!guideOn;savePrefs();syncPrefButtons();updateQuadHint();};
+$('soundBtn').onclick=()=>{soundOn=!soundOn;savePrefs();syncPrefButtons();};
 
 function quadrantLabel(x,y){
   if(x===0&&y===0)return 'Origen (0, 0)';
@@ -681,15 +700,6 @@ function rotateShipAt(ship){
   return true;
 }
 
-function buildChips(counts,isEnemy){
-  return [...new Set(FLEET)].map(len=>{
-    const n=counts[len];
-    const dots=Array.from({length:len},()=>'<i></i>').join('');
-    return `<span class="fleet-chip ${isEnemy?'enemy-chip':''} ${n===0?'done':''}" title="${n} de tamaño ${len}">
-      <span class="fleet-dots">${dots}</span><span>×${n}</span>
-    </span>`;
-  }).join('');
-}
 function buildVisualFleetBar(fleet,shots,isEnemy){
   const rows=fleetRows();
   if(phase==='setup'&&!isEnemy){
@@ -719,12 +729,44 @@ function buildVisualFleetBar(fleet,shots,isEnemy){
     return `<span class="${cls}" title="${isSunk?'Hundido':(isHit?'Tocado':'Intacto')}">${dots}</span>`;
   }).join('')+`</div>`).join('')+`</div>`;
 }
+
+/* --- LATERALES VISUALES DE DISPAROS --- */
+function pushSideFeed(side,who,x,y,res){
+  const cls=res==='tocado y hundido'?'badge-sunk':(res==='tocado'?'badge-hit':'badge-water');
+  const tag=res==='tocado y hundido'?'Hundido':(res==='tocado'?'Tocado':'Agua');
+  const num=sideFeeds[side].length+1;
+  sideFeeds[side].unshift({num,who,coord:pt(x,y),tag,cls});
+  renderSideFeeds();
+}
+function renderSideFeeds(){
+  const show=(phase==='battle'||(phase==='end'&&!learnDone))&&phase!=='learn';
+  $('leftFeed').classList.toggle('hide',!show);
+  $('rightFeed').classList.toggle('hide',!show);
+  if(!show)return;
+  const myTurn=phase==='battle'&&(duel?turn===me:!busy);
+  const enemyTurn=phase==='battle'&&(duel?turn!==me:busy);
+  $('leftFeed').classList.toggle('active-feed',myTurn);
+  $('rightFeed').classList.toggle('active-enemy-feed',enemyTurn);
+  $('leftFeedTitle').innerHTML=`<span>${profile.avatar} Tus disparos</span> <span id="leftFeedCount">${sideFeeds.mine.length}</span>`;
+  $('rightFeedTitle').innerHTML=`<span>${duel?'🧑 Compañero':'🤖 Máquina'}</span> <span id="rightFeedCount">${sideFeeds.enemy.length}</span>`;
+  const paint=(elId,arr)=>{
+    $(elId).innerHTML=arr.length
+      ?arr.map(i=>`<div class="feed-item"><span class="feed-left"><span class="feed-num">#${i.num}</span><b>${i.coord}</b></span><span class="badge ${i.cls}">${i.tag}</span></div>`).join('')
+      :'<div class="feed-empty">Sin disparos aún</div>';
+  };
+  paint('leftFeedList',sideFeeds.mine);
+  paint('rightFeedList',sideFeeds.enemy);
+}
+
 function renderDock(){
   const wrap=$('dockWrap'),box=$('dockShips');
   if(!wrap||!box)return;
   wrap.classList.toggle('hide',phase!=='setup');
   const stage=$('stageWrap');
-  if(stage)stage.classList.toggle('is-setup',phase==='setup');
+  if(stage){
+    stage.classList.toggle('is-setup',phase==='setup');
+    stage.classList.toggle('is-learn',phase==='learn'||(phase==='end'&&learnDone));
+  }
   if(phase!=='setup')return;
   const rem=remainingSizes(mine);
   const pool=[...rem];
@@ -743,7 +785,6 @@ function renderDock(){
       dragLen=+el.dataset.len;
       e.dataTransfer.setData('text/plain',el.dataset.len);
       e.dataTransfer.effectAllowed='copy';
-      // Ocultar la imagen fantasma nativa del navegador para que solo se vea el barco SVG perfectamente alineado con los puntos
       const img=new Image();
       img.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
       e.dataTransfer.setDragImage(img,0,0);
@@ -776,6 +817,7 @@ function renderFleetCounters(){
     $('enemyFleetBar').innerHTML=buildVisualFleetBar(enemy,myShots,true);
   }
   renderDock();
+  renderSideFeeds();
 }
 
 function updatePanelHighlights(){
@@ -783,6 +825,7 @@ function updatePanelHighlights(){
   ep.classList.remove('active-enemy','active-learn','dim','waiting');
   mp.classList.remove('waiting');
   renderDuelInfo();
+  renderVersus();
   if(duel&&phase==='battle'){
     mp.classList.remove('active-mine','dim');
     (turn===me?ep:mp).classList.add('waiting');
@@ -889,7 +932,6 @@ function draw(id,fleet,shots,show,hover,lastShot){
   }
   h+=`<text x="442" y="${py(0)+4}" fill="#fbbf24">X</text><text x="${px(0)-4}" y="18" fill="#fbbf24">Y</text>`;
 
-  // Barcos de batalla
   for(const s of fleet){
     const down=sunk(s,shots);
     const touched=!down&&s.some(([a,b])=>shots.has(key(a,b)));
@@ -900,7 +942,6 @@ function draw(id,fleet,shots,show,hover,lastShot){
     h+=`<line${cls} x1="${px(a)}" y1="${py(b)}" x2="${px(c)}" y2="${py(d)}" stroke="${col}" stroke-width="${down?15:13}" stroke-linecap="round" opacity="${down?.78:.72}"/>`;
   }
 
-  // En modo aprendizaje, dibujar el barco objetivo real en el plano
   if(id==='enemy'&&phase==='learn'&&learnIdx<LEARN_STEPS.length){
     const step=LEARN_STEPS[learnIdx];
     const cells=learnShipCells(step);
@@ -910,9 +951,18 @@ function draw(id,fleet,shots,show,hover,lastShot){
       const hit=learnHitCells.has(key(cx,cy));
       h+=`<circle cx="${px(cx)}" cy="${py(cy)}" r="9.5" fill="${hit?'#f43f5e':'#2dd4bf'}" fill-opacity="${hit?'.85':'.32'}" stroke="${hit?'#fff':'#5eead4'}" stroke-width="2.2"/>`;
     }
+    if(learnGhost&&inside(learnGhost.x,learnGhost.y)){
+      const gx=px(learnGhost.x),gy=py(learnGhost.y);
+      const ox=px(0),oy=py(0);
+      h+=`<path d="M${gx} ${gy}V${oy}M${gx} ${gy}H${ox}" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4 4" opacity=".85" pointer-events="none"/>`;
+      h+=`<circle cx="${gx}" cy="${gy}" r="8.5" fill="#fbbf24" fill-opacity=".24" stroke="#fbbf24" stroke-width="2" pointer-events="none"/>`;
+      const tx=gx+10>385?gx-64:gx+10;
+      const ty=gy-24<22?gy+12:gy-24;
+      h+=`<rect x="${tx}" y="${ty}" width="56" height="17" rx="5" fill="#0f172a" stroke="#fbbf24" stroke-width="1.2" pointer-events="none"/>
+          <text x="${tx+28}" y="${ty+12}" fill="#fde047" font-size="9.5" text-anchor="middle" pointer-events="none">${pt(learnGhost.x,learnGhost.y)}</text>`;
+    }
   }
 
-  // Halo sutil de zona de exclusión en setup (regla de no contacto)
   if(id==='mine'&&phase==='setup'&&fleet.length){
     const excl=new Set();
     for(const s of fleet){
@@ -929,7 +979,6 @@ function draw(id,fleet,shots,show,hover,lastShot){
     });
   }
 
-  // Previsualización al escribir coordenadas en el input
   if(id==='enemy'&&(phase==='battle'||phase==='learn')&&!busy&&typingGuide){
     h+=drawTypingPreview(typingGuide,phase==='learn'?'#2dd4bf':'#fbbf24');
   }
@@ -949,7 +998,6 @@ function draw(id,fleet,shots,show,hover,lastShot){
     }
   }
 
-  // Guías a ejes y preview de puntero/teclado
   const activePoint=hover;
   if(activePoint&&inside(activePoint.x,activePoint.y)){
     const {x,y}=activePoint;
@@ -1011,7 +1059,7 @@ function render(){
   updatePanelHighlights();
   updateQuadHint();
 
-  const aiName=aiLevel==='easy'?'IA Tranquila':aiLevel==='veteran'?'IA Veterana':'IA Táctica';
+  const aiName=`Nivel ${profile.level}`;
   $('modeTag').textContent=duel?`Jugador ${me} · código ${duelCodeText}`:isLearn?`Aprendizaje · ${MIN<0?'−10 a 10':'0 a 10'}`:`${MIN<0?fmt(MIN)+' a '+MAX:'0 a 10'} · ${aiName}`;
   $('enemyTitle').textContent=isLearn?'Barco objetivo en el plano':'Flota enemiga';
   $('learnBar').classList.toggle('hide',!isLearn);
@@ -1027,12 +1075,16 @@ function render(){
   $('undo').disabled=historyStack.length===0;
   $('autofill').disabled=mine.length===FLEET.length;
   $('start').disabled=mine.length<FLEET.length;
-  // flota recién completada: el botón recibe el foco y Enter empieza
   const fleetSign=setup&&mine.length===FLEET.length?JSON.stringify(mine):'';
   if(fleetSign&&fleetSign!==readySign)setTimeout(()=>{if(phase==='setup')$('start').focus({preventScroll:true});},0);
   readySign=fleetSign;
-  $('coord').placeholder=isLearn?'(x, y)  ej. (3, 2)':(setup?'(x, y)':'(x, y)  ej. (3, '+(MIN<0?-4:4)+')');
-  $('send').textContent=setup?'Poner barco':'Disparar';
+  if(duel&&phase==='battle'&&turn!==me){
+    $('coord').placeholder='Coordenada que dice tu compañero...';
+    $('send').textContent='Marcar disparo';
+  }else{
+    $('coord').placeholder=isLearn?'(x, y)  ej. (3, 2)':(setup?'(x, y)':'(x, y)  ej. (3, '+(MIN<0?-4:4)+')');
+    $('send').textContent=setup?'Poner barco':'Disparar';
+  }
 
   if(isLearn&&learnIdx<LEARN_STEPS.length){
     const step=LEARN_STEPS[learnIdx];
@@ -1098,6 +1150,7 @@ function showSummary(won,isLearnDone=false){
         <button type="button" class="primary teal-btn" id="replayBtn">Repetir retos</button>
         <button type="button" id="summaryMenuBtn">Ir al menú</button>
       </div>`;
+    $('leftFeed').classList.add('hide');$('rightFeed').classList.add('hide');
     $('replayBtn').onclick=startLearnMode;
     $('summaryMenuBtn').onclick=()=>{reset();$('game').classList.add('hide');$('menu').classList.remove('hide');};
     return;
@@ -1123,12 +1176,47 @@ function showSummary(won,isLearnDone=false){
   $('summaryMenuBtn').onclick=()=>{reset();$('game').classList.add('hide');$('menu').classList.remove('hide');};
 }
 
+/* --- PERFIL, AURAS Y NIVELES --- */
+const PROFILE_KEY='barquitos_profile';
+const AVATARS=['🦊','🐼','🦉','🐱','🐸','🐯','🐰','🐵'];
+const AURAS=['#38bdf8','#2dd4bf','#4ade80','#a3e635','#facc15','#fb923c','#fb7185','#e879f9','#a78bfa','#fde047'];
+let profile={name:'',avatar:'🦊',level:1,crown:false};
+try{
+  const p=JSON.parse(localStorage.getItem(PROFILE_KEY))||{};
+  if(typeof p.name==='string')profile.name=p.name.slice(0,16);
+  if(AVATARS.includes(p.avatar))profile.avatar=p.avatar;
+  if(Number.isInteger(p.level)&&p.level>=1&&p.level<=10)profile.level=p.level;
+  profile.crown=p.crown===true;
+}catch(_){}
+const saveProfile=()=>{try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch(_){}};
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const face=(icon,color,crown)=>`<span class="face" style="border-color:${color};box-shadow:0 0 14px ${color}">${crown?'<i>👑</i>':''}${icon}</span>`;
+const myFace=()=>face(profile.avatar,AURAS[profile.level-1],profile.crown);
+const myName=()=>esc(profile.name||'Jugador');
+function renderProfile(){
+  $('profileChip').innerHTML=`${myFace()}<b>${myName()}</b><span>${profile.crown?'Corona conseguida':`Nivel ${profile.level} de 10 · gana para subir`}</span>`;
+  document.querySelectorAll('[data-avatar]').forEach(b=>b.classList.toggle('active',b.dataset.avatar===profile.avatar));
+}
+function renderVersus(){
+  const rival=duel?`${face('🧑','#94a3b8')}<b>Compañero</b>`:`${face('🤖','#f43f5e')}<b>Máquina</b>`;
+  $('versus').classList.toggle('hide',phase==='learn');
+  $('versus').innerHTML=`${myFace()}<b>${myName()}</b><em>VS</em>${rival}`;
+}
+function levelUp(){
+  if(profile.level<10){profile.level++;saveProfile();return `⬆️ Subes al nivel ${profile.level}. Nueva aura.`;}
+  if(!profile.crown){profile.crown=true;saveProfile();return '👑 ¡Has conseguido la corona!';}
+  return '👑 Defiendes la corona.';
+}
+
 function end(text,won){
+  const news=won?levelUp():'';
   phase='end';hoverCell=null;typingGuide=null;busy=false;
   recordResult(won);
   showSummary(won,false);
+  if(news)$('summaryCard').insertAdjacentHTML('afterbegin',`<div class="news">${myFace()} ${news}</div>`);
+  renderProfile();
   render();
-  say(text);
+  say(news?`${text} ${news}`:text);
   if(won)sfxWin();else sfxLose();
 }
 
@@ -1140,6 +1228,7 @@ function startLearnMode(){
   phase='learn';
   learnDone=false;
   learnIdx=0;learnAttempts=0;learnFirstTry=0;learnFirstFlag=true;learnHitCells=new Set();learnFails=0;
+  sideFeeds={mine:[],enemy:[]};renderSideFeeds();
   MIN=LEARN_STEPS[0].min;MAX=10;
   $('menu').classList.add('hide');$('game').classList.remove('hide');
   render();
@@ -1158,6 +1247,7 @@ function handleLearnShot(x,y){
   typingGuide=null;
 
   if(isShipCell){
+    learnGhost=null;clearTimeout(learnGhostTimer);
     learnHitCells.add(key(x,y));
     const allDone=cells.every(([a,b])=>learnHitCells.has(key(a,b)));
     if(!allDone){
@@ -1204,6 +1294,9 @@ function handleLearnShot(x,y){
     const swapped=cells.some(([a,b])=>a===y&&b===x&&!learnHitCells.has(key(a,b)));
     const signed=!swapped&&cells.some(([a,b])=>!learnHitCells.has(key(a,b))&&Math.abs(a)===Math.abs(x)&&Math.abs(b)===Math.abs(y));
     learnErrors[swapped?'swap':signed?'sign':'other']++;
+    learnGhost={x,y};
+    clearTimeout(learnGhostTimer);
+    learnGhostTimer=setTimeout(()=>{learnGhost=null;if(phase==='learn')render();},2800);
     render();
     say(signed?`Agua en ${pt(x,y)}. Los números están bien, pero revisa los signos.`:swapped
       ?`Agua en ${pt(x,y)}. Has cambiado la x por la y: primero va la horizontal (x) y después la vertical (y).`
@@ -1255,6 +1348,10 @@ function updateAiQueue(x,y,ship){
   }
 }
 function chooseCpuShot(){
+  if(Math.random()>(profile.level-1)/9){
+    let a,b;do{a=rnd();b=rnd();}while(cpuShots.has(key(a,b)));
+    return [a,b];
+  }
   if(aiLevel!=='easy'){
     while(aiTargets.length){
       const [tx,ty]=aiTargets.shift();
@@ -1297,20 +1394,14 @@ function shoot(x,y){
   else sfxWater();
 
   const mineResult=`Tu disparo ${pt(x,y)}${MIN<0?' · '+quadrantLabel(x,y):''}: ${myRes}.`;
-  busy=!myHit;render();flashPanel('enemyPanel',myHit);   // si toco, sigue iluminado mi plano de disparo
-  logShot('Tú',x,y,myRes);
+  busy=!myHit;render();flashPanel('enemyPanel',myHit);
+  pushSideFeed('mine',profile.avatar,x,y,myRes);
   if(allSunk(enemy,myShots))return end('🏆 ¡Has ganado! Has hundido toda la flota.',true);
-  // quien toca vuelve a disparar, hasta que falle
   if(myHit){busy=false;return say(mineResult+' Vuelves a disparar.');}
   say(mineResult+' Dispara la máquina…');
   timer=setTimeout(()=>cpuTurn(mineResult),700);
 }
-function logShot(who,x,y,res){
-  const cls=res==='tocado y hundido'?'badge-sunk':(res==='tocado'?'badge-hit':'badge-water');
-  const txt=res==='tocado y hundido'?'Hundido':(res==='tocado'?'Tocado':'Agua');
-  logEntries.unshift({html:`<span>${who} ${pt(x,y)} <span class="badge ${cls}">${txt}</span></span>`,hit:res!=='agua'});
-  renderLog();
-}
+
 function cpuTurn(before){
   const [a,b]=chooseCpuShot();
   cpuShots.add(key(a,b));
@@ -1322,7 +1413,7 @@ function cpuTurn(before){
   if(cpuRes==='tocado y hundido')sfxSunk();
   else if(hitShip)sfxHit();
   else sfxWater();
-  logShot('IA',a,b,cpuRes);
+  pushSideFeed('enemy','🤖',a,b,cpuRes);
   if(allSunk(mine,cpuShots))return end('La máquina ha hundido tu flota. ¡Otra partida!',false);
   const text=`${before} La máquina dispara a ${pt(a,b)}: ${cpuRes}.`;
   if(!hitShip)return say(text+' Tu turno.');
@@ -1451,7 +1542,6 @@ document.addEventListener('keydown',e=>{
   if(e.key.toLowerCase()==='r'&&phase==='setup'&&!inInput&&!e.ctrlKey&&!e.metaKey){
     horizontal=!horizontal;render();return;
   }
-  // Enter empieza la partida (un botón con foco conserva su propia acción)
   if(e.key==='Enter'&&phase==='setup'&&!e.repeat&&!$('game').classList.contains('hide')&&mine.length===FLEET.length
      &&e.target.tagName!=='BUTTON'&&(!inInput||!e.target.value.trim())){
     e.preventDefault();$('start').click();return;
@@ -1476,7 +1566,7 @@ document.addEventListener('keydown',e=>{
   }
 });
 
-/* --- DUELO EN DOS PANTALLAS: la misma semilla da las mismas flotas --- */
+/* --- DUELO EN DOS PANTALLAS --- */
 let duel=false,me=1,turn=1,duelCodeText='',duelLog=[];
 function seeded(text){
   let h=2166136261;
@@ -1499,7 +1589,6 @@ function startDuel(player){
   $('menu').classList.add('hide');$('game').classList.remove('hide');
   render();sayTurn('');
 }
-// Igual en las dos pantallas si ambos han marcado los mismos disparos en el mismo orden
 const controlNumber=()=>10+Math.floor(seeded(duelCodeText+duelLog.map(d=>d[1]).join(';'))()*90);
 function renderDuelInfo(){
   const box=$('duelInfo');
@@ -1512,7 +1601,7 @@ function renderDuelInfo(){
     const res=result(own?enemy:mine,own?myShots:cpuShots,x,y).toUpperCase();
     big=`<div class="answer ${res==='AGUA'?'water':''}">${own?`${pt(x,y)}: ${res}`:`Contesta: ${res}`}</div>`;
   }
-  box.innerHTML=`${big}<div class="turn">Turno ${duelLog.length+1} · Control <b>${controlNumber()}</b></div><small>Los dos debéis ver el mismo turno y control.</small>`;
+  box.innerHTML=`${big}<div class="turn">Turno ${duelLog.length+1} · Control <b>${controlNumber()}</b></div><small>Los dos debéis ver el mismo turno y control</small>`;
 }
 function sayTurn(before){
   say(before+(turn===me
@@ -1526,7 +1615,8 @@ function duelShot(x,y){
   shots.add(key(x,y));duelLog.push([own,key(x,y),turn]);
   const res=result(fleet,shots,x,y);
   const text=`${own?'Tu disparo':'Su disparo'} ${pt(x,y)}: ${res}. `;
-  if(res==='agua')turn=3-turn;   // quien toca, repite
+  pushSideFeed(own?'mine':'enemy',own?profile.avatar:'🧑',x,y,res);
+  if(res==='agua')turn=3-turn;
   if(allSunk(fleet,shots)){
     phase='end';render();
     return say(text+(own?'🏆 ¡Has ganado!':'Ha hundido toda tu flota.')+' Enseñaos las pantallas para comprobarlo.');
@@ -1538,7 +1628,9 @@ function duelShot(x,y){
 function duelUndo(){
   const last=duelLog.pop();
   if(!last)return;
-  (last[0]?myShots:cpuShots).delete(last[1]);turn=last[2];phase='battle';
+  (last[0]?myShots:cpuShots).delete(last[1]);
+  if(last[0])sideFeeds.mine.shift();else sideFeeds.enemy.shift();
+  turn=last[2];phase='battle';
   render();sayTurn('Disparo anulado. ');
 }
 
@@ -1546,12 +1638,18 @@ function reset(){
   duel=false;$('duelInfo').classList.add('hide');$('duelUndo').classList.add('hide');
   clearTimeout(timer);mine=[];enemy=[];myShots=new Set();cpuShots=new Set();
   aiTargets=[];aiHits=[];hoverCell=null;typingGuide=null;lastMyShot=null;lastCpuShot=null;historyStack=[];
-  learnHitCells=new Set();
+  learnHitCells=new Set();sideFeeds={mine:[],enemy:[]};
   cursorCell={x:MIN<0?0:5,y:MIN<0?0:5};
-  phase='setup';busy=false;logEntries=[];renderLog();$('summaryCard').classList.add('hide');
+  phase='setup';busy=false;$('summaryCard').classList.add('hide');
   learnFails=0;$('learnQuiz').classList.add('hide');$('learnQuiz').innerHTML='';
 }
 $('startLearn').onclick=startLearnMode;
+$('avatarRow').innerHTML=AVATARS.map(a=>`<button type="button" data-avatar="${a}" aria-label="Avatar ${a}">${a}</button>`).join('');
+$('nameInput').value=profile.name;
+$('editProfile').onclick=()=>$('profileEdit').classList.toggle('hide');
+$('nameInput').oninput=()=>{profile.name=$('nameInput').value.trim();saveProfile();renderProfile();};
+document.querySelectorAll('[data-avatar]').forEach(b=>b.onclick=()=>{profile.avatar=b.dataset.avatar;saveProfile();renderProfile();});
+renderProfile();
 function showDuelScreen(open){
   $('menu').classList.toggle('duel-view',open);
   $('duelBox').classList.toggle('hide',!open);
@@ -1589,19 +1687,7 @@ $('start').onclick=()=>{
   render();say('Tu turno: toca un punto, usa las flechas o escribe sus coordenadas.');$('coord').focus();
 };
 
-function renderLog(){
-  const wrap=$('logWrap'),el=$('log');
-  if(!logEntries.length){wrap.classList.add('hide');el.innerHTML='';return;}
-  wrap.classList.remove('hide');
-  const shown=logFilter==='hit'?logEntries.filter(e=>e.hit):logEntries;
-  el.innerHTML=shown.length?shown.map(e=>`<div>${e.html}</div>`).join(''):'<div style="color:#94a3b8">Sin aciertos todavía en el filtro.</div>';
-}
-document.querySelectorAll('[data-lfilter]').forEach(b=>b.onclick=()=>{
-  logFilter=b.dataset.lfilter;
-  document.querySelectorAll('[data-lfilter]').forEach(x=>x.classList.toggle('active',x===b));
-  renderLog();
-});
-$('clearLogBtn').onclick=()=>{logEntries=[];renderLog();};
+
 
 function renderLearnQuiz(step){
   const q=$('learnQuiz');
