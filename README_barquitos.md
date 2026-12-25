@@ -14,13 +14,24 @@ El juego de hundir la flota en el plano de coordenadas. Los barcos se sitúan en
 
 ## Perfil y niveles
 
-Cada jugador elige nombre y avatar. La máquina es un robot 🤖. Cada victoria contra ella sube un nivel, con un aura nueva, y ganar en el nivel 10 da la corona. A más nivel, la máquina juega con más estrategia.
+Cada jugador elige nombre y avatar. La máquina es un robot 🤖.
 
-| Nivel | Para subir hay que ganar en |
-|---|---|
-| 1 a 3 | Cualquier plano |
-| 4 a 6 | −5 a 5 o −10 a 10 |
-| 7 a 10 | −10 a 10 |
+**Aventura** es el modo principal. Cada victoria sube un nivel, con un aura nueva; perder no baja. Ganar el nivel 10 da la corona.
+
+| Nivel | Plano | Barcos (puntos) | La máquina |
+|---|---|---|---|
+| 1 a 3 | 0 a 10 | 4 · 3 · 2 · 2 · 1 | Casi siempre al azar |
+| 4 a 6 | −5 a 5 | 4 · 3 · 3 · 2 · 2 · 1 · 1 | A veces persigue tus barcos |
+| 7 a 9 | −10 a 10 | 5 · 4 · 4 · 3 · 3 · 3 · 2 · 2 · 2 · 2 | Casi siempre con estrategia |
+| 10 | −10 a 10 | Los mismos | Siempre con estrategia |
+
+Al subir de nivel hay un **reto de coordenadas** de un minuto (hasta 8 preguntas), que se puede saltar. Al conseguir la corona se puede descargar un **diploma**.
+
+Los **planos libres** no suben nivel. Ahí se elige la máquina: fácil, normal o difícil.
+
+En el menú, un camino de diez casillas muestra los niveles superados y lo que falta para la corona.
+
+Al terminar contra la máquina, una ventana muestra el resultado, los aciertos y el porcentaje de precisión. La mejor marca se guarda para cada plano y solo cuenta en partidas ganadas.
 
 **Reiniciar mi progreso** (en Editar perfil) sirve para dispositivos compartidos.
 

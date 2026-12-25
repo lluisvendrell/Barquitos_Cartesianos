@@ -297,9 +297,27 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
   .step.done{background:var(--c,#fde047);border-color:var(--c,#fde047);color:#0f172a}
   .step.now{border-color:var(--c);color:#fff;box-shadow:0 0 14px var(--c)}
   .accuracy{display:block;margin-top:10px;color:#e0f2fe;font-weight:700}
+  .mode-card.adventure{border:2px solid #fde047;background:linear-gradient(160deg,#1d4ed8,#0369a1);box-shadow:0 0 26px rgba(250,204,21,.4)}
+  .mode-card.adventure small{color:#e0f2fe}.mode-card.adventure .mode-icon{font-size:1.6rem}
+  .free-level{margin:10px auto;text-align:center;color:#cbd5e1;font-size:.85rem}.free-level select{background:#172138;color:#f8fafc;border-radius:10px;padding:7px}
+  .stage-wrap.is-learn .row{flex:1 1 470px;max-width:500px;margin:0}
+  .stage-wrap.is-learn #enemyPanel{width:100%}
+  .overlay{position:fixed;inset:0;z-index:60;display:flex;justify-content:center;align-items:flex-start;padding:2vh 12px;overflow:auto;background:rgba(3,7,18,.9);text-align:center}
+  .overlay.hide{display:none}.overlay .box{width:min(520px,100%);padding:16px;border-radius:20px;background:#0f172a;border:2px solid #fde047}
+  #quizPlane{width:min(440px,100%,58vh);touch-action:manipulation;cursor:crosshair}#dipCanvas{width:100%;height:auto;border-radius:12px}
+  #quiz h3{margin:8px 0}#menuDiploma{display:block;margin:0 auto 12px}#menuDiploma.hide{display:none}
 </style></head><body>
 
-<section id="menu">
+<div id="quiz" class="overlay hide" role="dialog" aria-modal="true"><div class="box">
+    <b>⏱️ Reto de coordenadas · <span id="quizTime"></span></b><h3 id="quizAsk" aria-live="polite"></h3>
+    <svg id="quizPlane" viewBox="0 0 460 460"></svg><div class="bar" id="quizOptions"></div><p id="quizNote"></p>
+    <button type="button" id="quizEnd">Saltar</button>
+  </div></div>
+  <div id="diploma" class="overlay hide" role="dialog" aria-modal="true"><div class="box">
+    <canvas id="dipCanvas" width="1000" height="700" role="img" aria-label="Diploma de la corona"></canvas>
+    <div class="bar"><button type="button" class="primary" id="dipSave">Descargar diploma</button><button type="button" id="dipClose">Cerrar</button></div>
+  </div></div>
+  <section id="menu">
   <div class="logo" aria-hidden="true">
     <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M2 20c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/>
@@ -309,6 +327,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
   </div>
   <div class="profile-bar"><div id="profileChip"></div><button type="button" id="editProfile">Editar perfil</button></div>
   <div id="levelPath" aria-label="Camino de niveles"></div>
+  <button type="button" id="menuDiploma" class="hide">🎓 Mi diploma</button>
   <div id="profileEdit" class="hide">
     <input id="nameInput" maxlength="16" placeholder="Tu nombre o apodo" aria-label="Tu nombre">
     <div id="avatarRow"></div>
@@ -318,6 +337,13 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
   <p class="hero-sub">Aprende las coordenadas (x, y) en batallas navales</p>
 
   <div class="mode-grid">
+    <button class="mode-card adventure" id="advCard">
+      <span class="mode-badge">Modo principal</span>
+      <div class="mode-icon" aria-hidden="true">👑</div>
+      <b>Aventura</b>
+      <small>Sube 10 niveles hasta la corona. Cada vez más difícil.</small>
+      <span class="mode-pill" id="advLevel"></span>
+    </button>
     <button class="mode-card rose" id="duelCard">
       <span class="mode-badge">En pareja</span>
       <div class="mode-icon" aria-hidden="true">
@@ -397,6 +423,8 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     <p id="duelError" aria-live="polite"></p>
   </div>
   <p class="hero-sub">Se escribe (x, y): primero la horizontal y después la vertical. Los barcos van en horizontal o vertical y no pueden tocarse, ni en diagonal. Quien toca un barco vuelve a disparar hasta que falle</p>
+  <div class="free-level"><label>Máquina en los planos libres
+    <select id="freeSkill"><option value="0">Fácil</option><option value="0.5" selected>Normal</option><option value="1">Difícil</option></select></label></div>
   <div id="statsRow" class="stats-row" aria-label="Estadísticas guardadas"></div>
 </section>
 
@@ -439,7 +467,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
 
   <div id="duelPopup" class="hide" role="dialog" aria-modal="true" aria-labelledby="popTitle">
     <div class="pop"><div class="emoji" id="popEmoji"></div><h2 id="popTitle"></h2><p id="popText"></p>
-      <button type="button" class="primary" id="popAgain">Revancha</button><button type="button" id="popClose">Ver los planos</button><button type="button" id="popMenu">Volver al menú</button></div>
+      <button type="button" class="primary" id="popAgain">Revancha</button><button type="button" id="popClose">Ver los planos</button><button type="button" id="popDiploma">Ver diploma</button><button type="button" id="popMenu">Volver al menú</button></div>
   </div>
   <form class="bar" id="fire">
     <input id="coord" placeholder="(x, y)" aria-label="Coordenadas (x, y)" autocomplete="off">
@@ -1077,7 +1105,7 @@ function render(){
   updatePanelHighlights();
   updateQuadHint();
 
-  const aiName=`Nivel ${profile.level}`;
+  const aiName=adventure?`Aventura · nivel ${profile.level}`:'Juego libre';
   $('modeTag').textContent=duel?`Jugador ${me} · código ${duelCodeText}`:isLearn?`Aprendizaje · ${MIN<0?'−10 a 10':'0 a 10'}`:`${MIN<0?fmt(MIN)+' a '+MAX:'0 a 10'} · ${aiName}`;
   $('enemyTitle').textContent=isLearn?'Barco objetivo en el plano':'Flota enemiga';
   $('learnBar').classList.toggle('hide',!isLearn);
@@ -1205,7 +1233,7 @@ try{
   if(AVATARS.includes(p.avatar))profile.avatar=p.avatar;
   if(Number.isInteger(p.level)&&p.level>=1&&p.level<=10)profile.level=p.level;
   profile.crown=p.crown===true;
-  if(p.best&&typeof p.best==='object')for(const k of ['0','-5','-10'])if(Number.isFinite(p.best[k]))profile.best[k]=p.best[k];
+  if(p.best&&typeof p.best==='object')for(const k of ['0','-5','-10','a0','a-5','a-10'])if(Number.isFinite(p.best[k]))profile.best[k]=p.best[k];
 }catch(_){}
 const saveProfile=()=>{try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch(_){}};
 const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1213,11 +1241,13 @@ const face=(icon,color,crown)=>`<span class="face" style="border-color:${color};
 const myFace=()=>face(profile.avatar,AURAS[profile.level-1],profile.crown);
 const myName=()=>esc(profile.name||'Jugador');
 function renderProfile(){
-  $('profileChip').innerHTML=`${myFace()}<b>${myName()}</b><span>${profile.crown?'Corona conseguida':`Nivel ${profile.level} de 10 · gana en ${planeName(profile.level)} para subir`}</span>`;
+  $('profileChip').innerHTML=`${myFace()}<b>${myName()}</b><span>${profile.crown?'Corona conseguida':`Nivel ${profile.level} de 10`}</span>`;
   const cell=i=>{const n=i+1,done=profile.crown||n<profile.level,now=!profile.crown&&n===profile.level;
     return `<span class="step${done?' done':''}${now?' now':''}" style="--c:${AURAS[i]}" title="Nivel ${n}">${done?'✓':n}</span>`;};
   $('levelPath').innerHTML=`<div class="steps">${AURAS.map((_,i)=>cell(i)).join('')}<span class="step crown${profile.crown?' done':''}">👑</span></div>
-    <small>1–3: cualquier plano · 4–6: −5 a 5 o −10 a 10 · 7–10: −10 a 10</small>`;
+    <small>1–3: 0 a 10, 5 barcos · 4–6: −5 a 5, 7 barcos · 7–10: −10 a 10, 10 barcos</small>`;
+  $('menuDiploma').classList.toggle('hide',!profile.crown);
+  $('advLevel').textContent=profile.crown?'Corona conseguida · juega el final':`Jugar nivel ${profile.level}`;
   document.querySelectorAll('[data-avatar]').forEach(b=>b.classList.toggle('active',b.dataset.avatar===profile.avatar));
 }
 function renderVersus(){
@@ -1225,10 +1255,16 @@ function renderVersus(){
   $('versus').classList.toggle('hide',phase==='learn');
   $('versus').innerHTML=`${myFace()}<b>${myName()}</b><em>VS</em>${rival}`;
 }
-const planeFor=level=>level>=7?-10:(level>=4?-5:0);
-const planeName=level=>({0:'cualquier plano',[-5]:'−5 a 5 o −10 a 10',[-10]:'−10 a 10'})[planeFor(level)];
+/* --- AVENTURA: cada tramo cambia de plano, flota y máquina --- */
+let adventure=false;
+const STAGES=[{from:1,min:0,max:10,fleet:[4,3,2,2,1]},{from:4,min:-5,max:5,fleet:[4,3,3,2,2,1,1]},{from:7,min:-10,max:10,fleet:BIG_FLEET}];
+const SKILL=[0,.1,.2,.3,.4,.5,.65,.75,.85,1];
+const cpuSkill=()=>adventure?SKILL[profile.level-1]:+$('freeSkill').value;
+function applyStage(){
+  const st=[...STAGES].reverse().find(t=>profile.level>=t.from);
+  MIN=st.min;MAX=st.max;FLEET=st.fleet;
+}
 function levelUp(){
-  if(MIN>planeFor(profile.level))return `Victoria, pero para subir de nivel tienes que ganar en ${planeName(profile.level)}.`;
   if(profile.level<10){profile.level++;saveProfile();return `⬆️ Subes al nivel ${profile.level}. Nueva aura.`;}
   if(!profile.crown){profile.crown=true;saveProfile();return '👑 ¡Has conseguido la corona!';}
   return '👑 Defiendes la corona.';
@@ -1238,8 +1274,10 @@ function showMachineResult(won,news){
   const crowned=won&&news.startsWith('👑 ¡Has conseguido');
   $('popEmoji').innerHTML=crowned?'👑':(won?'🏆':'🤖');
   $('popTitle').textContent=crowned?'¡La corona es tuya!':(won?'¡Enhorabuena, has ganado!':'Gana la máquina');
-  $('popText').innerHTML=won?`${myFace()}<br>${news}`:`Sigues en el nivel ${profile.level}. ¡A por la revancha!`;
-  $('popAgain').textContent='Otra partida';
+  $('popText').innerHTML=won?`${myFace()}<br>${news}`:(adventure?`Sigues en el nivel ${profile.level}. ¡A por la revancha!`:'¡A por la revancha!');
+  quizPending=adventure&&won&&!crowned&&news.startsWith('⬆️');
+  $('popAgain').textContent=quizPending?`Reto y nivel ${profile.level}`:(adventure?`Jugar nivel ${profile.level}`:'Otra partida');
+  $('popDiploma').classList.toggle('hide',!(adventure&&profile.crown));
   $('duelPopup').classList.toggle('lost',!won);$('duelPopup').classList.remove('hide');
   $('popAgain').focus({preventScroll:true});
 }
@@ -1249,14 +1287,83 @@ function accuracyReport(won){
   const shots=myShots.size;
   const hits=[...myShots].filter(k=>{const [x,y]=k.split(',').map(Number);return shipAt(enemy,x,y);}).length;
   const pct=shots?Math.round(100*hits/shots):0;
-  const before=profile.best[MIN];
+  const mark=(adventure?'a':'')+MIN;
+  const before=profile.best[mark];
   let record=before===undefined?'':` · Tu mejor marca: ${before} %`;
-  if(won&&(before===undefined||pct>before)){profile.best[MIN]=pct;saveProfile();record=before===undefined?' · Primera marca guardada':` · ¡Nueva marca! (antes ${before} %)`;}
+  if(won&&(before===undefined||pct>before)){profile.best[mark]=pct;saveProfile();record=before===undefined?' · Primera marca guardada':` · ¡Nueva marca! (antes ${before} %)`;}
   return `🎯 ${hits} aciertos en ${shots} disparos: ${pct} % de precisión${record}`;
 }
 
+/* --- RETO ENTRE NIVELES --- */
+let quizClock=null,quizLeft=0,quizQ=null,quizGood=0,quizDone=0,quizLock=false,quizPending=false;
+const mix=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const QUADS=['1.er cuadrante','2.º cuadrante','3.er cuadrante','4.º cuadrante'];
+function startQuiz(){
+  applyStage();quizGood=quizDone=0;quizLeft=60;quizPending=false;
+  $('quiz').classList.remove('hide');$('quizEnd').textContent='Saltar';$('quizTime').textContent='60 s';
+  clearInterval(quizClock);
+  quizClock=setInterval(()=>{$('quizTime').textContent=`${--quizLeft} s`;if(quizLeft<=0)finishQuiz();},1000);
+  nextQuestion();
+}
+function nextQuestion(){
+  if(quizDone>=8||quizLeft<=0)return finishQuiz();
+  quizLock=false;
+  let x,y;do{x=rnd();y=rnd();}while(!x||!y||x===y);
+  const type=quizDone%2?(MIN<0?'quad':'read'):'point';
+  quizQ={x,y,type};
+  $('quizAsk').textContent=type==='point'?`Toca el punto ${pt(x,y)}`:type==='read'?'¿Qué punto es el marcado?':`¿En qué cuadrante está ${pt(x,y)}?`;
+  drawQuiz(type==='read'?[x,y]:null);
+  const options=type==='quad'?QUADS:type==='read'?mix([pt(x,y),pt(y,x),pt(x===MAX?x-1:x+1,y),pt(x,y===MAX?y-1:y+1)]):[];
+  $('quizOptions').innerHTML=options.map(o=>`<button type="button">${o}</button>`).join('');
+}
+function drawQuiz(mark){
+  let h='';
+  for(let v=MIN;v<=MAX;v++){
+    const c=v===0?'#e2e8f0':'#334155';
+    h+=`<path d="M${px(v)} 30V430M30 ${py(v)}H430" stroke="${c}" fill="none"/>`;
+    h+=`<text x="${px(v)}" y="${py(0)+14}" fill="#cbd5e1" font-size="10" text-anchor="middle">${fmt(v)}</text>`;
+    if(v)h+=`<text x="${px(0)-6}" y="${py(v)+3}" fill="#cbd5e1" font-size="10" text-anchor="end">${fmt(v)}</text>`;
+  }
+  if(mark)h+=`<circle cx="${px(mark[0])}" cy="${py(mark[1])}" r="8" fill="#fde047"/>`;
+  $('quizPlane').innerHTML=h;
+}
+function answerQuiz(ok){
+  if(quizLock)return;
+  quizLock=true;quizDone++;if(ok)quizGood++;
+  const {x,y,type}=quizQ;
+  const right=type==='quad'?QUADS[x>0?(y>0?0:3):(y>0?1:2)]:pt(x,y);
+  $('quizNote').textContent=ok?'✅ ¡Bien!':`❌ Era ${right}.${type==='point'?' Primero la x, después la y.':''}`;
+  if(ok)sfxHit();else{sfxWater();if(type!=='quad')drawQuiz([x,y]);}
+  setTimeout(()=>{if(quizClock)nextQuestion();},ok?500:1600);
+}
+function finishQuiz(){
+  clearInterval(quizClock);quizClock=null;quizLock=true;
+  $('quizAsk').textContent=`Has acertado ${quizGood} de ${quizDone}.`;
+  $('quizOptions').innerHTML='';$('quizNote').textContent='';
+  $('quizEnd').textContent=`Jugar nivel ${profile.level}`;
+}
+function closeQuiz(){clearInterval(quizClock);quizClock=null;$('quiz').classList.add('hide');}
+
+/* --- DIPLOMA --- */
+function showDiploma(){
+  const c=$('dipCanvas').getContext('2d');
+  c.fillStyle='#0f172a';c.fillRect(0,0,1000,700);
+  c.strokeStyle='#fde047';c.lineWidth=12;c.strokeRect(30,30,940,640);
+  c.textAlign='center';
+  const line=(t,y,size,color)=>{c.fillStyle=color;c.font=`bold ${size}px Outfit, sans-serif`;c.fillText(t,500,y,860);};
+  line('👑',130,80,'#fde047');
+  line('DIPLOMA DE BARQUITOS CARTESIANOS',210,40,'#fde047');
+  line(`${profile.avatar}  ${profile.name||'Jugador'}`,330,64,'#ffffff');
+  line('ha superado los 10 niveles de la Aventura',420,32,'#e0f2fe');
+  line('y domina las coordenadas en los cuatro cuadrantes',465,32,'#e0f2fe');
+  const best=profile.best['a-10'];
+  if(best!==undefined)line(`Mejor precisión en −10 a 10: ${best} %`,540,28,'#93c5fd');
+  line(new Date().toLocaleDateString('es-ES'),615,26,'#94a3b8');
+  $('diploma').classList.remove('hide');$('dipClose').focus({preventScroll:true});
+}
+
 function end(text,won){
-  const news=won?levelUp():'';
+  const news=won&&adventure?levelUp():'';
   phase='end';hoverCell=null;typingGuide=null;busy=false;
   recordResult(won);
   showSummary(won,false);
@@ -1273,6 +1380,7 @@ function end(text,won){
 
 /* --- MODO APRENDIZAJE (BARCOS REALES) --- */
 function startLearnMode(){
+  adventure=false;
   learnErrors={swap:0,sign:0,other:0};
   FLEET=CLASSIC_FLEET;
   reset();
@@ -1399,7 +1507,7 @@ function updateAiQueue(x,y,ship){
   }
 }
 function chooseCpuShot(){
-  if(Math.random()>(profile.level-1)/9){
+  if(Math.random()>cpuSkill()){
     let a,b;do{a=rnd();b=rnd();}while(cpuShots.has(key(a,b)));
     return [a,b];
   }
@@ -1627,6 +1735,7 @@ function seeded(text){
 let duelStarter=1;
 const nextCode=c=>c.slice(0,2)+(1000+(+c.slice(2)-1000+1)%9000);
 function startDuel(player,starter=1){
+  adventure=false;
   const found=$('duelCode').value.trim().toUpperCase().match(/^([ABC])\s*-?\s*(\d{4})$/);
   if(!found){$('duelError').textContent='Escribe el código completo, como B-4821, o pulsa «Crear código».';return;}
   const code=`${found[1]}-${found[2]}`;
@@ -1679,6 +1788,7 @@ function duelShot(x,y){
   $(turn===me?'enemyPanel':'minePanel').scrollIntoView?.({block:'nearest',behavior:'smooth'});
 }
 function showDuelResult(won){
+  quizPending=false;$('popDiploma').classList.add('hide');
   $('popEmoji').textContent=won?'🏆':'🌊';
   $('popTitle').textContent=won?'¡Enhorabuena, has ganado!':'Has perdido';
   $('popText').textContent=won?'Has hundido toda la flota de tu compañero.':'Tu compañero ha hundido toda tu flota. ¡A por la revancha!';
@@ -1698,6 +1808,8 @@ function duelUndo(){
 }
 
 function reset(){
+  closeQuiz();$('diploma').classList.add('hide');quizPending=false;
+  if(adventure)applyStage();
   $('duelPopup').classList.add('hide');
   duel=false;$('duelInfo').classList.add('hide');$('duelUndo').classList.add('hide');
   clearTimeout(timer);mine=[];enemy=[];myShots=new Set();cpuShots=new Set();
@@ -1708,6 +1820,20 @@ function reset(){
   learnFails=0;$('learnQuiz').classList.add('hide');$('learnQuiz').innerHTML='';
 }
 $('startLearn').onclick=startLearnMode;
+$('quizEnd').onclick=()=>{if(quizClock)finishQuiz();else closeQuiz();};
+$('quizOptions').onclick=e=>{const b=e.target.closest('button');if(!b||!quizQ)return;
+  const {x,y,type}=quizQ;answerQuiz(b.textContent===(type==='quad'?QUADS[x>0?(y>0?0:3):(y>0?1:2)]:pt(x,y)));};
+$('quizPlane').onclick=e=>{
+  if(!quizQ||quizQ.type!=='point'||quizLock)return;
+  const b=$('quizPlane').getBoundingClientRect();
+  const x=Math.round(((e.clientX-b.left)*460/b.width-30)*(MAX-MIN)/400+MIN);
+  const y=Math.round((430-(e.clientY-b.top)*460/b.height)*(MAX-MIN)/400+MIN);
+  answerQuiz(x===quizQ.x&&y===quizQ.y);
+};
+$('popDiploma').onclick=showDiploma;$('menuDiploma').onclick=showDiploma;
+$('dipClose').onclick=()=>$('diploma').classList.add('hide');
+$('dipSave').onclick=()=>{const a=document.createElement('a');a.download='diploma_barquitos.png';a.href=$('dipCanvas').toDataURL('image/png');a.click();};
+$('advCard').onclick=()=>{adventure=true;reset();$('menu').classList.add('hide');$('game').classList.remove('hide');render();};
 $('avatarRow').innerHTML=AVATARS.map(a=>`<button type="button" data-avatar="${a}" aria-label="Avatar ${a}">${a}</button>`).join('');
 $('nameInput').value=profile.name;
 let resetArmed=0;
@@ -1740,12 +1866,12 @@ $('duelCode').addEventListener('input',()=>{
   if(plane)$('duelPlane').value=plane;
 });
 $('popAgain').onclick=()=>{
-  if(!duel){reset();render();return;}
+  if(!duel){const quiz=quizPending;reset();render();if(quiz)startQuiz();return;}
   $('duelCode').value=nextCode(duelCodeText);startDuel(me,3-duelStarter);};
 $('popClose').onclick=()=>$('duelPopup').classList.add('hide');
 $('popMenu').onclick=()=>{$('duelPopup').classList.add('hide');$('back').click();};
 document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{
-  MIN=+b.dataset.min;MAX=+(b.dataset.max||10);FLEET=MIN===-10?BIG_FLEET:CLASSIC_FLEET;reset();$('menu').classList.add('hide');$('game').classList.remove('hide');render();
+  adventure=false;MIN=+b.dataset.min;MAX=+(b.dataset.max||10);FLEET=MIN===-10?BIG_FLEET:CLASSIC_FLEET;reset();$('menu').classList.add('hide');$('game').classList.remove('hide');render();
 });
 let leaveAt=0;
 $('back').onclick=()=>{
