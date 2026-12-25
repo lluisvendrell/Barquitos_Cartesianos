@@ -1297,7 +1297,7 @@ function shoot(x,y){
   else sfxWater();
 
   const mineResult=`Tu disparo ${pt(x,y)}${MIN<0?' · '+quadrantLabel(x,y):''}: ${myRes}.`;
-  busy=true;render();flashPanel('enemyPanel',myHit);
+  busy=!myHit;render();flashPanel('enemyPanel',myHit);   // si toco, sigue iluminado mi plano de disparo
   logShot('Tú',x,y,myRes);
   if(allSunk(enemy,myShots))return end('🏆 ¡Has ganado! Has hundido toda la flota.',true);
   // quien toca vuelve a disparar, hasta que falle
