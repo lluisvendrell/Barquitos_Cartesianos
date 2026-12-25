@@ -365,7 +365,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
         </svg>
       </div>
       <b>Contra un compañero</b>
-      <small>Dos pantallas con el mismo código<b>Los disparos se dicen en voz alta</small>
+      <small>Dos pantallas con el mismo código.<br>Los disparos se anuncian en voz alta</small>
       <span class="mode-pill">2 jugadores</span>
     </button>
     <button class="mode-card teal" id="startLearn">
