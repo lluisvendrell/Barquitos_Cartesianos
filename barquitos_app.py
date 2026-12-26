@@ -379,6 +379,24 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     #stageWrap{margin:4px auto}#stageWrap>.row{order:1;width:100%}#stageWrap>.ship-dock{order:2}#stageWrap>.side-feed{order:3}
     #stageWrap .panel{display:flex;flex-direction:column;padding:8px}#stageWrap .panel .fleet-bar{order:3}
   }
+  #profileModal .box{width:min(520px,100%);border:1px solid rgba(148,163,184,.3);padding:20px;text-align:left;margin:auto}
+  #profileModal h3{margin:18px 0 8px;font-size:.78rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em}
+  #profileClose{width:38px;height:38px;padding:0;border-radius:50%}
+  .pf-hero{display:flex;gap:16px;align-items:center;margin-top:16px;padding:16px;border-radius:18px;background:linear-gradient(135deg,rgba(29,78,216,.35),rgba(13,19,34,.9))}
+  #profileModal #profileBig{margin:0}.pf-id{flex:1;min-width:0}.pf-id label{font-size:.75rem;color:#93c5fd;font-weight:800}
+  #profileModal #nameInput{display:block;width:100%;margin:3px 0 6px;font-size:1.25rem}#pfGoal{margin:0;color:#fde047;font-size:.88rem;line-height:1.35}
+  #profileModal #profileEdit{text-align:left;margin:0}
+  #profileModal #avatarRow{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:0}#profileModal #avatarRow button{padding:6px 0}
+  #levelPath{display:grid;gap:8px;margin:0;text-align:left}
+  .stage-card{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid rgba(148,163,184,.18);background:#0b1120}
+  .stage-card.here{border-color:#38bdf8;background:#10203d}
+  .stage-name{flex:0 0 82px}.stage-name b,.stage-name small{display:block}.stage-name small{color:#94a3b8}
+  .stage-card .steps{margin:0;justify-content:flex-start;flex:1;min-width:0}
+  #profileModal #marks{margin-top:8px}
+  .pf-actions{display:flex;gap:8px;margin-top:18px}.pf-actions .primary{flex:1;padding:13px;font-size:1rem}#menuDiploma.hide{display:none}
+  #profileModal #menuDiploma{margin:0}
+  #profileModal #resetProfile{display:block;margin:12px auto 0;background:none;border:0;color:#94a3b8;text-decoration:underline;font-size:.8rem}
+  @media(max-width:480px){#profileModal #avatarRow{grid-template-columns:repeat(4,1fr)}#profileModal .box{padding:14px}.stage-name{flex-basis:70px}.stage-card{padding:9px}}
 </style></head><body>
 
 <div id="quiz" class="overlay hide" role="dialog" aria-modal="true"><div class="box">
@@ -391,15 +409,21 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     <div class="bar"><button type="button" class="primary" id="dipSave">Descargar diploma</button><button type="button" id="dipClose">Cerrar</button></div>
   </div></div>
   <div id="profileModal" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="profileTitle"><div class="box">
-    <div class="modal-head"><h2 id="profileTitle">👤 Mi perfil</h2><button type="button" id="profileClose">Cerrar ✕</button></div>
-    <div id="profileBig"></div>
-    <div id="profileEdit">
-      <input id="nameInput" maxlength="16" placeholder="Tu nombre o apodo" aria-label="Tu nombre">
-      <div id="avatarRow"></div>
+    <div class="modal-head"><h2 id="profileTitle">Mi perfil</h2><button type="button" id="profileClose" aria-label="Cerrar">✕</button></div>
+    <div class="pf-hero">
+      <div id="profileBig"></div>
+      <div class="pf-id">
+        <label for="nameInput">Tu nombre</label>
+        <input id="nameInput" maxlength="16" placeholder="Escribe tu nombre o apodo">
+        <p id="pfGoal"></p>
+      </div>
     </div>
-    <h3>✨ Auras</h3><div id="auraInfo"></div>
-    <h3>📚 Mi recorrido</h3><div id="levelPath" aria-label="Camino de niveles"></div><div id="marks"></div>
-    <button type="button" id="menuDiploma" class="hide">🎓 Mi diploma</button>
+    <div id="profileEdit"><h3>Elige tu avatar</h3><div id="avatarRow"></div></div>
+    <h3>Camino a la corona</h3><div id="levelPath"></div><div id="marks"></div>
+    <div class="pf-actions">
+      <button type="button" class="primary" id="pfPlay"></button>
+      <button type="button" id="menuDiploma" class="hide">🎓 Mi diploma</button>
+    </div>
     <button type="button" id="resetProfile">Reiniciar mi progreso</button>
   </div></div>
   <section id="menu">
@@ -1364,12 +1388,16 @@ function renderProfile(){
   if($('duelOwnIdentity'))$('duelOwnIdentity').innerHTML=`${myFace()}<b>${myName()}</b>`;
   const cell=i=>{const n=i+1,done=profile.crown||n<profile.level,now=!profile.crown&&n===profile.level;
     return `<span class="step${done?' done':''}${now?' now':''}" style="--c:${AURAS[i]}" title="Nivel ${n}">${done?'✓':n}</span>`;};
-  $('levelPath').innerHTML=`<div class="steps">${AURAS.map((_,i)=>cell(i)).join('')}<span class="step crown${profile.crown?' done':''}">👑</span></div>
-    <small>1–3: 0 a 10, 5 barcos · 4–6: −5 a 5, 7 barcos · 7–10: −10 a 10, 10 barcos</small>`;
+  $('levelPath').innerHTML=[[0,3,'0 a 10','5 barcos'],[3,6,'−5 a 5','7 barcos'],[6,10,'−10 a 10','10 barcos']].map(([from,to,plane,ships])=>{
+    const here=!profile.crown&&profile.level>from&&profile.level<=to;
+    return `<div class="stage-card${here?' here':''}"><div class="stage-name"><b>${plane}</b><small>${ships}</small></div>
+      <div class="steps">${[...Array(to-from)].map((_,i)=>cell(from+i)).join('')}${to===10?`<span class="step crown${profile.crown?' done':''}">👑</span>`:''}</div></div>`;
+  }).join('');
+  const left=11-profile.level;
+  $('pfGoal').textContent=profile.crown?'👑 Has conseguido la corona':`Nivel ${profile.level} de 10 · ${left===1?'te falta 1 victoria':`te faltan ${left} victorias`} para la corona`;
+  $('pfPlay').textContent=profile.crown?'Jugar el nivel final':`▶ Jugar nivel ${profile.level}`;
   $('menuDiploma').classList.toggle('hide',!profile.crown);
-  $('profileBig').innerHTML=`${myFace()}<b>${myName()}</b><span>${profile.crown?'Corona conseguida':`Nivel ${profile.level} de 10`}</span>`;
-  $('auraInfo').innerHTML=AURAS.map((c,i)=>`<i style="background:${c};opacity:${i<profile.level?1:.22}" title="Aura del nivel ${i+1}"></i>`).join('')
-    +`<small>${profile.crown?'Tienes la aura dorada y la corona.':'El aura cambia de color en cada nivel. La corona llega al ganar el 10.'}</small>`;
+  $('profileBig').innerHTML=myFace();
   const marks=[['a0','0 a 10'],['a-5','−5 a 5'],['a-10','−10 a 10']].filter(([k])=>profile.best[k]!==undefined);
   $('marks').textContent=marks.length?'Mejor precisión: '+marks.map(([k,n])=>`${n}: ${profile.best[k]} %`).join(' · '):'';
   $('advLevel').textContent=profile.crown?'Corona conseguida · juega el final':`Jugar nivel ${profile.level}`;
@@ -2008,6 +2036,7 @@ $('resetProfile').onclick=()=>{
   $('nameInput').value='';$('resetProfile').textContent='Reiniciar mi progreso';renderProfile();
 };
 $('editProfile').onclick=()=>{renderProfile();$('profileModal').classList.remove('hide');$('profileClose').focus({preventScroll:true});};
+$('pfPlay').onclick=()=>{$('profileModal').classList.add('hide');$('advCard').click();};
 $('profileClose').onclick=()=>$('profileModal').classList.add('hide');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('diploma').classList.contains('hide'))$('profileModal').classList.add('hide');});
 $('nameInput').oninput=()=>{profile.name=$('nameInput').value.trim();saveProfile();renderProfile();};
