@@ -453,9 +453,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     <p>Cada uno coloca su flota y recibe un código de 4 letras. Elegid el mismo plano.</p>
     <div class="bar"><select id="placedPlane" aria-label="Plano"><option value="0,10">De 0 a 10</option><option value="-5,5">De −5 a 5</option><option value="-10,10">De −10 a 10</option></select>
     <button type="button" class="primary" id="placedStart">Colocar mis barcos</button></div>
-    <hr><b>Rápido, con flotas al azar</b>
-    <b>Contra un compañero, en dos pantallas</b>
-    <p class="duel-intro">Cada jugador abre esta pantalla en su dispositivo. Identificaos para que durante la batalla aparezcan vuestros nombres y avatares. Las flotas se colocan solas y los disparos se dicen en voz alta.</p>
+    <p class="duel-intro">Contra un compañero, en dos pantallas. Identificaos para que durante la batalla aparezcan vuestros nombres y avatares. Cada uno coloca su propia flota y los disparos se anuncian en voz alta.</p>
     <div class="duel-identity-grid">
       <section class="duel-identity-card" aria-label="Tu identidad">
         <h4>🚢 Tú juegas como</h4>
@@ -470,13 +468,6 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
         </div>
       </section>
     </div>
-    <div class="duel-code-heading">Código de partida y selección de jugador</div>
-    <div class="bar">
-      <input id="duelCode" placeholder="ej. B-4821" aria-label="Código de partida" autocomplete="off" maxlength="12">
-      <button type="button" id="duelNew">Crear código</button>
-      <select id="duelPlane" aria-label="Plano"><option value="0,10">De 0 a 10</option><option value="-5,5">De −5 a 5</option><option value="-10,10">De −10 a 10</option></select>
-    </div>
-    <div class="bar"><button type="button" data-player="1" class="primary">Soy el jugador 1</button><button type="button" data-player="2" class="primary">Soy el jugador 2</button></div>
     <p id="duelError" aria-live="polite"></p>
   </div>
   <p class="hero-sub">Se escribe (x, y): primero la horizontal y después la vertical. Los barcos van en horizontal o vertical y no pueden tocarse, ni en diagonal. Quien toca un barco vuelve a disparar hasta que falle</p>
@@ -1340,7 +1331,8 @@ function renderVersus(){
   if($('start'))$('start').dataset.duel=duelSetup?'1':'';
   if(duelSetup)$('start').textContent='Crear mi código';
   else if($('start').textContent==='Crear mi código')$('start').textContent='Empezar la batalla';
-  const rival=duel?`${face(rivalAvatar,'#94a3b8')}<b>${esc(rivalName||'Compañero')}</b>`:`${face('🤖','#f43f5e')}<b>Máquina</b>`;
+  const showRival=duel||duelSetup;
+  const rival=showRival?`${face(rivalAvatar,'#94a3b8')}<b>${esc(rivalName||'Compañero')}</b>`:`${face('🤖','#f43f5e')}<b>Máquina</b>`;
   $('versus').classList.toggle('hide',phase==='learn');
   $('versus').innerHTML=`${myFace()}<b>${myName()}</b><em>VS</em>${rival}`;
 }
@@ -1996,22 +1988,14 @@ function showDuelScreen(open){
   $('duelBox').classList.toggle('hide',!open);
   $('duelError').textContent='';
   window.scrollTo?.(0,0);
-  if(open)$('duelCode').focus({preventScroll:true});
+  if(open)$('rivalName').focus({preventScroll:true});
 }
 $('duelCard').onclick=()=>showDuelScreen(true);
-$('rivalName').addEventListener('input',()=>{rivalName=$('rivalName').value.trim().slice(0,16)||'Compañero';});
-$('rivalAvatar').addEventListener('change',()=>{rivalAvatar=$('rivalAvatar').value;});
+$('rivalName').addEventListener('input',()=>{rivalName=$('rivalName').value.trim().slice(0,16)||'Compañero';if(duelSetup)renderVersus();});
+$('rivalAvatar').addEventListener('change',()=>{rivalAvatar=$('rivalAvatar').value;if(duelSetup)renderVersus();});
 $('duelEditProfile').onclick=()=>{$('editProfile').click();};
 $('duelBack').onclick=()=>showDuelScreen(false);
-document.querySelectorAll('[data-player]').forEach(b=>b.onclick=()=>startDuel(+b.dataset.player));
-$('duelNew').onclick=()=>{const letter={'0,10':'A','-5,5':'B','-10,10':'C'}[$('duelPlane').value];
-  $('duelCode').value=`${letter}-${1000+Math.floor(Math.random()*9000)}`;$('duelError').textContent='';};
 $('duelUndo').onclick=duelUndo;
-$('duelPlane').onchange=()=>{if($('duelCode').value.trim())$('duelNew').click();};
-$('duelCode').addEventListener('input',()=>{
-  const plane={A:'0,10',B:'-5,5',C:'-10,10'}[$('duelCode').value.trim().charAt(0).toUpperCase()];
-  if(plane)$('duelPlane').value=plane;
-});
 $('popAgain').onclick=()=>{
   if(!duel){const quiz=quizPending;reset();render();if(quiz)startQuiz();return;}
   $('duelCode').value=nextCode(duelCodeText);startDuel(me,3-duelStarter);};
