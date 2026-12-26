@@ -345,6 +345,21 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
   .learn-rules b{display:block;color:#5eead4;margin-bottom:4px}
   .learn-rules p{margin:0}
   #summaryCard:empty{display:none!important}
+  #duelBox{max-width:560px;margin:8px auto;padding:20px;text-align:center}
+  #duelBox #duelBack{display:block;margin:0;padding:7px 12px;font-size:.85rem}
+  .duel-head h2{margin:8px 0 2px;font-size:1.7rem;font-weight:900}.duel-head p{margin:0;color:#fda4af}
+  .duel-player{display:flex;flex-direction:column;align-items:center;gap:8px;margin:18px 0}
+  .duel-player .face{width:64px;height:64px;flex-basis:64px;font-size:2.3rem}.duel-player b{font-size:1.2rem}
+  .duel-steps{counter-reset:paso;list-style:none;margin:0 0 18px;padding:0;text-align:left;display:grid;gap:8px}
+  .duel-steps li{counter-increment:paso;display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(7,12,23,.55);color:#cbd5e1;line-height:1.35}
+  .duel-steps li::before{content:counter(paso);flex:0 0 28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#f43f5e;color:#fff;font-weight:900}
+  .duel-steps b{color:#fff}
+  .duel-action{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+  .duel-action label{font-weight:700;color:#cbd5e1}#duelBox .duel-action select{padding:11px}
+  #duelBox .duel-action .primary{padding:12px 22px;font-size:1rem}
+  #duelError:empty{display:none}
+  /* iconos de los modos sin marco */
+  .mode-card .mode-icon{background:none!important;border:0!important;box-shadow:none!important;width:auto!important;height:auto!important;padding:0!important;margin:0 auto 6px!important}
 </style></head><body>
 
 <div id="quiz" class="overlay hide" role="dialog" aria-modal="true"><div class="box">
@@ -396,7 +411,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
         </svg>
       </div>
       <b>Contra un compañero</b>
-      <small>Dos pantallas con el mismo código.<br>Los disparos se anuncian en voz alta</small>
+      <small>Colocad vuestras flotas, intercambiad códigos y disparad en voz alta.</small>
       <span class="mode-pill">2 jugadores</span>
     </button>
     <button class="mode-card teal" id="startLearn">
@@ -455,18 +470,24 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
   </div>
 
   <div class="duel-box hide" id="duelBox">
-    <div style="text-align:left"><button type="button" id="duelBack">← Volver</button></div>
-    <b>Colocando tus barcos</b>
-    <p>Cada uno coloca su flota y recibe un código de 4 letras. Elegid el mismo plano.</p>
-    <div class="bar"><select id="placedPlane" aria-label="Plano"><option value="0,10">De 0 a 10</option><option value="-5,5">De −5 a 5</option><option value="-10,10">De −10 a 10</option></select>
-    <button type="button" class="primary" id="placedStart">Colocar mis barcos</button></div>
-    <p class="duel-intro">Contra un compañero, en dos pantallas. Vuestro nombre y avatar viajan con el código. Cada uno coloca su propia flota y los disparos se anuncian en voz alta.</p>
-    <div class="duel-identity-grid">
-      <section class="duel-identity-card" aria-label="Tu identidad">
-        <h4>🚢 Tú juegas como</h4>
-        <div class="duel-self-line" id="duelOwnIdentity"></div>
-        <button type="button" class="duel-edit-profile" id="duelEditProfile">Cambiar mi nombre y avatar</button>
-      </section>
+    <button type="button" id="duelBack">← Volver</button>
+    <div class="duel-head">
+      <h2>Contra un compañero</h2>
+      <p>Dos pantallas, dos flotas y una sola batalla.</p>
+    </div>
+    <div class="duel-player">
+      <div class="duel-self-line" id="duelOwnIdentity"></div>
+      <button type="button" class="duel-edit-profile" id="duelEditProfile">Cambiar nombre o avatar</button>
+    </div>
+    <ol class="duel-steps">
+      <li><span><b>Elegid el mismo plano</b> y colocad cada uno vuestros barcos.</span></li>
+      <li><span><b>Intercambiad los códigos</b> de 4 caracteres.</span></li>
+      <li><span><b>Decid los disparos en voz alta</b> y marcadlos en la pantalla.</span></li>
+    </ol>
+    <div class="duel-action">
+      <label for="placedPlane">Plano</label>
+      <select id="placedPlane"><option value="0,10">De 0 a 10</option><option value="-5,5">De −5 a 5</option><option value="-10,10">De −10 a 10</option></select>
+      <button type="button" class="primary" id="placedStart">Colocar mis barcos</button>
     </div>
     <p id="duelError" aria-live="polite"></p>
   </div>
