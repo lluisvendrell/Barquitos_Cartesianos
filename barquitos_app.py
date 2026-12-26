@@ -431,8 +431,8 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
         </svg>
       </div>
       <b>Modo Aprendizaje</b>
-      <small>10 barcos objetivo con dificultad progresiva: cuadrante I, ejes y negativos</small>
-      <span class="mode-pill">10 barcos · Escribe (x, y)</span>
+      <small>10 barcos objetivo con dificultad progresiva: cuadrantes, ejes y negativos</small>
+      <span class="mode-pill">Escribe (x, y)</span>
     </button>
 
     <button class="mode-card blue" data-min="0">
@@ -446,7 +446,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
       </div>
       <b>Plano de 0 a 10</b>
       <small>Solo coordenadas positivas en el primer cuadrante. Ideal para empezar a jugar</small>
-      <span class="mode-pill">0 ≤ x, y ≤ 10 · 10 barcos</span>
+      <span class="mode-pill">0 ≤ x, y ≤ 10</span>
     </button>
 
     <button class="mode-card teal" data-min="-5" data-max="5">
@@ -459,7 +459,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
       </div>
       <b>Plano de −5 a 5</b>
       <small>Cuatro cuadrantes, con puntos más grandes</small>
-      <span class="mode-pill">−5 ≤ x, y ≤ 5 · 10 barcos</span>
+      <span class="mode-pill">−5 ≤ x, y ≤ 5</span>
     </button>
     <button class="mode-card purple" data-min="-10">
       <span class="mode-badge">4 cuadrantes</span>
@@ -473,7 +473,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
       </div>
       <b>Plano de −10 a 10</b>
       <small>Cuatro cuadrantes completos con números positivos y negativos</small>
-      <span class="mode-pill">−10 ≤ x, y ≤ 10 · 10 barcos</span>
+      <span class="mode-pill">−10 ≤ x, y ≤ 10</span>
     </button>
   </div>
 
@@ -617,16 +617,16 @@ const PREFS_KEY='barquitos_cartesianos_prefs_v1';
 
 // 10 barcos objetivo progresivos para el Modo Aprendizaje
 const LEARN_STEPS=[
-  {min:0, x:3, y:2, len:1, hor:true,  hint:'Nivel 1 · Primer cuadrante: apunta al barco en (x, y).'},
-  {min:0, x:6, y:5, len:2, hor:true,  hint:'Nivel 2 · Primer cuadrante: dispara a una casilla del barco.'},
+  {min:0, x:3, y:2, len:1, hor:true,  hint:'Nivel 1 · Primer cuadrante: apunta al barco en (x, y)'},
+  {min:0, x:6, y:5, len:2, hor:true,  hint:'Nivel 2 · Primer cuadrante: dispara a una casilla del barco'},
   {min:0, x:0, y:6, len:1, hor:true,  hint:'Nivel 3 · Sobre el eje Y: ¿cuánto vale x cuando estás en el eje vertical?'},
   {min:0, x:8, y:0, len:1, hor:true,  hint:'Nivel 4 · Sobre el eje X: ¿cuánto vale y cuando estás en el eje horizontal?'},
-  {min:0, x:0, y:0, len:1, hor:true,  hint:'Nivel 5 · El origen: el punto donde se cruzan ambos ejes.'},
-  {min:-10, x:-4, y:3, len:2, hor:true,  hint:'Nivel 6 · Cuadrante II (−, +): x negativa, y positiva.'},
-  {min:-10, x:5, y:-6, len:2, hor:false, hint:'Nivel 7 · Cuadrante IV (+, −): x positiva, y negativa.'},
-  {min:-10, x:-7, y:-2, len:2, hor:true,  hint:'Nivel 8 · Cuadrante III (−, −): ambas coordenadas negativas.'},
-  {min:-10, x:0, y:-8, len:1, hor:true,  hint:'Nivel 9 · Eje Y negativo: lee con cuidado el signo.'},
-  {min:-10, x:-9, y:9, len:1, hor:true,  hint:'Nivel 10 · Reto final: barco en la esquina del cuadrante II.'},
+  {min:0, x:0, y:0, len:1, hor:true,  hint:'Nivel 5 · El origen: el punto donde se cruzan ambos ejes'},
+  {min:-10, x:-4, y:3, len:2, hor:true,  hint:'Nivel 6 · Cuadrante II (−, +): x negativa, y positiva'},
+  {min:-10, x:5, y:-6, len:2, hor:false, hint:'Nivel 7 · Cuadrante IV (+, −): x positiva, y negativa'},
+  {min:-10, x:-7, y:-2, len:2, hor:true,  hint:'Nivel 8 · Cuadrante III (−, −): ambas coordenadas negativas'},
+  {min:-10, x:0, y:-8, len:1, hor:true,  hint:'Nivel 9 · Eje Y negativo: lee con cuidado el signo'},
+  {min:-10, x:-9, y:9, len:1, hor:true,  hint:'Nivel 10 · Reto final: barco en la esquina del cuadrante II'},
 ];
 
 let MIN=0,mine=[],enemy=[],myShots=new Set(),cpuShots=new Set(),phase='setup',horizontal=true,busy=false,timer;
