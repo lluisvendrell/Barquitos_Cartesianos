@@ -324,9 +324,20 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
   #rivalCode{text-transform:uppercase;width:150px;font-size:1.4rem;text-align:center}
 #codeBox{position:static;inset:auto;z-index:auto;display:block;padding:0;margin:12px auto;background:transparent;overflow:visible}
 #codeBox .box{width:min(520px,100%);margin:auto}
-.rival-identity{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:10px auto}
-.rival-identity input{width:170px}.rival-identity select{font-size:1.25rem;padding:7px;background:#172138;color:#f8fafc;border:1px solid #334155;border-radius:10px}
-  .duel-box hr{border:0;border-top:1px solid #475569;margin:16px 0}
+.duel-intro{max-width:560px;margin:6px auto 16px}
+.duel-identity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:560px;margin:14px auto}
+.duel-identity-card{min-width:0;padding:13px 12px;border:1px solid rgba(148,163,184,.28);border-radius:15px;background:rgba(7,12,23,.58);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.duel-identity-card h4{margin:0;color:#e2e8f0;font-size:.86rem;font-weight:800;letter-spacing:.02em}
+.duel-self-line{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px}
+.duel-self-line b{font-size:1rem}
+.duel-self-line .face{width:42px;height:42px;flex-basis:42px}
+.duel-edit-profile{font-size:.78rem;padding:7px 12px;border-radius:999px;background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.45);color:#bae6fd}
+.rival-identity{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:0 auto}
+.rival-identity input{width:145px;max-width:100%}
+.rival-identity select{font-size:1.2rem;padding:7px;background:#172138;color:#f8fafc;border:1px solid #334155;border-radius:10px}
+.duel-code-heading{margin:16px 0 7px;font-size:.88rem;color:#e2e8f0}
+.duel-box hr{border:0;border-top:1px solid #475569;margin:16px 0}
+@media(max-width:520px){.duel-identity-grid{grid-template-columns:1fr;gap:9px}.duel-identity-card{padding:10px}.duel-intro{font-size:.82rem}}
 </style></head><body>
 
 <div id="quiz" class="overlay hide" role="dialog" aria-modal="true"><div class="box">
@@ -444,8 +455,22 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     <button type="button" class="primary" id="placedStart">Colocar mis barcos</button></div>
     <hr><b>Rápido, con flotas al azar</b>
     <b>Contra un compañero, en dos pantallas</b>
-    <p>Uno elige el plano y crea el código, el otro lo copia, y cada uno escoge un jugador distinto. Las flotas se colocan solas y los disparos se dicen en voz alta</p>
-    <div class="rival-identity"><label for="rivalName">Nombre del rival</label><input id="rivalName" maxlength="16" placeholder="Nombre o apodo"><label for="rivalAvatar">Emoji</label><select id="rivalAvatar" aria-label="Emoji del rival"><option>🧑</option><option>👩</option><option>👨</option><option>🦊</option><option>🐼</option><option>🐸</option><option>🐯</option><option>🐙</option><option>🚀</option><option>🤖</option><option>🐉</option><option>🦄</option></select></div>
+    <p class="duel-intro">Cada jugador abre esta pantalla en su dispositivo. Identificaos para que durante la batalla aparezcan vuestros nombres y avatares. Las flotas se colocan solas y los disparos se dicen en voz alta.</p>
+    <div class="duel-identity-grid">
+      <section class="duel-identity-card" aria-label="Tu identidad">
+        <h4>🚢 Tú juegas como</h4>
+        <div class="duel-self-line" id="duelOwnIdentity"></div>
+        <button type="button" class="duel-edit-profile" id="duelEditProfile">Cambiar mi nombre y avatar</button>
+      </section>
+      <section class="duel-identity-card" aria-label="Identidad del rival">
+        <h4>⚔️ Tu compañero</h4>
+        <div class="rival-identity">
+          <input id="rivalName" maxlength="16" placeholder="Nombre o apodo" aria-label="Nombre del rival">
+          <select id="rivalAvatar" aria-label="Avatar del rival"><option>🧑</option><option>👩</option><option>👨</option><option>🦊</option><option>🐼</option><option>🐸</option><option>🐯</option><option>🐙</option><option>🚀</option><option>🤖</option><option>🐉</option><option>🦄</option></select>
+        </div>
+      </section>
+    </div>
+    <div class="duel-code-heading">Código de partida y selección de jugador</div>
     <div class="bar">
       <input id="duelCode" placeholder="ej. B-4821" aria-label="Código de partida" autocomplete="off" maxlength="12">
       <button type="button" id="duelNew">Crear código</button>
@@ -1297,6 +1322,7 @@ const myFace=()=>face(profile.avatar,AURAS[profile.level-1],profile.crown);
 const myName=()=>esc(profile.name||'Jugador');
 function renderProfile(){
   $('profileChip').innerHTML=`${myFace()}<b>${myName()}</b><span>${profile.crown?'Corona conseguida':`Nivel ${profile.level} de 10`}</span>`;
+  if($('duelOwnIdentity'))$('duelOwnIdentity').innerHTML=`${myFace()}<b>${myName()}</b>`;
   const cell=i=>{const n=i+1,done=profile.crown||n<profile.level,now=!profile.crown&&n===profile.level;
     return `<span class="step${done?' done':''}${now?' now':''}" style="--c:${AURAS[i]}" title="Nivel ${n}">${done?'✓':n}</span>`;};
   $('levelPath').innerHTML=`<div class="steps">${AURAS.map((_,i)=>cell(i)).join('')}<span class="step crown${profile.crown?' done':''}">👑</span></div>
@@ -1975,6 +2001,7 @@ function showDuelScreen(open){
 $('duelCard').onclick=()=>showDuelScreen(true);
 $('rivalName').addEventListener('input',()=>{rivalName=$('rivalName').value.trim().slice(0,16)||'Compañero';});
 $('rivalAvatar').addEventListener('change',()=>{rivalAvatar=$('rivalAvatar').value;});
+$('duelEditProfile').onclick=()=>{$('editProfile').click();};
 $('duelBack').onclick=()=>showDuelScreen(false);
 document.querySelectorAll('[data-player]').forEach(b=>b.onclick=()=>startDuel(+b.dataset.player));
 $('duelNew').onclick=()=>{const letter={'0,10':'A','-5,5':'B','-10,10':'C'}[$('duelPlane').value];
