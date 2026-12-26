@@ -411,7 +411,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
         </svg>
       </div>
       <b>Contra un compañero</b>
-      <small>Colocad vuestras flotas, intercambiad códigos y disparad en voz alta.</small>
+      <small>Colocad vuestras flotas, intercambiad códigos y disparad en voz alta</small>
       <span class="mode-pill">2 jugadores</span>
     </button>
     <button class="mode-card teal" id="startLearn">
@@ -450,7 +450,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
         </svg>
       </div>
       <b>Plano de −5 a 5</b>
-      <small>Cuatro cuadrantes, con puntos más grandes. Cómodo en el móvil</small>
+      <small>Cuatro cuadrantes, con puntos más grandes</small>
       <span class="mode-pill">−5 ≤ x, y ≤ 5 · 10 barcos</span>
     </button>
     <button class="mode-card purple" data-min="-10">
@@ -465,7 +465,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
       </div>
       <b>Plano de −10 a 10</b>
       <small>Cuatro cuadrantes completos con números positivos y negativos</small>
-      <span class="mode-pill">−10 ≤ x, y ≤ 10 · 10 barcos de 2 a 5 puntos</span>
+      <span class="mode-pill">−10 ≤ x, y ≤ 10 · 10 barcos</span>
     </button>
   </div>
 
@@ -473,16 +473,16 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     <button type="button" id="duelBack">← Volver</button>
     <div class="duel-head">
       <h2>Contra un compañero</h2>
-      <p>Dos pantallas, dos flotas y una sola batalla.</p>
+      <p>Dos cuadrículas, dos flotas y una sola batalla</p>
     </div>
     <div class="duel-player">
       <div class="duel-self-line" id="duelOwnIdentity"></div>
       <button type="button" class="duel-edit-profile" id="duelEditProfile">Cambiar nombre o avatar</button>
     </div>
     <ol class="duel-steps">
-      <li><span><b>Elegid el mismo plano</b> y colocad cada uno vuestros barcos.</span></li>
-      <li><span><b>Intercambiad los códigos</b> de 4 caracteres.</span></li>
-      <li><span><b>Decid los disparos en voz alta</b> y marcadlos en la pantalla.</span></li>
+      <li><span><b>Elegid el mismo modo</b> y colocad cada uno vuestros barcos</span></li>
+      <li><span><b>Intercambiad los códigos</b> de 4 caracteres</span></li>
+      <li><span><b>Decid los disparos en voz alta</b> y marcadlos en la pantalla</span></li>
     </ol>
     <div class="duel-action">
       <label for="placedPlane">Plano</label>
@@ -499,7 +499,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
 <section id="game" class="hide">
   <div id="learnRules" class="learn-rules hide" role="note">
     <b>📘 Recuerda las reglas</b>
-    <p>Se escribe (x, y): primero la horizontal y después la vertical. Los barcos van en horizontal o vertical y no pueden tocarse, ni en diagonal. Quien toca un barco vuelve a disparar hasta que falle.</p>
+    <p>Se escribe (x, y): primero la horizontal y después la vertical. Los barcos van en horizontal o vertical y no pueden tocarse, ni en diagonal. Quien toca un barco vuelve a disparar hasta que falle</p>
   </div>
   <div class="topbar">
     <button id="back">← Menú</button>
@@ -542,7 +542,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
       <button type="button" class="primary" id="popAgain">Revancha</button><button type="button" id="popClose">Ver los planos</button><button type="button" id="popDiploma">Ver diploma</button><button type="button" id="popMenu">Volver al menú</button></div>
   </div>
   <div id="codeBox" class="duel-box hide" role="region" aria-label="Código de duelo"><div class="box">
-    <h2>Tu código</h2><div id="myCode"></div><p>Díselo a tu compañero y escribe el suyo.</p>
+    <h2>Tu código</h2><div id="myCode"></div><p>Díselo a tu compañero y escribe el suyo</p>
     <div class="bar"><input id="rivalCode" maxlength="4" placeholder="Su código" aria-label="Código del compañero" autocomplete="off">
     <button type="button" class="primary" id="rivalGo">Empezar duelo</button></div>
     <p id="codeError" aria-live="polite"></p><button type="button" id="codeCancel">Cancelar</button>
