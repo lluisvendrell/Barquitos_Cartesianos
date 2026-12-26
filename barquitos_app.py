@@ -338,6 +338,12 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
 .duel-code-heading{margin:16px 0 7px;font-size:.88rem;color:#e2e8f0}
 .duel-box hr{border:0;border-top:1px solid #475569;margin:16px 0}
 @media(max-width:520px){.duel-identity-grid{grid-template-columns:1fr;gap:9px}.duel-identity-card{padding:10px}.duel-intro{font-size:.82rem}}
+
+  .learn-rules{max-width:900px;margin:0 auto 12px;padding:12px 16px;text-align:left;
+    border:1px solid rgba(94,234,212,.35);border-radius:14px;
+    background:rgba(13,148,136,.12);color:#cbd5e1;font-size:.9rem;line-height:1.45}
+  .learn-rules b{display:block;color:#5eead4;margin-bottom:4px}
+  .learn-rules p{margin:0}
 </style></head><body>
 
 <div id="quiz" class="overlay hide" role="dialog" aria-modal="true"><div class="box">
@@ -470,13 +476,16 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     </div>
     <p id="duelError" aria-live="polite"></p>
   </div>
-  <p class="hero-sub">Se escribe (x, y): primero la horizontal y después la vertical. Los barcos van en horizontal o vertical y no pueden tocarse, ni en diagonal. Quien toca un barco vuelve a disparar hasta que falle</p>
   <div class="free-level"><label>Máquina en los planos libres
     <select id="freeSkill"><option value="0">Fácil</option><option value="0.5" selected>Normal</option><option value="1">Difícil</option></select></label></div>
   <div id="statsRow" class="stats-row" aria-label="Estadísticas guardadas"></div>
 </section>
 
 <section id="game" class="hide">
+  <div id="learnRules" class="learn-rules hide" role="note">
+    <b>📘 Recuerda las reglas</b>
+    <p>Se escribe (x, y): primero la horizontal y después la vertical. Los barcos van en horizontal o vertical y no pueden tocarse, ni en diagonal. Quien toca un barco vuelve a disparar hasta que falle.</p>
+  </div>
   <div class="topbar">
     <button id="back">← Menú</button>
     <div class="topbar-right">
@@ -1471,6 +1480,7 @@ function end(text,won){
 
 /* --- MODO APRENDIZAJE (BARCOS REALES) --- */
 function startLearnMode(){
+  $('learnRules').classList.remove('hide');
   adventure=false;
   learnErrors={swap:0,sign:0,other:0};
   FLEET=CLASSIC_FLEET;
@@ -1941,6 +1951,7 @@ function duelUndo(){
 }
 
 function reset(){
+  $('learnRules').classList.add('hide');
   movingShip=null;dragLen=null;shipPointerDrag=false;suppressBoardClick=false;duelSetup=false;placedDuel=false;if($('codeBox'))$('codeBox').classList.add('hide');
   closeQuiz();$('diploma').classList.add('hide');quizPending=false;
   if(adventure)applyStage();
