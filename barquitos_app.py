@@ -252,7 +252,7 @@ input{width:190px;font-family:'JetBrains Mono',monospace}
 .mini-ship.sunk{opacity:.45;border-color:#f43f5e;background:rgba(244,63,94,.16)}
 .mini-ship.sunk i{background:#f43f5e}
 
-svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;cursor:crosshair}#mine{touch-action:none}
+svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;cursor:crosshair}.stage-wrap.is-setup #mine{touch-action:none}
 .hide{display:none!important}
 
 .badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.02em}
@@ -344,6 +344,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     background:rgba(13,148,136,.12);color:#cbd5e1;font-size:.9rem;line-height:1.45}
   .learn-rules b{display:block;color:#5eead4;margin-bottom:4px}
   .learn-rules p{margin:0}
+  #summaryCard:empty{display:none!important}
 </style></head><body>
 
 <div id="quiz" class="overlay hide" role="dialog" aria-modal="true"><div class="box">
@@ -459,19 +460,12 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     <p>Cada uno coloca su flota y recibe un código de 4 letras. Elegid el mismo plano.</p>
     <div class="bar"><select id="placedPlane" aria-label="Plano"><option value="0,10">De 0 a 10</option><option value="-5,5">De −5 a 5</option><option value="-10,10">De −10 a 10</option></select>
     <button type="button" class="primary" id="placedStart">Colocar mis barcos</button></div>
-    <p class="duel-intro">Contra un compañero, en dos pantallas. Identificaos para que durante la batalla aparezcan vuestros nombres y avatares. Cada uno coloca su propia flota y los disparos se anuncian en voz alta.</p>
+    <p class="duel-intro">Contra un compañero, en dos pantallas. Vuestro nombre y avatar viajan con el código. Cada uno coloca su propia flota y los disparos se anuncian en voz alta.</p>
     <div class="duel-identity-grid">
       <section class="duel-identity-card" aria-label="Tu identidad">
         <h4>🚢 Tú juegas como</h4>
         <div class="duel-self-line" id="duelOwnIdentity"></div>
         <button type="button" class="duel-edit-profile" id="duelEditProfile">Cambiar mi nombre y avatar</button>
-      </section>
-      <section class="duel-identity-card" aria-label="Identidad del rival">
-        <h4>⚔️ Tu compañero</h4>
-        <div class="rival-identity">
-          <input id="rivalName" maxlength="16" placeholder="Nombre o apodo" aria-label="Nombre del rival">
-          <select id="rivalAvatar" aria-label="Avatar del rival"><option>🧑</option><option>👩</option><option>👨</option><option>🦊</option><option>🐼</option><option>🐸</option><option>🐯</option><option>🐙</option><option>🚀</option><option>🤖</option><option>🐉</option><option>🦄</option></select>
-        </div>
       </section>
     </div>
     <p id="duelError" aria-live="polite"></p>
@@ -1875,25 +1869,6 @@ function seeded(text){
   for(const c of text){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}
   return ()=>{h=(h+0x6D2B79F5)|0;let t=Math.imul(h^(h>>>15),1|h);t^=t+Math.imul(t^(t>>>7),61|t);return((t^(t>>>14))>>>0)/4294967296;};
 }
-let duelStarter=1;
-const nextCode=c=>c.slice(0,2)+(1000+(+c.slice(2)-1000+1)%9000);
-function startDuel(player,starter=1){
-  adventure=false;
-  const found=$('duelCode').value.trim().toUpperCase().match(/^([ABC])\s*-?\s*(\d{4})$/);
-  if(!found){$('duelError').textContent='Escribe el código completo, como B-4821, o pulsa «Crear código».';return;}
-  const code=`${found[1]}-${found[2]}`;
-  [MIN,MAX]={A:[0,10],B:[-5,5],C:[-10,10]}[found[1]];
-  FLEET=MIN===-10?BIG_FLEET:CLASSIC_FLEET;
-  reset();
-  const real=Math.random;let one,two;
-  try{Math.random=seeded(`${code}|${MIN}|${MAX}`);one=randomFleet();two=randomFleet();}
-  finally{Math.random=real;}
-  duel=true;me=player;duelStarter=starter;turn=starter;duelCodeText=code;duelLog=[];phase='battle';
-  mine=me===1?one:two;enemy=me===1?two:one;
-  showDuelScreen(false);$('duelUndo').classList.remove('hide');
-  $('menu').classList.add('hide');$('game').classList.remove('hide');
-  render();sayTurn('');
-}
 const controlNumber=()=>10+Math.floor(seeded(duelCodeText+duelLog.map(d=>d[1]).join(';'))()*90);
 function renderDuelInfo(){
   const box=$('duelInfo');
@@ -1935,9 +1910,8 @@ function showDuelResult(won){
   $('popEmoji').textContent=won?'🏆':'🌊';
   $('popTitle').textContent=won?'¡Enhorabuena, has ganado!':'Has perdido';
   $('popText').textContent=won?'Has hundido toda la flota de tu compañero.':'Tu compañero ha hundido toda tu flota. ¡A por la revancha!';
+  $('popAgain').textContent='Revancha: colocar otra vez';
   $('duelPopup').classList.toggle('lost',!won);$('duelPopup').classList.remove('hide');
-  $('popAgain').textContent=`Revancha (${nextCode(duelCodeText)})`;
-  $('popText').textContent+=` En la revancha empieza el jugador ${3-duelStarter}: pulsadla los dos.`;
   $('popAgain').focus({preventScroll:true});
   if(won)sfxWin();else sfxLose();
 }
@@ -1952,7 +1926,7 @@ function duelUndo(){
 
 function reset(){
   $('learnRules').classList.add('hide');
-  movingShip=null;dragLen=null;shipPointerDrag=false;suppressBoardClick=false;duelSetup=false;placedDuel=false;if($('codeBox'))$('codeBox').classList.add('hide');
+  movingShip=null;dragLen=null;shipPointerDrag=false;suppressBoardClick=false;duelSetup=false;if($('codeBox'))$('codeBox').classList.add('hide');
   closeQuiz();$('diploma').classList.add('hide');quizPending=false;
   if(adventure)applyStage();
   $('duelPopup').classList.add('hide');
@@ -1999,17 +1973,16 @@ function showDuelScreen(open){
   $('duelBox').classList.toggle('hide',!open);
   $('duelError').textContent='';
   window.scrollTo?.(0,0);
-  if(open)$('rivalName').focus({preventScroll:true});
+  if(open)$('placedStart').focus({preventScroll:true});
 }
 $('duelCard').onclick=()=>showDuelScreen(true);
-$('rivalName').addEventListener('input',()=>{rivalName=$('rivalName').value.trim().slice(0,16)||'Compañero';if(duelSetup)renderVersus();});
-$('rivalAvatar').addEventListener('change',()=>{rivalAvatar=$('rivalAvatar').value;if(duelSetup)renderVersus();});
 $('duelEditProfile').onclick=()=>{$('editProfile').click();};
 $('duelBack').onclick=()=>showDuelScreen(false);
 $('duelUndo').onclick=duelUndo;
 $('popAgain').onclick=()=>{
-  if(!duel){const quiz=quizPending;reset();render();if(quiz)startQuiz();return;}
-  $('duelCode').value=nextCode(duelCodeText);startDuel(me,3-duelStarter);};
+  if(duel)return startPlacedSetup([MIN,MAX]);
+  const quiz=quizPending;reset();render();if(quiz)startQuiz();
+};
 $('popClose').onclick=()=>$('duelPopup').classList.add('hide');
 $('popMenu').onclick=()=>{$('duelPopup').classList.add('hide');$('back').click();};
 document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{
@@ -2056,7 +2029,7 @@ function renderLearnQuiz(step){
 }
 
 /* --- COMUNICACIÓN CON STREAMLIT --- */
-let duelSetup=false,placedDuel=false,myCodeText='',waiting=null;
+let duelSetup=false,myCodeText='',waiting=null;
 const toStreamlit=(type,data)=>window.parent.postMessage({isStreamlitMessage:true,type,...data},'*');
 function ask(request,done){
   const n=`${Date.now()}-${Math.random()}`;
@@ -2075,20 +2048,26 @@ toStreamlit('streamlit:componentReady',{apiVersion:1});
 loadPrefs();
 renderStatsMenu();
 syncPrefButtons();
-toStreamlit('streamlit:setFrameHeight',{height:1000});
+function fitFrame(){
+  let h=1000;
+  try{h=window.parent.innerHeight-16;}catch(_){h=screen.availHeight-120;}
+  toStreamlit('streamlit:setFrameHeight',{height:Math.max(480,Math.min(1100,h))});
+}
+fitFrame();
+try{window.parent.addEventListener('resize',fitFrame);}catch(_){}
 
 /* --- DUELO COLOCANDO LOS BARCOS --- */
 function startPlacedSetup(plane){
   adventure=false;
   [MIN,MAX]=plane;FLEET=MIN===-10?BIG_FLEET:CLASSIC_FLEET;
-  reset();duelSetup=true;
+  reset();duelSetup=true;rivalName='Compañero';rivalAvatar='🧑';
   showDuelScreen(false);$('menu').classList.add('hide');$('game').classList.remove('hide');
   render();
 }
 function createMyCode(){
   if(mine.length<FLEET.length)return;
   say('Creando tu código…');
-  ask({action:'save',min:MIN,max:MAX,fleet:mine},reply=>{
+  ask({action:'save',min:MIN,max:MAX,fleet:mine,name:profile.name,avatar:profile.avatar},reply=>{
     if(!duelSetup)return;
     if(reply.error)return say(reply.error);
     myCodeText=reply.code;$('myCode').textContent=reply.code;$('rivalCode').value='';$('codeError').textContent='';
@@ -2106,21 +2085,15 @@ function joinRival(){
     if(reply.min!==MIN||reply.max!==MAX)return $('codeError').textContent='Tu compañero ha elegido otro plano. Volved a colocar en el mismo.';
     const own=mine.map(sh=>sh.map(c=>[...c]));
     reset();
-    placedDuel=true;duel=true;mine=own;enemy=reply.fleet;
-    me=myCodeText<code?1:2;turn=1;duelStarter=1;duelLog=[];duelCodeText=[myCodeText,code].sort().join('-');
+    duel=true;mine=own;enemy=reply.fleet;
+    me=myCodeText<code?1:2;turn=1;duelLog=[];duelCodeText=[myCodeText,code].sort().join('-');
+    rivalName=reply.name||'Compañero';rivalAvatar=AVATARS.includes(reply.avatar)?reply.avatar:'🧑';
     phase='battle';$('duelUndo').classList.remove('hide');
     render();sayTurn(me===1?'Empiezas tú. ':'Empieza tu compañero. ');
   });
 }
-const startBattle=$('start').onclick,rematch=$('popAgain').onclick,seedResult=showDuelResult;
+const startBattle=$('start').onclick;
 $('start').onclick=e=>duelSetup?createMyCode():startBattle.call($('start'),e);
-showDuelResult=won=>{
-  seedResult(won);
-  if(!placedDuel)return;
-  $('popAgain').textContent='Revancha: colocar otra vez';
-  $('popText').textContent=won?'Has hundido toda la flota de tu compañero.':'Tu compañero ha hundido toda tu flota. ¡A por la revancha!';
-};
-$('popAgain').onclick=e=>placedDuel?startPlacedSetup([MIN,MAX]):rematch.call($('popAgain'),e);
 $('placedStart').onclick=()=>startPlacedSetup($('placedPlane').value.split(',').map(Number));
 $('rivalGo').onclick=joinRival;
 $('rivalCode').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();joinRival();}};
@@ -2186,12 +2159,14 @@ def answer(request):
             code = "".join(secrets.choice(ALPHABET) for _ in range(4))
             while code in store:
                 code = "".join(secrets.choice(ALPHABET) for _ in range(4))
-            store[code] = {"fleet": ships, "min": low, "max": high, "time": time.time()}
+            store[code] = {"fleet": ships, "min": low, "max": high, "time": time.time(),
+                           "name": str(request.get("name", ""))[:16],
+                           "avatar": str(request.get("avatar", ""))[:4]}
             return {"code": code}
         found = store.get(str(request.get("code", "")).upper())
         if not found:
             return {"error": "No existe ese código. Revisa las letras o pide uno nuevo."}
-        return {k: found[k] for k in ("fleet", "min", "max")}
+        return {k: found[k] for k in ("fleet", "min", "max", "name", "avatar")}
 
 
 barquitos = components.declare_component("barquitos", path=component_folder(html_code))

@@ -10,7 +10,7 @@ El juego de hundir la flota en el plano de coordenadas. Los barcos se sitúan en
 | Plano de 0 a 10 | Partida contra la máquina con números positivos |
 | Plano de −5 a 5 | Cuatro cuadrantes, con puntos más separados |
 | Plano de −10 a 10 | Cuatro cuadrantes, el plano más grande |
-| Contra un compañero | Dos pantallas, con los disparos dichos en voz alta |
+| Contra un compañero | Cada uno coloca sus barcos y los disparos se dicen en voz alta |
 
 ## Perfil y niveles
 
@@ -51,17 +51,12 @@ Al terminar contra la máquina, una ventana muestra el resultado, los aciertos y
 
 ## Jugar en pareja
 
-1. El primer jugador elige el plano y pulsa **Crear código** (por ejemplo, B-4821).
-2. El segundo escribe el mismo código. Cada uno elige un jugador distinto, 1 o 2.
-3. Empieza el jugador 1. Dice el punto en voz alta y lo marca en **Tus disparos**.
-4. El otro lo marca en **Tu flota** y lee la respuesta: agua, tocado o tocado y hundido.
-5. Se ilumina el plano que está esperando un dato.
+1. Los dos entran en **la misma app en marcha** (publicada, o en un ordenador de la misma red).
+2. En **Contra un compañero**, eligen el mismo plano, pulsan **Colocar mis barcos** y después **Crear mi código**.
+3. Se dicen el código de 4 letras, escriben el del otro y pulsan **Empezar duelo**. La app decide quién empieza. El nombre y el avatar viajan con el código.
+4. Decid cada disparo en voz alta y comparad el **turno** y el **control**. Si no coinciden, pulsad **Deshacer disparo**.
 
-Comparad siempre el **turno** y el número de **control**: deben ser iguales en las dos pantallas. Si no lo son, pulsad **Deshacer disparo**.
-
-Al terminar, una ventana dice quién ha ganado. **Ver los planos** muestra las dos flotas para resolver dudas. **Revancha** pasa al código siguiente y cambia quién empieza: deben pulsarla los dos.
-
-Las flotas se colocan solas a partir del código. No es un sistema a prueba de trampas.
+Los códigos caducan a las 3 horas y se borran si la app se reinicia.
 
 ## Controles
 
