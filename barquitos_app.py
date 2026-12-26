@@ -1,3 +1,9 @@
+import secrets
+import tempfile
+import threading
+import time
+from pathlib import Path
+
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -13,7 +19,7 @@ html_code = r"""<!DOCTYPE html>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap');
 *{box-sizing:border-box;font-family:'Outfit',system-ui,-apple-system,sans-serif}
-body{margin:0;min-height:100vh;padding:18px 16px 28px;color:#f8fafc;text-align:center;
+html,body{height:100%;overflow-x:hidden}body{margin:0;height:100vh;min-height:100vh;padding:18px 16px 28px;color:#f8fafc;text-align:center;overflow-y:auto;overscroll-behavior:contain;
  background:radial-gradient(circle at 50% 8%,#142142 0%,#060913 72%) fixed #060913}
 
 /* --- HERO / INICIO (tipografía y tamaños EquilibraX) --- */
@@ -246,7 +252,7 @@ input{width:190px;font-family:'JetBrains Mono',monospace}
 .mini-ship.sunk{opacity:.45;border-color:#f43f5e;background:rgba(244,63,94,.16)}
 .mini-ship.sunk i{background:#f43f5e}
 
-svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;cursor:crosshair}
+svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;cursor:crosshair}#mine{touch-action:none}
 .hide{display:none!important}
 
 .badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.02em}
@@ -285,9 +291,9 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
 #versus em{font-style:normal;font-weight:900;color:#fbbf24}
 .news{font-weight:900;font-size:1.15rem;color:#fde047;margin-bottom:10px}
   .dock-ship{border-color:#22c55e!important;background:rgba(34,197,94,.18)!important}
-  #duelPopup{position:fixed;inset:0;z-index:50;display:flex;justify-content:center;align-items:flex-start;padding:14vh 16px;background:rgba(3,7,18,.85)}
+  #duelPopup{position:relative;inset:auto;z-index:2;display:flex;justify-content:center;align-items:center;padding:0;margin:12px auto;overflow:visible;background:transparent;pointer-events:auto}
   #duelPopup.hide{display:none}
-  #duelPopup .pop{width:min(420px,100%);padding:26px;border-radius:24px;text-align:center;background:#0f172a;border:2px solid #fde047;box-shadow:0 0 40px rgba(250,204,21,.35)}
+  #duelPopup .pop{width:min(420px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;padding:26px;border-radius:24px;text-align:center;background:#0f172a;border:2px solid #fde047;box-shadow:0 0 40px rgba(250,204,21,.35)}
   #duelPopup .emoji{font-size:3.6rem}#duelPopup h2{margin:6px 0;font-size:1.8rem;color:#fde047}
   #duelPopup.lost .pop{border-color:#38bdf8;box-shadow:0 0 40px rgba(56,189,248,.3)}#duelPopup.lost h2{color:#7dd3fc}
   #duelPopup button{margin:6px}
@@ -302,7 +308,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
   .free-level{margin:10px auto;text-align:center;color:#cbd5e1;font-size:.85rem}.free-level select{background:#172138;color:#f8fafc;border-radius:10px;padding:7px}
   .stage-wrap.is-learn .row{flex:1 1 470px;max-width:500px;margin:0}
   .stage-wrap.is-learn #enemyPanel{width:100%}
-  .overlay{position:fixed;inset:0;z-index:60;display:flex;justify-content:center;align-items:flex-start;padding:2vh 12px;overflow:auto;background:rgba(3,7,18,.9);text-align:center}
+  .overlay{position:fixed;inset:0;z-index:60;display:flex;justify-content:center;align-items:center;padding:16px 12px;overflow-y:auto;overscroll-behavior:contain;background:rgba(3,7,18,.9);text-align:center}
   .overlay.hide{display:none}.overlay .box{width:min(520px,100%);padding:16px;border-radius:20px;background:#0f172a;border:2px solid #fde047}
   #quizPlane{width:min(440px,100%,58vh);touch-action:manipulation;cursor:crosshair}#dipCanvas{width:100%;height:auto;border-radius:12px}
   #quiz h3{margin:8px 0}#menuDiploma{display:block;margin:0 auto 12px}#menuDiploma.hide{display:none}
@@ -314,6 +320,13 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
   #profileBig span:last-child{color:#94a3b8}
   #auraInfo i{display:inline-block;width:18px;height:18px;border-radius:50%;margin:3px}#auraInfo small,#marks{display:block;color:#94a3b8;font-size:.82rem}
   #resetProfile{margin-top:12px}
+  #myCode{font:900 3.4rem 'JetBrains Mono',monospace;letter-spacing:8px;color:#fde047}
+  #rivalCode{text-transform:uppercase;width:150px;font-size:1.4rem;text-align:center}
+#codeBox{position:static;inset:auto;z-index:auto;display:block;padding:0;margin:12px auto;background:transparent;overflow:visible}
+#codeBox .box{width:min(520px,100%);margin:auto}
+.rival-identity{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:10px auto}
+.rival-identity input{width:170px}.rival-identity select{font-size:1.25rem;padding:7px;background:#172138;color:#f8fafc;border:1px solid #334155;border-radius:10px}
+  .duel-box hr{border:0;border-top:1px solid #475569;margin:16px 0}
 </style></head><body>
 
 <div id="quiz" class="overlay hide" role="dialog" aria-modal="true"><div class="box">
@@ -425,8 +438,14 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
 
   <div class="duel-box hide" id="duelBox">
     <div style="text-align:left"><button type="button" id="duelBack">← Volver</button></div>
+    <b>Colocando tus barcos</b>
+    <p>Cada uno coloca su flota y recibe un código de 4 letras. Elegid el mismo plano.</p>
+    <div class="bar"><select id="placedPlane" aria-label="Plano"><option value="0,10">De 0 a 10</option><option value="-5,5">De −5 a 5</option><option value="-10,10">De −10 a 10</option></select>
+    <button type="button" class="primary" id="placedStart">Colocar mis barcos</button></div>
+    <hr><b>Rápido, con flotas al azar</b>
     <b>Contra un compañero, en dos pantallas</b>
     <p>Uno elige el plano y crea el código, el otro lo copia, y cada uno escoge un jugador distinto. Las flotas se colocan solas y los disparos se dicen en voz alta</p>
+    <div class="rival-identity"><label for="rivalName">Nombre del rival</label><input id="rivalName" maxlength="16" placeholder="Nombre o apodo"><label for="rivalAvatar">Emoji</label><select id="rivalAvatar" aria-label="Emoji del rival"><option>🧑</option><option>👩</option><option>👨</option><option>🦊</option><option>🐼</option><option>🐸</option><option>🐯</option><option>🐙</option><option>🚀</option><option>🤖</option><option>🐉</option><option>🦄</option></select></div>
     <div class="bar">
       <input id="duelCode" placeholder="ej. B-4821" aria-label="Código de partida" autocomplete="off" maxlength="12">
       <button type="button" id="duelNew">Crear código</button>
@@ -482,12 +501,18 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     <div class="pop"><div class="emoji" id="popEmoji"></div><h2 id="popTitle"></h2><p id="popText"></p>
       <button type="button" class="primary" id="popAgain">Revancha</button><button type="button" id="popClose">Ver los planos</button><button type="button" id="popDiploma">Ver diploma</button><button type="button" id="popMenu">Volver al menú</button></div>
   </div>
+  <div id="codeBox" class="duel-box hide" role="region" aria-label="Código de duelo"><div class="box">
+    <h2>Tu código</h2><div id="myCode"></div><p>Díselo a tu compañero y escribe el suyo.</p>
+    <div class="bar"><input id="rivalCode" maxlength="4" placeholder="Su código" aria-label="Código del compañero" autocomplete="off">
+    <button type="button" class="primary" id="rivalGo">Empezar duelo</button></div>
+    <p id="codeError" aria-live="polite"></p><button type="button" id="codeCancel">Cancelar</button>
+  </div></div>
   <form class="bar" id="fire">
     <input id="coord" placeholder="(x, y)" aria-label="Coordenadas (x, y)" autocomplete="off">
     <button id="send" class="primary">Disparar</button>
   </form>
   <div id="kbdHint" class="kbd-hint hide">
-    Teclado: <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> mover mira · <kbd>Enter</kbd> disparar · en colocación: clic en un barco para <b>rotarlo ↔/↕</b> (Shift+clic para quitarlo)
+    Teclado: <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> mover mira · <kbd>Enter</kbd> disparar · en colocación: clic en un barco para moverlo y después en su destino · botón de orientación para girarlo · Shift+clic para quitarlo
   </div>
 
   <div class="stage-wrap is-setup" id="stageWrap">
@@ -562,7 +587,7 @@ let aiLevel='veteran',soundOn=true,guideOn=false,audioCtx=null;
 let cursorCell={x:0,y:0};
 let typingGuide=null;
 let learnIdx=0,learnAttempts=0,learnFirstTry=0,learnFirstFlag=true,learnHitCells=new Set(),learnDone=false;
-let learnFails=0,dragLen=null,learnGhost=null,learnGhostTimer=null,learnRun=0;
+let learnFails=0,dragLen=null,movingShip=null,shipPointerDrag=false,suppressBoardClick=false,learnGhost=null,learnGhostTimer=null,learnRun=0;
 let sideFeeds={mine:[],enemy:[]};
 
 const key=(x,y)=>x+','+y;
@@ -807,7 +832,7 @@ function renderSideFeeds(){
   $('leftFeed').classList.toggle('active-feed',myTurn);
   $('rightFeed').classList.toggle('active-enemy-feed',enemyTurn);
   $('leftFeedTitle').innerHTML=`<span>${profile.avatar} Tus disparos</span> <span id="leftFeedCount">${sideFeeds.mine.length}</span>`;
-  $('rightFeedTitle').innerHTML=`<span>${duel?'🧑 Compañero':'🤖 Máquina'}</span> <span id="rightFeedCount">${sideFeeds.enemy.length}</span>`;
+  $('rightFeedTitle').innerHTML=`<span>${duel?`${rivalAvatar} ${esc(rivalName||'Compañero')}`:'🤖 Máquina'}</span> <span id="rightFeedCount">${sideFeeds.enemy.length}</span>`;
   const paint=(elId,arr)=>{
     $(elId).innerHTML=arr.length
       ?arr.map(i=>`<div class="feed-item"><span class="feed-left"><span class="feed-num">#${i.num}</span><b>${i.coord}</b></span><span class="badge ${i.cls}">${i.tag}</span></div>`).join('')
@@ -837,7 +862,7 @@ function renderDock(){
     const sel=avail&&dragLen===len;
     const stateCls=!avail?'placed':(sel?'picking':'');
     return `<div class="dock-ship w${len} ${stateCls}"
-      draggable="${avail}" data-len="${len}" title="${avail?'Arrastra al tablero o clic para seleccionar':'Ya colocado'}">${len}</div>`;
+      draggable="${avail}" data-len="${len}" title="${avail?'Arrastra al tablero o clic para seleccionar':'Arrastra este barco en el tablero para moverlo'}">${len}</div>`;
   }).join('')+`</div>`).join('');
   box.querySelectorAll('.dock-ship:not(.placed)').forEach(el=>{
     el.addEventListener('dragstart',e=>{
@@ -996,8 +1021,10 @@ function draw(id,fleet,shots,show,hover,lastShot){
     const touched=!down&&s.some(([a,b])=>shots.has(key(a,b)));
     if(!show&&!down)continue;
     const [a,b]=s[0],[c,d]=s[s.length-1];
+    const selected=s===movingShip;
     const cls=touched?' class="ship-hit-blink"':'';
-    const col=down?'#f43f5e':(touched?'#fb7185':'#22c55e');
+    const col=down?'#f43f5e':(selected?'#fbbf24':(touched?'#fb7185':'#22c55e'));
+    if(selected)h+=`<line x1="${px(a)}" y1="${py(b)}" x2="${px(c)}" y2="${py(d)}" stroke="#fbbf24" stroke-width="23" stroke-linecap="round" opacity=".28"/>`;
     h+=`<line${cls} x1="${px(a)}" y1="${py(b)}" x2="${px(c)}" y2="${py(d)}" stroke="${col}" stroke-width="${down?15:13}" stroke-linecap="round" opacity="${down?.78:.72}"/>`;
   }
 
@@ -1061,6 +1088,15 @@ function draw(id,fleet,shots,show,hover,lastShot){
   if(activePoint&&inside(activePoint.x,activePoint.y)){
     const {x,y}=activePoint;
     if(id==='mine'&&phase==='setup'){
+      if(movingShip){
+        const keepHorizontal=movingShip.every(([sx,sy])=>sy===movingShip[0][1]);
+        const candidate=makeShip(mine.filter(s=>s!==movingShip),x,y,movingShip.length,keepHorizontal);
+        const cells=candidate||[...Array(movingShip.length)].map((_,i)=>keepHorizontal?[x+i,y]:[x,y+i]);
+        const color=candidate?'#22c55e':'#ef4444';
+        for(const [cx,cy] of cells)if(inside(cx,cy))h+=`<circle cx="${px(cx)}" cy="${py(cy)}" r="9" fill="${color}" fill-opacity=".32" stroke="${color}" stroke-width="2"/>`;
+        const last=cells[cells.length-1];
+        h+=`<line x1="${px(x)}" y1="${py(y)}" x2="${px(last[0])}" y2="${py(last[1])}" stroke="${color}" stroke-width="11" stroke-linecap="round" opacity=".55"/>`;
+      }else{
       const existing=shipAt(mine,x,y);
       if(existing){
         const [a,b]=existing[0],[c,d]=existing[existing.length-1];
@@ -1082,6 +1118,7 @@ function draw(id,fleet,shots,show,hover,lastShot){
         }
       }
       h+=drawGuides(x,y,'#fbbf24');
+      }
     }else if(id==='enemy'&&phase==='battle'&&!busy&&!(duel&&turn!==me)){
       const already=myShots.has(key(x,y));
       const stroke=already?'#94a3b8':'#38bdf8';
@@ -1158,7 +1195,7 @@ function render(){
   if(setup){
     const left=remainingSizes(mine);
     $('status').textContent=left.length
-      ?`Coloca un barco de ${left[0]} punto(s) · clic en uno puesto para rotarlo (Shift+clic para quitar)`
+      ?`Coloca un barco de ${left[0]} punto(s) · arrastra un barco puesto para moverlo (Shift+clic para quitar)`
       :'Flota lista. Pulsa «Empezar la batalla».';
   }
 }
@@ -1167,25 +1204,30 @@ const say=t=>$('status').textContent=t;
 function place(x,y,shiftKey=false){
   const old=shipAt(mine,x,y);
   if(old){
-    if(shiftKey||old.length===1){
-      pushHistory();
-      mine.splice(mine.indexOf(old),1);
-      mine.sort((a,b)=>b.length-a.length);
-      return render();
+    if(shiftKey){
+      pushHistory();mine.splice(mine.indexOf(old),1);mine.sort((a,b)=>b.length-a.length);
+      movingShip=null;dragLen=null;return render();
     }
-    const ok=rotateShipAt(old);
-    if(ok){render();return say('Barco rotado. (Shift+clic si quieres quitarlo)');}
-    return say('No cabe rotado ahí: mueve o usa Shift+clic para quitarlo.');
+    if(movingShip===old){
+      movingShip=null;render();return say('Movimiento cancelado.');
+    }
+    movingShip=old;dragLen=old.length;render();
+    return say(`Barco de ${old.length} seleccionado. Haz clic en la nueva posición para moverlo; pulsa la orientación para girarlo.`);
+  }
+  if(movingShip){
+    const ship=movingShip,idx=mine.indexOf(ship),others=mine.filter(s=>s!==ship);
+    const moved=makeShip(others,x,y,ship.length,horizontal);
+    if(!moved)return say('Ahí no cabe: se sale del plano o toca otro barco. Elige otra posición.');
+    pushHistory();mine[idx]=moved;mine.sort((a,b)=>b.length-a.length);
+    movingShip=null;dragLen=null;render();return say('Barco movido correctamente.');
   }
   const left=remainingSizes(mine);
   if(!left.length)return;
   const chosenLen=(dragLen&&left.includes(dragLen))?dragLen:left[0];
   const s=makeShip(mine,x,y,chosenLen,horizontal);
   if(!s)return say('Ahí no cabe: se sale del plano o toca otro barco.');
-  pushHistory();
-  mine.push(s);mine.sort((a,b)=>b.length-a.length);
-  dragLen=null;
-  render();
+  pushHistory();mine.push(s);mine.sort((a,b)=>b.length-a.length);
+  dragLen=null;render();
 }
 
 function result(fleet,shots,x,y){
@@ -1269,7 +1311,10 @@ function renderProfile(){
   document.querySelectorAll('[data-avatar]').forEach(b=>b.classList.toggle('active',b.dataset.avatar===profile.avatar));
 }
 function renderVersus(){
-  const rival=duel?`${face('🧑','#94a3b8')}<b>Compañero</b>`:`${face('🤖','#f43f5e')}<b>Máquina</b>`;
+  if($('start'))$('start').dataset.duel=duelSetup?'1':'';
+  if(duelSetup)$('start').textContent='Crear mi código';
+  else if($('start').textContent==='Crear mi código')$('start').textContent='Empezar la batalla';
+  const rival=duel?`${face(rivalAvatar,'#94a3b8')}<b>${esc(rivalName||'Compañero')}</b>`:`${face('🤖','#f43f5e')}<b>Máquina</b>`;
   $('versus').classList.toggle('hide',phase==='learn');
   $('versus').innerHTML=`${myFace()}<b>${myName()}</b><em>VS</em>${rival}`;
 }
@@ -1296,8 +1341,17 @@ function showMachineResult(won,news){
   quizPending=adventure&&won&&!crowned&&news.startsWith('⬆️');
   $('popAgain').textContent=quizPending?`Reto y nivel ${profile.level}`:(adventure?`Jugar nivel ${profile.level}`:'Otra partida');
   $('popDiploma').classList.toggle('hide',!(adventure&&profile.crown));
-  $('duelPopup').classList.toggle('lost',!won);$('duelPopup').classList.remove('hide');
-  $('popAgain').focus({preventScroll:true});
+  $('duelPopup').classList.add('hide');
+  // Las acciones quedan en la tarjeta de resumen, sin una capa modal bloqueante.
+  if(quizPending&&$('replayBtn')){
+    $('replayBtn').textContent=`Reto y nivel ${profile.level}`;
+    $('replayBtn').onclick=()=>{reset();render();startQuiz();};
+  }
+  if(adventure&&profile.crown&&!$('summaryDiplomaBtn')){
+    $('summaryCard').querySelector('.bar')?.insertAdjacentHTML('beforeend','<button type="button" id="summaryDiplomaBtn">Ver diploma</button>');
+    $('summaryDiplomaBtn')?.addEventListener('click',showDiploma);
+  }
+  $('replayBtn')?.focus({preventScroll:true});
 }
 
 // la marca personal solo cuenta en partidas ganadas, y por separado en cada plano
@@ -1381,6 +1435,7 @@ function showDiploma(){
 }
 
 function end(text,won){
+  clearTimeout(timer);timer=null;
   const news=won&&adventure?levelUp():'';
   phase='end';hoverCell=null;typingGuide=null;busy=false;
   recordResult(won);
@@ -1590,7 +1645,7 @@ function cpuTurn(before){
   if(cpuRes==='tocado y hundido')sfxSunk();
   else if(hitShip)sfxHit();
   else sfxWater();
-  pushSideFeed('enemy','🤖',a,b,cpuRes);
+  pushSideFeed('enemy',duel?rivalAvatar:'🤖',a,b,cpuRes);
   if(allSunk(mine,cpuShots))return end('La máquina ha hundido tu flota. ¡Otra partida!',false);
   const text=`${before} La máquina dispara a ${pt(a,b)}: ${cpuRes}.`;
   if(!hitShip)return say(text+' Tu turno.');
@@ -1607,6 +1662,7 @@ function getCellFromEvent(e){
   return inside(x,y)?{x,y}:null;
 }
 function clickBoard(e){
+  if(suppressBoardClick){suppressBoardClick=false;return;}
   const cell=getCellFromEvent(e);
   if(!cell)return;
   typingGuide=null;
@@ -1641,6 +1697,46 @@ function moveBoard(e){
 function leaveBoard(e){
   if(hoverCell?.board===e.currentTarget.id){hoverCell=null;render();}
 }
+
+
+// Arrastrar barcos ya colocados directamente sobre el tablero.
+$('mine').addEventListener('pointerdown',e=>{
+  if(phase!=='setup'||e.button!==0||e.pointerType==='mouse'&&e.ctrlKey)return;
+  const cell=getCellFromEvent(e);
+  if(!cell)return;
+  const ship=shipAt(mine,cell.x,cell.y);
+  if(!ship)return;
+  e.preventDefault();
+  movingShip=ship;dragLen=ship.length;shipPointerDrag=true;suppressBoardClick=true;
+  hoverCell={board:'mine',x:cell.x,y:cell.y};
+  try{$('mine').setPointerCapture(e.pointerId);}catch(_){}
+  render();
+  say(`Moviendo barco de ${ship.length} punto(s). Arrástralo y suéltalo en la nueva posición.`);
+});
+$('mine').addEventListener('pointerup',e=>{
+  if(!shipPointerDrag)return;
+  e.preventDefault();
+  const cell=getCellFromEvent(e),ship=movingShip;
+  shipPointerDrag=false;hoverCell=null;
+  if(cell&&ship&&mine.includes(ship)){
+    const idx=mine.indexOf(ship),others=mine.filter(s=>s!==ship);
+    const keepHorizontal=ship.every(([sx,sy])=>sy===ship[0][1]);
+    const moved=makeShip(others,cell.x,cell.y,ship.length,keepHorizontal);
+    if(moved){
+      pushHistory();mine[idx]=moved;mine.sort((a,b)=>b.length-a.length);
+      movingShip=null;dragLen=null;render();say('Barco trasladado correctamente.');
+    }else{
+      render();say('Ahí no cabe: se sale del plano o toca otro barco. El barco sigue seleccionado.');
+    }
+  }else{
+    render();say('Suelta el barco dentro del tablero para colocarlo.');
+  }
+  setTimeout(()=>{suppressBoardClick=false;},0);
+});
+$('mine').addEventListener('pointercancel',()=>{
+  if(!shipPointerDrag)return;
+  shipPointerDrag=false;hoverCell=null;render();
+});
 
 $('enemy').addEventListener('click',clickBoard);
 $('mine').addEventListener('click',clickBoard);
@@ -1745,6 +1841,7 @@ document.addEventListener('keydown',e=>{
 
 /* --- DUELO EN DOS PANTALLAS --- */
 let duel=false,me=1,turn=1,duelCodeText='',duelLog=[];
+let rivalName='Compañero',rivalAvatar='🧑';
 function seeded(text){
   let h=2166136261;
   for(const c of text){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}
@@ -1795,7 +1892,7 @@ function duelShot(x,y){
   shots.add(key(x,y));duelLog.push([own,key(x,y),turn]);
   const res=result(fleet,shots,x,y);
   const text=`${own?'Tu disparo':'Su disparo'} ${pt(x,y)}: ${res}. `;
-  pushSideFeed(own?'mine':'enemy',own?profile.avatar:'🧑',x,y,res);
+  pushSideFeed(own?'mine':'enemy',own?profile.avatar:rivalAvatar,x,y,res);
   if(res==='agua')turn=3-turn;
   if(allSunk(fleet,shots)){
     phase='end';typingGuide=null;render();showDuelResult(own);
@@ -1803,7 +1900,7 @@ function duelShot(x,y){
   }
   render();sayTurn(text);
   $('coord').focus({preventScroll:true});
-  $(turn===me?'enemyPanel':'minePanel').scrollIntoView?.({block:'nearest',behavior:'smooth'});
+  // Mantener la posición de pantalla estable durante el duelo.
 }
 function showDuelResult(won){
   quizPending=false;$('popDiploma').classList.add('hide');
@@ -1826,6 +1923,7 @@ function duelUndo(){
 }
 
 function reset(){
+  movingShip=null;dragLen=null;shipPointerDrag=false;suppressBoardClick=false;duelSetup=false;placedDuel=false;if($('codeBox'))$('codeBox').classList.add('hide');
   closeQuiz();$('diploma').classList.add('hide');quizPending=false;
   if(adventure)applyStage();
   $('duelPopup').classList.add('hide');
@@ -1875,6 +1973,8 @@ function showDuelScreen(open){
   if(open)$('duelCode').focus({preventScroll:true});
 }
 $('duelCard').onclick=()=>showDuelScreen(true);
+$('rivalName').addEventListener('input',()=>{rivalName=$('rivalName').value.trim().slice(0,16)||'Compañero';});
+$('rivalAvatar').addEventListener('change',()=>{rivalAvatar=$('rivalAvatar').value;});
 $('duelBack').onclick=()=>showDuelScreen(false);
 document.querySelectorAll('[data-player]').forEach(b=>b.onclick=()=>startDuel(+b.dataset.player));
 $('duelNew').onclick=()=>{const letter={'0,10':'A','-5,5':'B','-10,10':'C'}[$('duelPlane').value];
@@ -1899,7 +1999,7 @@ $('back').onclick=()=>{
     leaveAt=Date.now();return say('Si sales, pierdes la partida. Pulsa «Menú» otra vez para salir.');
   }
   leaveAt=0;reset();$('game').classList.add('hide');$('menu').classList.remove('hide');};
-$('rot').onclick=()=>{horizontal=!horizontal;render();};
+$('rot').onclick=()=>{if(movingShip){const target=movingShip;const ok=rotateShipAt(target);if(ok){movingShip=mine.find(s=>s!==target&&s.length===target.length&&s[0][0]===target[0][0]&&s[0][1]===target[0][1])||null;render();say('Barco girado.');}else say('No cabe girado en esa posición.');return;}horizontal=!horizontal;render();};
 $('undo').onclick=()=>{if(historyStack.length){mine=historyStack.pop();render();}};
 $('autofill').onclick=()=>{
   const filled=fillFleet(mine);
@@ -1933,22 +2033,148 @@ function renderLearnQuiz(step){
   });
 }
 
-/* --- ALTURA DINÁMICA DEL IFRAME EN STREAMLIT --- */
-function notifyHeight(){
-  requestAnimationFrame(()=>{
-    try{
-      window.parent.postMessage({isStreamlitMessage:true,type:'streamlit:setFrameHeight',height:document.documentElement.scrollHeight+12},'*');
-    }catch(_){}
-  });
+/* --- COMUNICACIÓN CON STREAMLIT --- */
+let duelSetup=false,placedDuel=false,myCodeText='',waiting=null;
+const toStreamlit=(type,data)=>window.parent.postMessage({isStreamlitMessage:true,type,...data},'*');
+function ask(request,done){
+  const n=`${Date.now()}-${Math.random()}`;
+  waiting={n,done};
+  toStreamlit('streamlit:setComponentValue',{value:{n,...request},dataType:'json'});
+  setTimeout(()=>{if(waiting&&waiting.n===n){waiting=null;done({error:'No hay respuesta del servidor. Inténtalo otra vez.'});}},8000);
 }
-if(window.ResizeObserver){
-  new ResizeObserver(notifyHeight).observe(document.body);
-}
-window.addEventListener('load',notifyHeight);
+window.addEventListener('message',e=>{
+  if(!e.data||e.data.type!=='streamlit:render')return;
+  const reply=e.data.args.reply;
+  if(reply&&waiting&&reply.n===waiting.n){const done=waiting.done;waiting=null;done(reply);}
+});
+toStreamlit('streamlit:componentReady',{apiVersion:1});
 
+// Altura fija: no observar el DOM ni recalcular scrollHeight.
 loadPrefs();
 renderStatsMenu();
 syncPrefButtons();
+toStreamlit('streamlit:setFrameHeight',{height:1000});
+
+/* --- DUELO COLOCANDO LOS BARCOS --- */
+function startPlacedSetup(plane){
+  adventure=false;
+  [MIN,MAX]=plane;FLEET=MIN===-10?BIG_FLEET:CLASSIC_FLEET;
+  reset();duelSetup=true;
+  showDuelScreen(false);$('menu').classList.add('hide');$('game').classList.remove('hide');
+  render();
+}
+function createMyCode(){
+  if(mine.length<FLEET.length)return;
+  say('Creando tu código…');
+  ask({action:'save',min:MIN,max:MAX,fleet:mine},reply=>{
+    if(!duelSetup)return;
+    if(reply.error)return say(reply.error);
+    myCodeText=reply.code;$('myCode').textContent=reply.code;$('rivalCode').value='';$('codeError').textContent='';
+    $('codeBox').classList.remove('hide');$('rivalCode').focus({preventScroll:true});
+  });
+}
+function joinRival(){
+  const code=$('rivalCode').value.trim().toUpperCase();
+  if(code.length!==4)return $('codeError').textContent='El código tiene 4 caracteres.';
+  if(code===myCodeText)return $('codeError').textContent='Ese es tu código. Escribe el de tu compañero.';
+  $('codeError').textContent='Buscando…';
+  ask({action:'find',code},reply=>{
+    if(!duelSetup)return;
+    if(reply.error)return $('codeError').textContent=reply.error;
+    if(reply.min!==MIN||reply.max!==MAX)return $('codeError').textContent='Tu compañero ha elegido otro plano. Volved a colocar en el mismo.';
+    const own=mine.map(sh=>sh.map(c=>[...c]));
+    reset();
+    placedDuel=true;duel=true;mine=own;enemy=reply.fleet;
+    me=myCodeText<code?1:2;turn=1;duelStarter=1;duelLog=[];duelCodeText=[myCodeText,code].sort().join('-');
+    phase='battle';$('duelUndo').classList.remove('hide');
+    render();sayTurn(me===1?'Empiezas tú. ':'Empieza tu compañero. ');
+  });
+}
+const startBattle=$('start').onclick,rematch=$('popAgain').onclick,seedResult=showDuelResult;
+$('start').onclick=e=>duelSetup?createMyCode():startBattle.call($('start'),e);
+showDuelResult=won=>{
+  seedResult(won);
+  if(!placedDuel)return;
+  $('popAgain').textContent='Revancha: colocar otra vez';
+  $('popText').textContent=won?'Has hundido toda la flota de tu compañero.':'Tu compañero ha hundido toda tu flota. ¡A por la revancha!';
+};
+$('popAgain').onclick=e=>placedDuel?startPlacedSetup([MIN,MAX]):rematch.call($('popAgain'),e);
+$('placedStart').onclick=()=>startPlacedSetup($('placedPlane').value.split(',').map(Number));
+$('rivalGo').onclick=joinRival;
+$('rivalCode').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();joinRival();}};
+$('codeCancel').onclick=()=>$('codeBox').classList.add('hide');
 </script></body></html>"""
 
-components.html(html_code, height=960, scrolling=True)
+# --- Componente de ida y vuelta: la misma página, escrita en una carpeta ---
+@st.cache_resource
+def component_folder(html):
+    folder = Path(tempfile.mkdtemp())
+    (folder / "index.html").write_text(html, encoding="utf-8")
+    return str(folder)
+
+
+# --- Memoria compartida por todos los jugadores: código -> flota ---
+@st.cache_resource
+def fleet_store():
+    return {}, threading.Lock()
+
+
+ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # sin O/0 ni I/1/L
+CLASSIC = [4, 3, 3, 2, 2, 2, 1, 1, 1, 1]
+BIG = [5, 4, 4, 3, 3, 3, 2, 2, 2, 2]
+
+
+def clean_fleet(fleet, low, high):
+    """Devuelve la flota ordenada si cumple las reglas; si no, lanza ValueError."""
+    if (low, high) not in ((0, 10), (-5, 5), (-10, 10)):
+        raise ValueError("plano")
+    ships = sorted(
+        (sorted((int(x), int(y)) for x, y in ship) for ship in fleet),
+        key=len, reverse=True)
+    if [len(ship) for ship in ships] != (BIG if low == -10 else CLASSIC):
+        raise ValueError("flota")
+    taken = []
+    for ship in ships:
+        x0, y0 = ship[0]
+        flat = [(x0 + i, y0) for i in range(len(ship))]
+        upright = [(x0, y0 + i) for i in range(len(ship))]
+        if ship not in (flat, upright):
+            raise ValueError("barco")
+        for x, y in ship:
+            if not (low <= x <= high and low <= y <= high):
+                raise ValueError("fuera")
+            if any(abs(x - a) < 2 and abs(y - b) < 2 for a, b in taken):
+                raise ValueError("se tocan")
+        taken += ship
+    return ships
+
+
+def answer(request):
+    store, lock = fleet_store()
+    with lock:
+        limit = time.time() - 3 * 3600  # los códigos caducan a las 3 horas
+        for old in [c for c, v in store.items() if v["time"] < limit]:
+            del store[old]
+        if request.get("action") == "save":
+            try:
+                low, high = int(request["min"]), int(request["max"])
+                ships = clean_fleet(request["fleet"], low, high)
+            except (KeyError, TypeError, ValueError):
+                return {"error": "La flota no es válida."}
+            code = "".join(secrets.choice(ALPHABET) for _ in range(4))
+            while code in store:
+                code = "".join(secrets.choice(ALPHABET) for _ in range(4))
+            store[code] = {"fleet": ships, "min": low, "max": high, "time": time.time()}
+            return {"code": code}
+        found = store.get(str(request.get("code", "")).upper())
+        if not found:
+            return {"error": "No existe ese código. Revisa las letras o pide uno nuevo."}
+        return {k: found[k] for k in ("fleet", "min", "max")}
+
+
+barquitos = components.declare_component("barquitos", path=component_folder(html_code))
+request = barquitos(reply=st.session_state.get("reply"), key="barquitos", default=None)
+if request and request.get("n") != st.session_state.get("done"):
+    st.session_state["done"] = request["n"]
+    st.session_state["reply"] = {"n": request["n"], **answer(request)}
+    st.rerun()
