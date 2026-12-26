@@ -368,6 +368,17 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
   /* iconos de los modos sin marco */
   .mode-card .mode-icon{background:none!important;border:0!important;box-shadow:none!important;width:auto!important;height:auto!important;padding:0!important;margin:0 auto 6px!important}
   #menu .profile-bar{margin:0 auto 18px}
+  .howto{flex-basis:100%;color:#cbd5e1;font-size:.85rem}.howto summary{cursor:pointer;color:#7dd3fc;font-weight:800}.howto p{max-width:480px;margin:6px auto}
+  @media (hover:none),(max-width:700px){#kbdHint{display:none!important}}
+  /* móvil: el plano primero; botones, barcos e historial debajo */
+  @media (max-width:700px){
+    #game:not(.hide){display:flex;flex-direction:column}
+    #game>*{order:1}#game>#fire{order:2}#game>#stageWrap{order:3}#game>#setup{order:4}
+    #game .topbar{margin-bottom:4px}#game #versus{margin:2px auto}#game #versus .face{width:32px;height:32px;flex-basis:32px;font-size:1.15rem}
+    #game #status{font-size:.95rem;margin:4px 0}#game #fire{margin:2px 0}
+    #stageWrap{margin:4px auto}#stageWrap>.row{order:1;width:100%}#stageWrap>.ship-dock{order:2}#stageWrap>.side-feed{order:3}
+    #stageWrap .panel{display:flex;flex-direction:column;padding:8px}#stageWrap .panel .fleet-bar{order:3}
+  }
 </style></head><body>
 
 <div id="quiz" class="overlay hide" role="dialog" aria-modal="true"><div class="box">
@@ -543,6 +554,11 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     <button id="rand">Todo al azar</button>
     <button id="clear">Vaciar</button>
     <button id="start" class="primary">Empezar la batalla</button>
+    <details class="howto"><summary>❓ Cómo se juega</summary>
+      <p>Los barcos van en horizontal o vertical y no pueden tocarse, ni en diagonal.</p>
+      <p>Para mover un barco puesto, arrástralo. Para girarlo, tócalo y pulsa el botón de orientación. Para quitar el último, usa «Deshacer».</p>
+      <p>Cada punto es (x, y): primero la horizontal. Quien toca un barco vuelve a disparar.</p>
+    </details>
   </div>
 
   <div id="duelPopup" class="hide" role="dialog" aria-modal="true" aria-labelledby="popTitle">
@@ -565,8 +581,8 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
 
   <div class="stage-wrap is-setup" id="stageWrap">
     <aside class="ship-dock hide" id="dockWrap" aria-label="Bandeja de barcos">
-      <h3>Arrastra los barcos al lateral</h3>
-      <p>Suelta un barco sobre <b>Tu flota</b>. Haz clic en un barco puesto para <b>girarlo ↔/↕</b> (o <b>Shift+clic</b> para quitarlo)</p>
+      <h3>Tus barcos</h3>
+      <p>Arrastra un barco a <b>Tu flota</b>, o tócalo y después toca el punto donde empieza</p>
       <div id="dockShips"></div>
     </aside>
 
@@ -1243,7 +1259,7 @@ function render(){
   if(setup){
     const left=remainingSizes(mine);
     $('status').textContent=left.length
-      ?`Coloca un barco de ${left[0]} punto(s) · arrastra un barco puesto para moverlo (Shift+clic para quitar)`
+      ?`Coloca el barco de ${left[0]} punto(s)`
       :'Flota lista. Pulsa «Empezar la batalla».';
   }
 }
@@ -1260,7 +1276,7 @@ function place(x,y,shiftKey=false){
       movingShip=null;render();return say('Movimiento cancelado.');
     }
     movingShip=old;dragLen=old.length;render();
-    return say(`Barco de ${old.length} seleccionado. Haz clic en la nueva posición para moverlo; pulsa la orientación para girarlo.`);
+    return say('Toca el punto donde quieres mover el barco');
   }
   if(movingShip){
     const ship=movingShip,idx=mine.indexOf(ship),others=mine.filter(s=>s!==ship);
@@ -2035,7 +2051,7 @@ $('clear').onclick=()=>{if(mine.length){pushHistory();mine=[];render();}};
 $('start').onclick=()=>{
   enemy=randomFleet();phase='battle';
   cursorCell={x:MIN<0?0:5,y:MIN<0?0:5};
-  render();say('Tu turno: toca un punto, usa las flechas o escribe sus coordenadas.');$('coord').focus();
+  render();say('Tu turno: toca un punto');$('coord').focus();
 };
 
 
