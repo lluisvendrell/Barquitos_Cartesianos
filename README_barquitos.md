@@ -39,9 +39,11 @@ Al terminar contra la máquina, una ventana muestra el resultado, los aciertos y
 
 ## Continuar la partida
 
-Si se recarga la página o se vuelve al menú, la partida queda guardada. En el menú aparece de quién es, el modo y la hora, con **Continuar** y **Descartar**. Funciona contra la máquina, en el Modo Aprendizaje y en el duelo; la colocación de los barcos no se guarda hasta que empieza la batalla.
+En las partidas largas, el botón **Guardar partida** permite dejarlas a medias y seguir otro día. Funciona contra la máquina, en el Modo Aprendizaje y en el duelo. Desde que se pulsa, la partida guardada se actualiza tras cada disparo, y se borra al terminar.
 
-Se guarda **una sola partida por dispositivo**: empezar otra la sustituye, y **Reiniciar mi progreso** la borra.
+En el menú aparece entonces una línea con **Continuar** y una **✕** para borrarla. Si no se pulsa el botón, no se guarda nada ni aparece ningún aviso. El nivel de la Aventura se guarda siempre solo.
+
+Hay **una sola partida guardada por dispositivo**: antes de sustituirla se pide confirmación. **Reiniciar mi progreso** también la borra.
 
 ## Reglas
 

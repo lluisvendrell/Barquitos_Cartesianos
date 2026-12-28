@@ -42,6 +42,7 @@ html,body{height:100%;overflow-x:hidden}body{margin:0;height:100vh;min-height:10
 
 .toggle-btn{padding:6px 11px;font-size:.78rem;border-radius:10px;border:1px solid #334155;background:#070c17;color:#cbd5e1}
 .toggle-btn.on{border-color:#38bdf8;color:#e0f2fe;background:rgba(56,189,248,.16)}
+#saveBtn:disabled{opacity:1}
 
 /* Estadísticas locales */
 .stats-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px auto 0;max-width:760px}
@@ -369,11 +370,10 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
   .duel-action label{font-weight:700;color:#cbd5e1}#duelBox .duel-action select{padding:11px}
   #duelBox .duel-action .primary{padding:12px 22px;font-size:1rem}
   #duelError:empty{display:none}
-  .resume-card{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;max-width:760px;margin:0 auto 18px;padding:14px 18px;text-align:left;
-    border:1.5px solid #fbbf24;border-radius:18px;background:linear-gradient(160deg,rgba(15,23,42,.98),rgba(23,37,84,.9))}
-  .resume-info{flex:1 1 260px;min-width:0}.resume-info b,.resume-info span,.resume-info small{display:block}
-  .resume-info b{color:#fde047}.resume-info span{margin:3px 0;color:#e2e8f0;font-size:.9rem}.resume-info small{color:#94a3b8;font-size:.76rem}
-  .resume-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .resume-card{display:flex;align-items:center;justify-content:center;gap:4px 8px;margin:-8px auto 16px;font-size:.85rem;color:#94a3b8}
+  #resumeText{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .resume-card button{flex:none;background:none;border-color:transparent;padding:6px 10px;font-size:.85rem}
+  #resumeGo{color:#7dd3fc;text-decoration:underline;text-underline-offset:3px}#resumeDrop{color:#94a3b8}
   /* iconos de los modos sin marco */
   .mode-card .mode-icon{background:none!important;border:0!important;box-shadow:none!important;width:auto!important;height:auto!important;padding:0!important;margin:0 auto 6px!important}
   #menu .profile-bar{margin:0 auto 18px}
@@ -448,8 +448,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
   <div class="profile-bar"><div id="profileChip"></div><button type="button" id="editProfile">👤 Mi perfil</button></div>
 
   <div id="resumeCard" class="resume-card hide" role="region" aria-label="Partida sin terminar">
-    <div class="resume-info"><b id="resumeWho"></b><span id="resumeWhat"></span><small>Solo se guarda una partida: si empiezas otra, esta se pierde</small></div>
-    <div class="resume-actions"><button type="button" class="primary" id="resumeGo">▶ Continuar</button><button type="button" id="resumeDrop">Descartar</button></div>
+    <span id="resumeText"></span><button type="button" id="resumeGo">Continuar</button><button type="button" id="resumeDrop" aria-label="Descartar la partida" title="Descartar la partida">✕</button>
   </div>
   <div class="mode-grid">
     <button class="mode-card adventure" id="advCard">
@@ -562,6 +561,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     <div class="topbar-right">
       <span class="quad-hint hide" id="quadHint"></span>
       <button type="button" id="guideBtn" class="toggle-btn hide">Cuadrantes</button>
+      <button type="button" id="saveBtn" class="toggle-btn hide">💾 Guardar partida</button>
       <button type="button" id="soundBtn" class="toggle-btn on">Sonido</button>
       <button type="button" id="duelUndo" class="hide">Deshacer disparo</button>
       <span class="mode-tag" id="modeTag"></span>
@@ -1287,6 +1287,7 @@ function render(){
   const setup=phase==='setup';
   draw('enemy',enemy,myShots,phase==='end',hoverCell?.board==='enemy'?hoverCell:null,lastMyShot);
   draw('mine',mine,cpuShots,true,hoverCell?.board==='mine'?hoverCell:null,lastCpuShot);
+  renderSaveButton();
   renderFleetCounters();
   updatePanelHighlights();
   updateQuadHint();
@@ -1572,7 +1573,7 @@ function end(text,won){
   clearTimeout(timer);timer=null;
   const news=won&&adventure?levelUp():'';
   phase='end';hoverCell=null;typingGuide=null;busy=false;
-  clearGame();
+  forgetSaved();
   recordResult(won);
   showSummary(won,false);
   if(news)$('summaryCard').insertAdjacentHTML('afterbegin',`<div class="news">${myFace()} ${news}</div>`);
@@ -1587,16 +1588,35 @@ function end(text,won){
 }
 
 /* --- CONTINUAR LA PARTIDA --- */
-// Una sola partida por dispositivo. Se guarda tras cada disparo y se borra al terminar
-const GAME_KEY='barquitos_partida_v1';
-let saveFailed=false;
+// Solo si el alumno pulsa «Guardar partida». Desde ese momento se actualiza tras cada disparo y se borra
+// al terminar. Hay una sola partida guardada por dispositivo
+const GAME_KEY='barquitos_partida_v2';
+let saving=false,saveArmed=0;
+const updateSaved=()=>{if(saving)saveGame();};
+const forgetSaved=()=>{if(saving)clearGame();};
+function renderSaveButton(){
+  $('saveBtn').classList.toggle('hide',phase!=='battle'&&phase!=='learn');
+  $('saveBtn').classList.toggle('on',saving);
+  $('saveBtn').disabled=saving;
+  $('saveBtn').textContent=saving?'✓ Guardada':'💾 Guardar partida';
+}
+function pressSave(){
+  $('saveBtn').blur();
+  const other=savedGame();
+  if(other&&Date.now()-saveArmed>4000){
+    saveArmed=Date.now();
+    return say(`Ya hay una partida guardada de ${other.name||'Jugador'}. Pulsa «Guardar partida» otra vez para sustituirla.`);
+  }
+  saveArmed=0;saveGame();renderSaveButton();
+  say(saving?'Partida guardada. Puedes salir y continuarla después desde el menú.':'Este navegador no deja guardar la partida.');
+}
 function saveGame(){
   const game={at:Date.now(),name:profile.name,avatar:profile.avatar,level:profile.level,adventure,phase,MIN,MAX,FLEET,
     myShots:[...myShots],lastMyShot};
   if(phase==='learn')Object.assign(game,{learnSteps,learnIdx,learnAttempts,learnFirstTry,learnFirstFlag,learnFails,learnErrors,learnHitCells:[...learnHitCells]});
   else Object.assign(game,{mine,enemy,cpuShots:[...cpuShots],lastCpuShot,cpuAnswered,sideFeeds,busy,aiTargets,aiHits,skill:$('freeSkill').value});
   if(duel)game.duel={me,turn,duelCodeText,duelLog,rivalName,rivalAvatar};
-  try{localStorage.setItem(GAME_KEY,JSON.stringify(game));saveFailed=false;}catch(_){saveFailed=true;}
+  try{localStorage.setItem(GAME_KEY,JSON.stringify(game));saving=true;}catch(_){saving=false;}
   renderResume();
 }
 function clearGame(){
@@ -1616,17 +1636,18 @@ function renderResume(){
   const g=savedGame();
   $('resumeCard').classList.toggle('hide',!g);
   if(!g)return;
-  const mode=g.phase==='learn'?`Aprendizaje · barco ${g.learnIdx+1} de ${g.learnSteps.length}`
-    :`${g.duel?`Contra ${g.duel.rivalName}`:g.adventure?`Aventura, nivel ${g.level}`:'Plano libre'} · ${fmt(g.MIN)} a ${g.MAX} · ${g.duel?`turno ${g.duel.duelLog.length+1}`:g.myShots.length===1?'1 disparo':`${g.myShots.length} disparos`}`;
+  const mode=g.phase==='learn'?`Aprendizaje, barco ${g.learnIdx+1}`
+    :g.duel?`contra ${g.duel.rivalName}`:g.adventure?`Aventura, nivel ${g.level}`:`plano de ${fmt(g.MIN)} a ${g.MAX}`;
   const when=new Date(g.at).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-  $('resumeWho').textContent=`Partida sin terminar de ${g.avatar} ${g.name||'Jugador'}`;
-  $('resumeWhat').textContent=`${mode} · ${when}`;
+  $('resumeText').textContent=`Partida de ${g.name||'Jugador'} · ${mode}`;
+  $('resumeText').title=`Guardada: ${when}. Si guardas otra partida, sustituye a esta`;
 }
 function resumeGame(){
   const g=savedGame();
   if(!g)return renderResume();
   adventure=g.adventure;
   reset();
+  saving=true;
   ({MIN,MAX,FLEET,phase,lastMyShot}=g);
   myShots=new Set(g.myShots);
   cursorCell=lastMyShot?{...lastMyShot}:{x:MIN<0?0:5,y:MIN<0?0:5};
@@ -1677,7 +1698,7 @@ let learnErrors={swap:0,sign:0,other:0};
 function handleLearnShot(x,y){
   if(learnIdx>=learnSteps.length)return;
   learnShot(x,y);
-  if(phase==='learn')saveGame();
+  if(phase==='learn')updateSaved();
 }
 function learnShot(x,y){
   const step=learnSteps[learnIdx];
@@ -1711,7 +1732,7 @@ function learnShot(x,y){
       recordLearnResult(learnFirstTry);
       learnDone=true;
       phase='end';
-      clearGame();
+      forgetSaved();
       showSummary(true,true);
       render();
       say('¡Excelente! Has hundido los 10 barcos del modo aprendizaje.');
@@ -1839,7 +1860,7 @@ function shoot(x,y){
   busy=!myHit;render();flashPanel('enemyPanel',myHit);
   pushSideFeed('mine',profile.avatar,x,y,myRes);
   if(allSunk(enemy,myShots))return end('🏆 ¡Has ganado! Has hundido toda la flota.',true);
-  saveGame();
+  updateSaved();
   if(myHit){busy=false;return say('¡Has acertado! Vuelves a disparar.');}
   say('Agua. Ahora dispara la máquina…');
   timer=setTimeout(cpuTurn,700);
@@ -1858,7 +1879,7 @@ function cpuTurn(){
   else sfxWater();
   pushSideFeed('enemy',duel?rivalAvatar:'🤖',a,b,cpuRes);
   if(allSunk(mine,cpuShots))return end('La máquina ha hundido tu flota. ¡Otra partida!',false);
-  saveGame();
+  updateSaved();
   if(!hitShip)return say('Toca un punto o escribe (x, y).');
   say('La máquina ha acertado y vuelve a disparar…');
   timer=setTimeout(cpuTurn,1100);
@@ -2125,10 +2146,10 @@ function duelShot(x,y){
   pushSideFeed(own?'mine':'enemy',own?profile.avatar:rivalAvatar,x,y,res);
   if(res==='agua')turn=3-turn;
   if(allSunk(fleet,shots)){
-    phase='end';typingGuide=null;clearGame();render();showDuelResult(own);
+    phase='end';typingGuide=null;forgetSaved();render();showDuelResult(own);
     return say(text+(own?'🏆 ¡Has ganado!':'Ha hundido toda tu flota.')+' Enseñaos las pantallas para comprobarlo.');
   }
-  saveGame();render();sayTurn(text);
+  updateSaved();render();sayTurn(text);
   $('coord').focus({preventScroll:true});
   // Mantener la posición de pantalla estable durante el duelo.
 }
@@ -2148,7 +2169,7 @@ function duelUndo(){
   (last[0]?myShots:cpuShots).delete(last[1]);
   if(last[0])sideFeeds.mine.shift();else sideFeeds.enemy.shift();
   turn=last[2];phase='battle';
-  saveGame();render();sayTurn('Disparo anulado. ');
+  updateSaved();render();sayTurn('Disparo anulado. ');
 }
 
 function reset(){
@@ -2162,7 +2183,7 @@ function reset(){
   aiTargets=[];aiHits=[];hoverCell=null;typingGuide=null;lastMyShot=null;lastCpuShot=null;cpuAnswered=false;historyStack=[];
   learnHitCells=new Set();sideFeeds={mine:[],enemy:[]};
   cursorCell={x:MIN<0?0:5,y:MIN<0?0:5};
-  phase='setup';busy=false;learnDone=false;$('summaryCard').classList.add('hide');
+  phase='setup';busy=false;learnDone=false;saving=false;saveArmed=0;$('summaryCard').classList.add('hide');
   learnFails=0;$('learnQuiz').classList.add('hide');$('learnQuiz').innerHTML='';delete $('learnQuiz').dataset.step;
 }
 $('startLearn').onclick=startLearnMode;
@@ -2203,12 +2224,14 @@ function showDuelScreen(open){
   window.scrollTo?.(0,0);
   if(open)$('placedStart').focus({preventScroll:true});
 }
+$('saveBtn').onclick=pressSave;
+$('saveBtn').onkeydown=e=>{if(e.key==='Enter')e.stopPropagation();}; // que Enter no dispare
 $('resumeGo').onclick=resumeGame;
 let dropArmed=0;
 $('resumeDrop').onclick=()=>{
-  if(Date.now()-dropArmed>4000){dropArmed=Date.now();$('resumeDrop').textContent='¿Seguro? Pulsa otra vez';
-    setTimeout(()=>{$('resumeDrop').textContent='Descartar';},4000);return;}
-  dropArmed=0;$('resumeDrop').textContent='Descartar';clearGame();
+  if(Date.now()-dropArmed>4000){dropArmed=Date.now();$('resumeDrop').textContent='¿Borrar?';
+    setTimeout(()=>{$('resumeDrop').textContent='✕';},4000);return;}
+  dropArmed=0;$('resumeDrop').textContent='✕';clearGame();
 };
 renderResume();
 $('duelCard').onclick=()=>showDuelScreen(true);
@@ -2226,9 +2249,8 @@ document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{
 });
 let leaveAt=0;
 $('back').onclick=()=>{
-  // La partida queda guardada; solo se avisa si el navegador no deja guardar
-  if(saveFailed&&(phase==='battle'||phase==='learn')&&Date.now()-leaveAt>3000){
-    leaveAt=Date.now();return say('Si sales, pierdes la partida. Pulsa «Menú» otra vez para salir.');
+  if(!saving&&(phase==='battle'||phase==='learn')&&Date.now()-leaveAt>3000){
+    leaveAt=Date.now();return say('Si sales sin guardar, pierdes la partida. Pulsa «Menú» otra vez para salir.');
   }
   leaveAt=0;reset();$('game').classList.add('hide');$('menu').classList.remove('hide');};
 $('undo').onclick=()=>{clearTurnFail();if(historyStack.length){mine=historyStack.pop();render();}};
@@ -2242,7 +2264,7 @@ $('clear').onclick=()=>{if(mine.length){pushHistory();mine=[];render();}};
 $('start').onclick=()=>{
   enemy=randomFleet();phase='battle';
   cursorCell={x:MIN<0?0:5,y:MIN<0?0:5};
-  saveGame();render();say('Tu turno: toca un punto');$('coord').focus();
+  render();say('Tu turno: toca un punto');$('coord').focus();
 };
 
 
@@ -2325,7 +2347,7 @@ function joinRival(){
     me=myCodeText<code?1:2;turn=1;duelLog=[];duelCodeText=[myCodeText,code].sort().join('-');
     rivalName=reply.name||'Compañero';rivalAvatar=AVATARS.includes(reply.avatar)?reply.avatar:'🧑';
     phase='battle';$('duelUndo').classList.remove('hide');
-    saveGame();render();sayTurn(me===1?'Empiezas tú. ':'Empieza tu compañero. ');
+    render();sayTurn(me===1?'Empiezas tú. ':'Empieza tu compañero. ');
   });
 }
 const startBattle=$('start').onclick;
