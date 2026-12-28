@@ -365,6 +365,11 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
   .duel-action label{font-weight:700;color:#cbd5e1}#duelBox .duel-action select{padding:11px}
   #duelBox .duel-action .primary{padding:12px 22px;font-size:1rem}
   #duelError:empty{display:none}
+  .resume-card{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;max-width:760px;margin:0 auto 18px;padding:14px 18px;text-align:left;
+    border:1.5px solid #fbbf24;border-radius:18px;background:linear-gradient(160deg,rgba(15,23,42,.98),rgba(23,37,84,.9))}
+  .resume-info{flex:1 1 260px;min-width:0}.resume-info b,.resume-info span,.resume-info small{display:block}
+  .resume-info b{color:#fde047}.resume-info span{margin:3px 0;color:#e2e8f0;font-size:.9rem}.resume-info small{color:#94a3b8;font-size:.76rem}
+  .resume-actions{display:flex;flex-wrap:wrap;gap:8px}
   /* iconos de los modos sin marco */
   .mode-card .mode-icon{background:none!important;border:0!important;box-shadow:none!important;width:auto!important;height:auto!important;padding:0!important;margin:0 auto 6px!important}
   #menu .profile-bar{margin:0 auto 18px}
@@ -438,6 +443,10 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
   <p class="hero-sub">Aprende las coordenadas (x, y) en batallas navales</p>
   <div class="profile-bar"><div id="profileChip"></div><button type="button" id="editProfile">👤 Mi perfil</button></div>
 
+  <div id="resumeCard" class="resume-card hide" role="region" aria-label="Partida sin terminar">
+    <div class="resume-info"><b id="resumeWho"></b><span id="resumeWhat"></span><small>Solo se guarda una partida: si empiezas otra, esta se pierde</small></div>
+    <div class="resume-actions"><button type="button" class="primary" id="resumeGo">▶ Continuar</button><button type="button" id="resumeDrop">Descartar</button></div>
+  </div>
   <div class="mode-grid">
     <button class="mode-card adventure" id="advCard">
       <span class="mode-badge">Modo principal</span>
@@ -466,7 +475,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
         </svg>
       </div>
       <b>Modo Aprendizaje</b>
-      <small>10 barcos objetivo con dificultad progresiva: cuadrantes, ejes y negativos</small>
+      <small>10 barcos objetivo, distintos en cada partida: cuadrantes, ejes y negativos</small>
       <span class="mode-pill">Escribe (x, y)</span>
     </button>
 
@@ -655,18 +664,19 @@ let MAX=10,readySign='';
 const STATS_KEY='barquitos_cartesianos_stats_v1';
 const PREFS_KEY='barquitos_cartesianos_prefs_v1';
 
-// 10 barcos objetivo progresivos para el Modo Aprendizaje
-const LEARN_STEPS=[
-  {min:0, x:3, y:2, len:1, hor:true,  hint:'Nivel 1 · Primer cuadrante: apunta al barco en (x, y)'},
-  {min:0, x:6, y:5, len:2, hor:true,  hint:'Nivel 2 · Primer cuadrante: dispara a una casilla del barco'},
-  {min:0, x:0, y:6, len:1, hor:true,  hint:'Nivel 3 · Sobre el eje Y: ¿cuánto vale x cuando estás en el eje vertical?'},
-  {min:0, x:8, y:0, len:1, hor:true,  hint:'Nivel 4 · Sobre el eje X: ¿cuánto vale y cuando estás en el eje horizontal?'},
-  {min:0, x:0, y:0, len:1, hor:true,  hint:'Nivel 5 · El origen: el punto donde se cruzan ambos ejes'},
-  {min:-10, x:-4, y:3, len:2, hor:true,  hint:'Nivel 6 · Cuadrante II (−, +): x negativa, y positiva'},
-  {min:-10, x:5, y:-6, len:2, hor:false, hint:'Nivel 7 · Cuadrante IV (+, −): x positiva, y negativa'},
-  {min:-10, x:-7, y:-2, len:2, hor:true,  hint:'Nivel 8 · Cuadrante III (−, −): ambas coordenadas negativas'},
-  {min:-10, x:0, y:-8, len:1, hor:true,  hint:'Nivel 9 · Eje Y negativo: lee con cuidado el signo'},
-  {min:-10, x:-9, y:9, len:1, hor:true,  hint:'Nivel 10 · Reto final: barco en la esquina del cuadrante II'},
+// Los 10 pasos del Modo Aprendizaje: qué se practica en cada uno.
+// zone = signos de (x, y). Dentro de su zona, el sitio exacto se sortea en cada partida
+const LEARN_PLAN=[
+  {min:0,   zone:[1,1],   len:1, hint:'Nivel 1 · Primer cuadrante: apunta al barco en (x, y)'},
+  {min:0,   zone:[1,1],   len:2, hint:'Nivel 2 · Primer cuadrante: dispara a una casilla del barco'},
+  {min:0,   zone:[0,1],   len:1, hint:'Nivel 3 · Sobre el eje Y: ¿cuánto vale x cuando estás en el eje vertical?'},
+  {min:0,   zone:[1,0],   len:1, hint:'Nivel 4 · Sobre el eje X: ¿cuánto vale y cuando estás en el eje horizontal?'},
+  {min:0,   zone:[0,0],   len:1, hint:'Nivel 5 · El origen: el punto donde se cruzan ambos ejes'},
+  {min:-10, zone:[-1,1],  len:2, hint:'Nivel 6 · Cuadrante II (−, +): x negativa, y positiva'},
+  {min:-10, zone:[1,-1],  len:2, hint:'Nivel 7 · Cuadrante IV (+, −): x positiva, y negativa'},
+  {min:-10, zone:[-1,-1], len:2, hint:'Nivel 8 · Cuadrante III (−, −): ambas coordenadas negativas'},
+  {min:-10, zone:[0,-1],  len:1, hint:'Nivel 9 · Eje Y negativo: lee con cuidado el signo'},
+  {min:-10, zone:[-1,1],  len:1, from:7, hint:'Nivel 10 · Reto final: barco cerca de la esquina del cuadrante II'},
 ];
 
 let MIN=0,mine=[],enemy=[],myShots=new Set(),cpuShots=new Set(),phase='setup',horizontal=true,busy=false,timer;
@@ -674,7 +684,7 @@ let hoverCell=null,aiTargets=[],aiHits=[],lastMyShot=null,lastCpuShot=null,histo
 let aiLevel='veteran',soundOn=true,guideOn=false,audioCtx=null;
 let cursorCell={x:0,y:0};
 let typingGuide=null;
-let learnIdx=0,learnAttempts=0,learnFirstTry=0,learnFirstFlag=true,learnHitCells=new Set(),learnDone=false;
+let learnSteps=[],learnIdx=0,learnAttempts=0,learnFirstTry=0,learnFirstFlag=true,learnHitCells=new Set(),learnDone=false;
 let learnFails=0,dragLen=null,movingShip=null,shipPointerDrag=false,suppressBoardClick=false,learnGhost=null,learnGhostTimer=null,learnRun=0;
 let sideFeeds={mine:[],enemy:[]};
 
@@ -973,7 +983,7 @@ function renderDock(){
 }
 function renderFleetCounters(){
   if(phase==='learn'){
-    $('enemyCount').textContent=`Barco ${Math.min(learnIdx+1,LEARN_STEPS.length)}/${LEARN_STEPS.length}`;
+    $('enemyCount').textContent=`Barco ${Math.min(learnIdx+1,learnSteps.length)}/${learnSteps.length}`;
     $('enemyFleetBar').innerHTML='';
     return;
   }
@@ -1085,6 +1095,25 @@ function drawTypingPreview(guide,color='#fbbf24'){
 function learnShipCells(step){
   return [...Array(step.len)].map((_,i)=>step.hor?[step.x+i,step.y]:[step.x,step.y+i]);
 }
+// Sortea los 10 barcos. No repite puntos en la partida ni el sitio que cada paso tuvo en la anterior
+function newLearnSteps(previous=[]){
+  const used=new Set();
+  return LEARN_PLAN.map((plan,i)=>{
+    const [sx,sy]=plan.zone,from=plan.from||1;
+    if(!sx&&!sy)return {...plan,x:0,y:0,hor:true};
+    const before=new Set(previous[i]?learnShipCells(previous[i]).map(c=>c.join()):[]);
+    const options=[];
+    for(let a=from;a<=10;a++)for(let b=from;b<=10;b++)for(const hor of plan.len>1?[true,false]:[true]){
+      const step={...plan,x:sx*a,y:sy*b,hor};
+      // Con |x| = |y| no se notaría si el alumno cambia la x por la y
+      if(learnShipCells(step).every(([x,y])=>Math.sign(x)===sx&&Math.sign(y)===sy&&Math.max(x,y)<=10
+        &&Math.abs(x)!==Math.abs(y)&&!used.has(key(x,y))&&!before.has(key(x,y))))options.push(step);
+    }
+    const step=options[Math.floor(Math.random()*options.length)];
+    learnShipCells(step).forEach(([x,y])=>used.add(key(x,y)));
+    return step;
+  });
+}
 
 const nextToSunk=(fleet,shots,x,y)=>!shipAt(fleet,x,y)&&fleet.some(s=>sunk(s,shots)&&s.some(([a,b])=>Math.abs(a-x)<2&&Math.abs(b-y)<2));
 function waterMarks(fleet,shots){
@@ -1116,8 +1145,8 @@ function draw(id,fleet,shots,show,hover,lastShot){
     h+=`<line${cls} x1="${px(a)}" y1="${py(b)}" x2="${px(c)}" y2="${py(d)}" stroke="${col}" stroke-width="${down?15:13}" stroke-linecap="round" opacity="${down?.78:.72}"/>`;
   }
 
-  if(id==='enemy'&&phase==='learn'&&learnIdx<LEARN_STEPS.length){
-    const step=LEARN_STEPS[learnIdx];
+  if(id==='enemy'&&phase==='learn'&&learnIdx<learnSteps.length){
+    const step=learnSteps[learnIdx];
     const cells=learnShipCells(step);
     const last=cells[cells.length-1];
     h+=`<line x1="${px(step.x)}" y1="${py(step.y)}" x2="${px(last[0])}" y2="${py(last[1])}" stroke="#2dd4bf" stroke-width="15" stroke-linecap="round" opacity=".38"/>`;
@@ -1207,8 +1236,9 @@ function draw(id,fleet,shots,show,hover,lastShot){
       }
       h+=drawGuides(x,y,'#fbbf24');
       }
-    }else if(id==='enemy'&&phase==='battle'&&!busy&&!(duel&&turn!==me)){
-      const already=myShots.has(key(x,y));
+    }else if(id===(duel&&turn!==me?'mine':'enemy')&&phase==='battle'&&!busy){
+      // En el turno del rival se apunta su disparo en «Tu flota», con las mismas guías
+      const already=shots.has(key(x,y));
       const stroke=already?'#94a3b8':'#38bdf8';
       h+=drawGuides(x,y,stroke);
       h+=`<circle cx="${px(x)}" cy="${py(y)}" r="11" fill="${stroke}" fill-opacity=".18" stroke="${stroke}" stroke-width="2.2" stroke-dasharray="${already?'3 3':'none'}"/>`;
@@ -1270,11 +1300,11 @@ function render(){
     $('send').textContent=setup?'Poner barco':'Disparar';
   }
 
-  if(isLearn&&learnIdx<LEARN_STEPS.length){
-    const step=LEARN_STEPS[learnIdx];
-    $('learnStep').textContent=`Barco ${learnIdx+1} / ${LEARN_STEPS.length}`;
+  if(isLearn&&learnIdx<learnSteps.length){
+    const step=learnSteps[learnIdx];
+    $('learnStep').textContent=`Barco ${learnIdx+1} / ${learnSteps.length}`;
     $('learnScore').textContent=`Aciertos a la 1.ª: ${learnFirstTry}`;
-    $('learnFill').style.width=`${(learnIdx/LEARN_STEPS.length)*100}%`;
+    $('learnFill').style.width=`${(learnIdx/learnSteps.length)*100}%`;
     $('learnMission').textContent=step.hint;
     renderLearnQuiz(step);
   }else{
@@ -1336,7 +1366,7 @@ function showSummary(won,isLearnDone=false){
       </div>
       <p>${learnErrors.swap>learnErrors.sign?'Para repasar: primero la x (horizontal) y después la y (vertical).':learnErrors.sign?'Para repasar: negativo es a la izquierda en la x y hacia abajo en la y.':'Sin confusiones de orden ni de signo.'}</p>
       <div class="bar" style="margin:0">
-        <button type="button" class="primary teal-btn" id="replayBtn">Repetir retos</button>
+        <button type="button" class="primary teal-btn" id="replayBtn">Practicar con otros barcos</button>
         <button type="button" id="summaryMenuBtn">Ir al menú</button>
       </div>`;
     $('leftFeed').classList.add('hide');$('rightFeed').classList.add('hide');
@@ -1464,7 +1494,16 @@ function accuracyReport(won){
 let quizClock=null,quizLeft=0,quizQ=null,quizGood=0,quizDone=0,quizLock=false,quizPending=false;
 const mix=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
 const QUADS=['1.er cuadrante','2.º cuadrante','3.er cuadrante','4.º cuadrante'];
+const quizPlace=(x,y)=>x===0?'Eje Y':y===0?'Eje X':QUADS[x>0?(y>0?0:3):(y>0?1:2)];
+// Tres de las ocho preguntas van sobre los ejes, dos de ellas (una por eje) entre las cuatro primeras
+let quizAxis={},quizSeen=new Set();
+function pickQuizAxes(){
+  const [a,b]=mix(['x','y']),r=n=>Math.floor(Math.random()*n);
+  quizAxis={[2*r(2)]:a,[1+2*r(2)]:b,[4+r(4)]:r(2)?'x':'y'};
+  quizSeen=new Set();
+}
 function startQuiz(){
+  pickQuizAxes();
   applyStage();quizGood=quizDone=0;quizLeft=60;quizPending=false;
   $('quiz').classList.remove('hide');$('quizEnd').textContent='Saltar';$('quizTime').textContent='60 s';
   clearInterval(quizClock);
@@ -1474,12 +1513,15 @@ function startQuiz(){
 function nextQuestion(){
   if(quizDone>=8||quizLeft<=0)return finishQuiz();
   quizLock=false;
-  let x,y;do{x=rnd();y=rnd();}while(!x||!y||x===y);
+  const axis=quizAxis[quizDone];
+  let x,y;
+  do{x=axis==='y'?0:rnd();y=axis==='x'?0:rnd();}while((!axis&&(!x||!y))||x===y||quizSeen.has(key(x,y)));
+  quizSeen.add(key(x,y));
   const type=quizDone%2?(MIN<0?'quad':'read'):'point';
   quizQ={x,y,type};
-  $('quizAsk').textContent=type==='point'?`Toca el punto ${pt(x,y)}`:type==='read'?'¿Qué punto es el marcado?':`¿En qué cuadrante está ${pt(x,y)}?`;
+  $('quizAsk').textContent=type==='point'?`Toca el punto ${pt(x,y)}`:type==='read'?'¿Qué punto es el marcado?':`¿Dónde está ${pt(x,y)}?`;
   drawQuiz(type==='read'?[x,y]:null);
-  const options=type==='quad'?QUADS:type==='read'?mix([pt(x,y),pt(y,x),pt(x===MAX?x-1:x+1,y),pt(x,y===MAX?y-1:y+1)]):[];
+  const options=type==='quad'?[...QUADS,'Eje X','Eje Y']:type==='read'?mix([pt(x,y),pt(y,x),pt(x===MAX?x-1:x+1,y),pt(x,y===MAX?y-1:y+1)]):[];
   $('quizOptions').innerHTML=options.map(o=>`<button type="button">${o}</button>`).join('');
 }
 function drawQuiz(mark){
@@ -1487,20 +1529,21 @@ function drawQuiz(mark){
   for(let v=MIN;v<=MAX;v++){
     const c=v===0?'#e2e8f0':'#334155';
     h+=`<path d="M${px(v)} 30V430M30 ${py(v)}H430" stroke="${c}" fill="none"/>`;
-    h+=`<text x="${px(v)}" y="${py(0)+14}" fill="#cbd5e1" font-size="10" text-anchor="middle">${fmt(v)}</text>`;
-    if(v)h+=`<text x="${px(0)-6}" y="${py(v)+3}" fill="#cbd5e1" font-size="10" text-anchor="end">${fmt(v)}</text>`;
+    h+=`<text x="${px(v)}" y="${py(0)+17}" fill="#cbd5e1" font-size="10" text-anchor="middle">${fmt(v)}</text>`;
+    if(v)h+=`<text x="${px(0)-9}" y="${py(v)+3}" fill="#cbd5e1" font-size="10" text-anchor="end">${fmt(v)}</text>`;
   }
-  if(mark)h+=`<circle cx="${px(mark[0])}" cy="${py(mark[1])}" r="8" fill="#fde047"/>`;
+  if(mark)h+=`<circle cx="${px(mark[0])}" cy="${py(mark[1])}" r="7" fill="#fde047"/>`;
   $('quizPlane').innerHTML=h;
 }
 function answerQuiz(ok){
   if(quizLock)return;
   quizLock=true;quizDone++;if(ok)quizGood++;
   const {x,y,type}=quizQ;
-  const right=type==='quad'?QUADS[x>0?(y>0?0:3):(y>0?1:2)]:pt(x,y);
-  $('quizNote').textContent=ok?'✅ ¡Bien!':`❌ Era ${right}.${type==='point'?' Primero la x, después la y.':''}`;
+  const right=type!=='quad'?pt(x,y):(x&&y?'':'el ')+quizPlace(x,y);
+  const why=x===0?' En el eje Y, la x siempre es 0.':y===0?' En el eje X, la y siempre es 0.':type==='point'?' Primero la x, después la y.':'';
+  $('quizNote').textContent=ok?'✅ ¡Bien!':`❌ Era ${right}.${why}`;
   if(ok)sfxHit();else{sfxWater();if(type!=='quad')drawQuiz([x,y]);}
-  setTimeout(()=>{if(quizClock)nextQuestion();},ok?500:1600);
+  setTimeout(()=>{if(quizClock)nextQuestion();},ok?500:x&&y?1600:2400);
 }
 function finishQuiz(){
   clearInterval(quizClock);quizClock=null;quizLock=true;
@@ -1532,6 +1575,7 @@ function end(text,won){
   clearTimeout(timer);timer=null;
   const news=won&&adventure?levelUp():'';
   phase='end';hoverCell=null;typingGuide=null;busy=false;
+  clearGame();
   recordResult(won);
   showSummary(won,false);
   if(news)$('summaryCard').insertAdjacentHTML('afterbegin',`<div class="news">${myFace()} ${news}</div>`);
@@ -1545,6 +1589,73 @@ function end(text,won){
   if(won)sfxWin();else sfxLose();
 }
 
+/* --- CONTINUAR LA PARTIDA --- */
+// Una sola partida por dispositivo. Se guarda tras cada disparo y se borra al terminar
+const GAME_KEY='barquitos_partida_v1';
+let saveFailed=false;
+function saveGame(){
+  const game={at:Date.now(),name:profile.name,avatar:profile.avatar,level:profile.level,adventure,phase,MIN,MAX,FLEET,
+    myShots:[...myShots],lastMyShot};
+  if(phase==='learn')Object.assign(game,{learnSteps,learnIdx,learnAttempts,learnFirstTry,learnFirstFlag,learnFails,learnErrors,learnHitCells:[...learnHitCells]});
+  else Object.assign(game,{mine,enemy,cpuShots:[...cpuShots],lastCpuShot,sideFeeds,busy,aiTargets,aiHits,skill:$('freeSkill').value});
+  if(duel)game.duel={me,turn,duelCodeText,duelLog,rivalName,rivalAvatar};
+  try{localStorage.setItem(GAME_KEY,JSON.stringify(game));saveFailed=false;}catch(_){saveFailed=true;}
+  renderResume();
+}
+function clearGame(){
+  try{localStorage.removeItem(GAME_KEY);}catch(_){}
+  renderResume();
+}
+function savedGame(){
+  try{
+    const g=JSON.parse(localStorage.getItem(GAME_KEY));
+    if(!g||!['battle','learn'].includes(g.phase)||!Array.isArray(g.myShots))return null;
+    if(g.phase==='learn'?!g.learnSteps[g.learnIdx]:!(g.mine.length&&g.enemy.length))return null;
+    // Una partida de Aventura solo vale para el nivel en que se empezó
+    return g.adventure&&g.level!==profile.level?null:g;
+  }catch(_){return null;}
+}
+function renderResume(){
+  const g=savedGame();
+  $('resumeCard').classList.toggle('hide',!g);
+  if(!g)return;
+  const mode=g.phase==='learn'?`Aprendizaje · barco ${g.learnIdx+1} de ${g.learnSteps.length}`
+    :`${g.duel?`Contra ${g.duel.rivalName}`:g.adventure?`Aventura, nivel ${g.level}`:'Plano libre'} · ${fmt(g.MIN)} a ${g.MAX} · ${g.duel?`turno ${g.duel.duelLog.length+1}`:g.myShots.length===1?'1 disparo':`${g.myShots.length} disparos`}`;
+  const when=new Date(g.at).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  $('resumeWho').textContent=`Partida sin terminar de ${g.avatar} ${g.name||'Jugador'}`;
+  $('resumeWhat').textContent=`${mode} · ${when}`;
+}
+function resumeGame(){
+  const g=savedGame();
+  if(!g)return renderResume();
+  adventure=g.adventure;
+  reset();
+  ({MIN,MAX,FLEET,phase,lastMyShot}=g);
+  myShots=new Set(g.myShots);
+  cursorCell=lastMyShot?{...lastMyShot}:{x:MIN<0?0:5,y:MIN<0?0:5};
+  if(phase==='learn'){
+    ({learnSteps,learnIdx,learnAttempts,learnFirstTry,learnFirstFlag,learnFails,learnErrors}=g);
+    learnHitCells=new Set(g.learnHitCells);
+    $('learnRules').classList.remove('hide');
+  }else{
+    ({mine,enemy,lastCpuShot,sideFeeds,busy,aiTargets,aiHits}=g);
+    cpuShots=new Set(g.cpuShots);
+    $('freeSkill').value=g.skill;
+    if(g.duel){
+      duel=true;({me,turn,duelCodeText,duelLog,rivalName,rivalAvatar}=g.duel);
+      $('duelUndo').classList.remove('hide');
+    }
+  }
+  showDuelScreen(false);$('menu').classList.add('hide');$('game').classList.remove('hide');
+  render();
+  const back='Partida recuperada. ';
+  if(phase==='learn')say(back+'Escribe las coordenadas (x, y) de una casilla del barco objetivo.');
+  else if(duel)sayTurn(back);
+  else if(busy){say(back+'Dispara la máquina…');timer=setTimeout(()=>cpuTurn('Partida recuperada.'),900);}
+  else say(back+'Tu turno: toca un punto.');
+  $('coord').focus({preventScroll:true});
+}
+
 /* --- MODO APRENDIZAJE (BARCOS REALES) --- */
 function startLearnMode(){
   $('learnRules').classList.remove('hide');
@@ -1556,7 +1667,8 @@ function startLearnMode(){
   learnDone=false;
   learnIdx=0;learnAttempts=0;learnFirstTry=0;learnFirstFlag=true;learnHitCells=new Set();learnFails=0;
   sideFeeds={mine:[],enemy:[]};renderSideFeeds();
-  MIN=LEARN_STEPS[0].min;MAX=10;
+  learnSteps=newLearnSteps(learnSteps);
+  MIN=learnSteps[0].min;MAX=10;
   $('menu').classList.add('hide');$('game').classList.remove('hide');
   render();
   say('Escribe las coordenadas (x, y) de una casilla del barco objetivo.');
@@ -1565,8 +1677,12 @@ function startLearnMode(){
 
 let learnErrors={swap:0,sign:0,other:0};
 function handleLearnShot(x,y){
-  if(learnIdx>=LEARN_STEPS.length)return;
-  const step=LEARN_STEPS[learnIdx];
+  if(learnIdx>=learnSteps.length)return;
+  learnShot(x,y);
+  if(phase==='learn')saveGame();
+}
+function learnShot(x,y){
+  const step=learnSteps[learnIdx];
   const cells=learnShipCells(step);
   const isShipCell=cells.some(([a,b])=>a===x&&b===y);
   learnAttempts++;
@@ -1592,21 +1708,22 @@ function handleLearnShot(x,y){
     learnFirstFlag=true;
     learnFails=0;
     learnHitCells=new Set();learnDone=false;
-    if(learnIdx>=LEARN_STEPS.length){
+    if(learnIdx>=learnSteps.length){
       $('learnFill').style.width='100%';
       recordLearnResult(learnFirstTry);
       learnDone=true;
       phase='end';
+      clearGame();
       showSummary(true,true);
       render();
       say('¡Excelente! Has hundido los 10 barcos del modo aprendizaje.');
       sfxWin();
       return;
     }
-    MIN=LEARN_STEPS[learnIdx].min;
+    MIN=learnSteps[learnIdx].min;
     lastMyShot=null;
     render();
-    say(`¡Hundido! Pasas al barco ${learnIdx+1} de ${LEARN_STEPS.length}.`);
+    say(`¡Hundido! Pasas al barco ${learnIdx+1} de ${learnSteps.length}.`);
     $('coord').focus();
   }else{
     learnFirstFlag=false;
@@ -1724,6 +1841,7 @@ function shoot(x,y){
   busy=!myHit;render();flashPanel('enemyPanel',myHit);
   pushSideFeed('mine',profile.avatar,x,y,myRes);
   if(allSunk(enemy,myShots))return end('🏆 ¡Has ganado! Has hundido toda la flota.',true);
+  saveGame();
   if(myHit){busy=false;return say(mineResult+' Vuelves a disparar.');}
   say(mineResult+' Dispara la máquina…');
   timer=setTimeout(()=>cpuTurn(mineResult),700);
@@ -1742,6 +1860,7 @@ function cpuTurn(before){
   else sfxWater();
   pushSideFeed('enemy',duel?rivalAvatar:'🤖',a,b,cpuRes);
   if(allSunk(mine,cpuShots))return end('La máquina ha hundido tu flota. ¡Otra partida!',false);
+  saveGame();
   const text=`${before} La máquina dispara a ${pt(a,b)}: ${cpuRes}.`;
   if(!hitShip)return say(text+' Tu turno.');
   say(text+' Vuelve a disparar…');
@@ -1756,7 +1875,11 @@ function getCellFromEvent(e){
   const y=Math.round((430-(e.clientY-r.top)*460/r.height)*(MAX-MIN)/400+MIN);
   return inside(x,y)?{x,y}:null;
 }
+// Algunos navegadores (Safari antiguo) no dicen en el clic si fue con el dedo: se recuerda del toque
+let lastPointerType='mouse';
+document.addEventListener('pointerdown',e=>{lastPointerType=e.pointerType;},true);
 function clickBoard(e){
+  const touch=(e.pointerType||lastPointerType)==='touch';
   if(suppressBoardClick){suppressBoardClick=false;return;}
   const cell=getCellFromEvent(e);
   if(!cell)return;
@@ -1766,14 +1889,14 @@ function clickBoard(e){
   }
   if((e.currentTarget.id==='mine')===(duel&&phase==='battle'?turn!==me:phase==='setup')){
     cursorCell={x:cell.x,y:cell.y};
-    if(phase==='battle'&&e.pointerType==='touch'){
+    if(phase==='battle'&&touch){
       if(busy)return;
-      hoverCell=null;render();
+      hoverCell=null;typingGuide={x:cell.x,y:cell.y};render();
       $('coord').value=`${cell.x}, ${cell.y}`;
       return say(`Apuntas a ${pt(cell.x,cell.y)}. Pulsa «Disparar».`);
     }
     act(cell.x,cell.y,e.shiftKey);
-    if(e.pointerType==='touch'){hoverCell=null;render();}
+    if(touch){hoverCell=null;render();}
   }
 }
 function moveBoard(e){
@@ -1971,10 +2094,10 @@ function duelShot(x,y){
   pushSideFeed(own?'mine':'enemy',own?profile.avatar:rivalAvatar,x,y,res);
   if(res==='agua')turn=3-turn;
   if(allSunk(fleet,shots)){
-    phase='end';typingGuide=null;render();showDuelResult(own);
+    phase='end';typingGuide=null;clearGame();render();showDuelResult(own);
     return say(text+(own?'🏆 ¡Has ganado!':'Ha hundido toda tu flota.')+' Enseñaos las pantallas para comprobarlo.');
   }
-  render();sayTurn(text);
+  saveGame();render();sayTurn(text);
   $('coord').focus({preventScroll:true});
   // Mantener la posición de pantalla estable durante el duelo.
 }
@@ -1994,7 +2117,7 @@ function duelUndo(){
   (last[0]?myShots:cpuShots).delete(last[1]);
   if(last[0])sideFeeds.mine.shift();else sideFeeds.enemy.shift();
   turn=last[2];phase='battle';
-  render();sayTurn('Disparo anulado. ');
+  saveGame();render();sayTurn('Disparo anulado. ');
 }
 
 function reset(){
@@ -2008,13 +2131,13 @@ function reset(){
   aiTargets=[];aiHits=[];hoverCell=null;typingGuide=null;lastMyShot=null;lastCpuShot=null;historyStack=[];
   learnHitCells=new Set();sideFeeds={mine:[],enemy:[]};
   cursorCell={x:MIN<0?0:5,y:MIN<0?0:5};
-  phase='setup';busy=false;$('summaryCard').classList.add('hide');
-  learnFails=0;$('learnQuiz').classList.add('hide');$('learnQuiz').innerHTML='';
+  phase='setup';busy=false;learnDone=false;$('summaryCard').classList.add('hide');
+  learnFails=0;$('learnQuiz').classList.add('hide');$('learnQuiz').innerHTML='';delete $('learnQuiz').dataset.step;
 }
 $('startLearn').onclick=startLearnMode;
 $('quizEnd').onclick=()=>{if(quizClock)finishQuiz();else closeQuiz();};
 $('quizOptions').onclick=e=>{const b=e.target.closest('button');if(!b||!quizQ)return;
-  const {x,y,type}=quizQ;answerQuiz(b.textContent===(type==='quad'?QUADS[x>0?(y>0?0:3):(y>0?1:2)]:pt(x,y)));};
+  const {x,y,type}=quizQ;answerQuiz(b.textContent===(type==='quad'?quizPlace(x,y):pt(x,y)));};
 $('quizPlane').onclick=e=>{
   if(!quizQ||quizQ.type!=='point'||quizLock)return;
   const b=$('quizPlane').getBoundingClientRect();
@@ -2032,7 +2155,7 @@ let resetArmed=0;
 $('resetProfile').onclick=()=>{
   if(Date.now()-resetArmed>4000){resetArmed=Date.now();$('resetProfile').textContent='¿Seguro? Pulsa otra vez';
     setTimeout(()=>{$('resetProfile').textContent='Reiniciar mi progreso';},4000);return;}
-  resetArmed=0;profile={name:'',avatar:'🦊',level:1,crown:false,best:{}};saveProfile();
+  resetArmed=0;profile={name:'',avatar:'🦊',level:1,crown:false,best:{}};saveProfile();clearGame();
   $('nameInput').value='';$('resetProfile').textContent='Reiniciar mi progreso';renderProfile();
 };
 $('editProfile').onclick=()=>{renderProfile();$('profileModal').classList.remove('hide');$('profileClose').focus({preventScroll:true});};
@@ -2049,6 +2172,14 @@ function showDuelScreen(open){
   window.scrollTo?.(0,0);
   if(open)$('placedStart').focus({preventScroll:true});
 }
+$('resumeGo').onclick=resumeGame;
+let dropArmed=0;
+$('resumeDrop').onclick=()=>{
+  if(Date.now()-dropArmed>4000){dropArmed=Date.now();$('resumeDrop').textContent='¿Seguro? Pulsa otra vez';
+    setTimeout(()=>{$('resumeDrop').textContent='Descartar';},4000);return;}
+  dropArmed=0;$('resumeDrop').textContent='Descartar';clearGame();
+};
+renderResume();
 $('duelCard').onclick=()=>showDuelScreen(true);
 $('duelEditProfile').onclick=()=>{$('editProfile').click();};
 $('duelBack').onclick=()=>showDuelScreen(false);
@@ -2064,7 +2195,8 @@ document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{
 });
 let leaveAt=0;
 $('back').onclick=()=>{
-  if((phase==='battle'||phase==='learn')&&!learnDone&&Date.now()-leaveAt>3000){
+  // La partida queda guardada; solo se avisa si el navegador no deja guardar
+  if(saveFailed&&(phase==='battle'||phase==='learn')&&Date.now()-leaveAt>3000){
     leaveAt=Date.now();return say('Si sales, pierdes la partida. Pulsa «Menú» otra vez para salir.');
   }
   leaveAt=0;reset();$('game').classList.add('hide');$('menu').classList.remove('hide');};
@@ -2080,7 +2212,7 @@ $('clear').onclick=()=>{if(mine.length){pushHistory();mine=[];render();}};
 $('start').onclick=()=>{
   enemy=randomFleet();phase='battle';
   cursorCell={x:MIN<0?0:5,y:MIN<0?0:5};
-  render();say('Tu turno: toca un punto');$('coord').focus();
+  saveGame();render();say('Tu turno: toca un punto');$('coord').focus();
 };
 
 
@@ -2163,7 +2295,7 @@ function joinRival(){
     me=myCodeText<code?1:2;turn=1;duelLog=[];duelCodeText=[myCodeText,code].sort().join('-');
     rivalName=reply.name||'Compañero';rivalAvatar=AVATARS.includes(reply.avatar)?reply.avatar:'🧑';
     phase='battle';$('duelUndo').classList.remove('hide');
-    render();sayTurn(me===1?'Empiezas tú. ':'Empieza tu compañero. ');
+    saveGame();render();sayTurn(me===1?'Empiezas tú. ':'Empieza tu compañero. ');
   });
 }
 const startBattle=$('start').onclick;
