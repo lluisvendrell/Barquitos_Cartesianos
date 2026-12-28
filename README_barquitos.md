@@ -6,7 +6,7 @@ El juego de hundir la flota en el plano de coordenadas. Los barcos se sitúan en
 
 | Modo | Para qué sirve |
 |---|---|
-| Modo Aprendizaje | 10 barcos objetivo para practicar coordenadas. Al final resume los errores: x e y cambiadas, signos y otros |
+| Modo Aprendizaje | 10 barcos objetivo para practicar coordenadas, en sitios distintos en cada partida (salvo el origen, que siempre es (0, 0)). Al final resume los errores: x e y cambiadas, signos y otros |
 | Plano de 0 a 10 | Partida contra la máquina con números positivos |
 | Plano de −5 a 5 | Cuatro cuadrantes, con puntos más separados |
 | Plano de −10 a 10 | Cuatro cuadrantes, el plano más grande |
@@ -25,15 +25,23 @@ Cada jugador elige nombre y avatar. La máquina es un robot 🤖.
 | 7 a 9 | −10 a 10 | 5 · 4 · 4 · 3 · 3 · 3 · 2 · 2 · 2 · 2 | Casi siempre con estrategia |
 | 10 | −10 a 10 | Los mismos | Siempre con estrategia |
 
-Al subir de nivel hay un **reto de coordenadas** de un minuto (hasta 8 preguntas), que se puede saltar. Al conseguir la corona se puede descargar un **diploma**.
+Al subir de nivel hay un **reto de coordenadas** de un minuto (hasta 8 preguntas), que se puede saltar. Tres de ellas son sobre puntos de los ejes, como (0, 4) o (−3, 0). Al conseguir la corona se puede descargar un **diploma**.
 
 Los **planos libres** no suben nivel. Ahí se elige la máquina: fácil, normal o difícil.
 
 En **Mi perfil** están el nombre, el avatar, las auras y el diploma. Un camino de diez casillas muestra los niveles superados y lo que falta para la corona.
 
+Durante la partida contra la máquina se ven en grande, como en el duelo, tu último disparo y el de la máquina (azul si es agua, rojo si es tocado o hundido), con el turno debajo. En los planos con negativos también sale el cuadrante o el eje.
+
 Al terminar contra la máquina, una ventana muestra el resultado, los aciertos y el porcentaje de precisión. La mejor marca se guarda para cada plano y solo cuenta en partidas ganadas.
 
 **Reiniciar mi progreso** (en Mi perfil) sirve para dispositivos compartidos.
+
+## Continuar la partida
+
+Si se recarga la página o se vuelve al menú, la partida queda guardada. En el menú aparece de quién es, el modo y la hora, con **Continuar** y **Descartar**. Funciona contra la máquina, en el Modo Aprendizaje y en el duelo; la colocación de los barcos no se guarda hasta que empieza la batalla.
+
+Se guarda **una sola partida por dispositivo**: empezar otra la sustituye, y **Reiniciar mi progreso** la borra.
 
 ## Reglas
 
@@ -60,8 +68,8 @@ Los códigos caducan a las 3 horas y se borran si la app se reinicia.
 
 ## Controles
 
-- Colocar barcos: tocar el plano o arrastrarlos. Tocar un barco lo gira y Mayús + clic lo quita. **R** cambia la orientación.
-- Disparar: tocar un punto o escribir sus coordenadas. En pantalla táctil, confirmar con **Disparar**.
+- Colocar barcos: tocar el plano o arrastrarlos. Un clic o un toque en un barco puesto lo gira 90° en sentido horario alrededor de ese punto; arrastrarlo lo mueve y Mayús + clic lo quita. Si girado no cabe, se desliza lo justo; si tampoco así, se marca en rojo el barco que estorba. Los barcos se ponen en horizontal (en vertical solo si no caben de otra forma).
+- Disparar: tocar un punto o escribir sus coordenadas. En pantalla táctil, al tocar salen las líneas hacia los ejes; confirmar con **Disparar**.
 - Teclado: flechas para mover la mira y **Enter** para disparar. Con la flota completa, **Enter** empieza la partida.
 
 ## Cómo ejecutarlo

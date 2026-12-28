@@ -226,15 +226,13 @@ input{width:190px;font-family:'JetBrains Mono',monospace}
 .ship-dock h3{margin:0 0 8px;font-size:.94rem;color:#e0f2fe}
 .ship-dock p{margin:0 0 10px;font-size:.78rem;color:#94a3b8;line-height:1.35}
 .dock-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:9px;align-items:center}
-.dock-ship{display:inline-flex;align-items:center;justify-content:center;height:30px;border-radius:7px;
- background:rgba(56,189,248,.16);border:2px solid #38bdf8;color:#e0f2fe;font-size:.75rem;font-weight:800;
- cursor:grab;user-select:none;transition:transform .12s ease,opacity .15s ease,border-color .15s ease}
+.dock-ship{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 2px;border-radius:12px;
+ border:2px solid transparent;cursor:grab;user-select:none;transition:transform .12s ease,opacity .15s ease}
+.dock-ship svg{display:block;cursor:inherit;pointer-events:none}
+.dock-ship:hover{background:rgba(56,189,248,.14)}
 .dock-ship:active{cursor:grabbing;transform:scale(1.04)}
 .dock-ship.placed{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease}
-.dock-ship.picking{opacity:.12;transform:scale(.96);border-style:dashed;border-color:#fbbf24}
-.dock-ship.selected{border-color:#fbbf24;box-shadow:0 0 0 2px rgba(251,191,36,.35);background:rgba(251,191,36,.2)}
-.dock-ship.w5{width:154px}.dock-ship.w4{width:124px}.dock-ship.w3{width:94px}.dock-ship.w2{width:64px}.dock-ship.w1{width:32px}
-.dock-ship.vert{height:auto;min-height:32px;padding:6px 0}
+.dock-ship.picking{border-color:#fbbf24;background:rgba(251,191,36,.16)}
 
 /* --- PARPADEO DE BARCOS TOCADOS --- */
 @keyframes hitBlink{
@@ -252,7 +250,7 @@ input{width:190px;font-family:'JetBrains Mono',monospace}
 .fleet-mini{display:flex;flex-direction:column;gap:4px;margin:2px 0 8px;align-items:center}
 .fleet-mini-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .mini-ship{display:inline-flex;gap:2.5px;padding:2px 4px;border-radius:5px;background:#070c17;border:1px solid rgba(148,163,184,.22)}
-.mini-ship i{display:block;width:7px;height:7px;border-radius:1.5px;background:#22c55e}
+.mini-ship i{display:block;width:7px;height:7px;border-radius:50%;background:#22c55e}
 .mini-ship.enemy i{background:#64748b}
 .mini-ship.hit{border-color:#f43f5e;animation:hitBlink 1.05s ease-in-out infinite}
 .mini-ship.hit i.dmg{background:#f43f5e}
@@ -304,7 +302,6 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
 #avatarRow button{font-size:1.5rem;padding:4px 8px}#avatarRow button.active{border:2px solid #fde047}
 #versus em{font-style:normal;font-weight:900;color:#fbbf24}
 .news{font-weight:900;font-size:1.15rem;color:#fde047;margin-bottom:10px}
-  .dock-ship{border-color:#22c55e!important;background:rgba(34,197,94,.18)!important}
   #duelPopup{position:relative;inset:auto;z-index:2;display:flex;justify-content:center;align-items:center;padding:0;margin:12px auto;overflow:visible;background:transparent;pointer-events:auto}
   #duelPopup.hide{display:none}
   #duelPopup .pop{width:min(420px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;padding:26px;border-radius:24px;text-align:center;background:#0f172a;border:2px solid #fde047;box-shadow:0 0 40px rgba(250,204,21,.35)}
@@ -588,7 +585,6 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
   <div id="summaryCard" class="summary-card hide"></div>
 
   <div class="bar" id="setup">
-    <button id="rot"></button>
     <button id="undo" disabled>Deshacer</button>
     <button id="autofill">Completar al azar</button>
     <button id="rand">Todo al azar</button>
@@ -596,7 +592,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     <button id="start" class="primary">Empezar la batalla</button>
     <details class="howto"><summary>❓ Cómo se juega</summary>
       <p>Los barcos van en horizontal o vertical y no pueden tocarse, ni en diagonal.</p>
-      <p>Para mover un barco puesto, arrástralo. Para girarlo, tócalo y pulsa el botón de orientación. Para quitar el último, usa «Deshacer».</p>
+      <p>Para mover un barco puesto, arrástralo. Para girarlo, tócalo: gira en sentido horario. Para quitar el último, usa «Deshacer».</p>
       <p>Cada punto es (x, y): primero la horizontal. Quien toca un barco vuelve a disparar.</p>
     </details>
   </div>
@@ -616,13 +612,14 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     <button id="send" class="primary">Disparar</button>
   </form>
   <div id="kbdHint" class="kbd-hint hide">
-    Teclado: <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> mover mira · <kbd>Enter</kbd> disparar · en colocación: clic en un barco para moverlo y después en su destino · botón de orientación para girarlo · Shift+clic para quitarlo
+    Teclado: <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> mover mira · <kbd>Enter</kbd> disparar · en colocación: clic en un barco para girarlo · arrástralo para moverlo · Mayús + clic para quitarlo
   </div>
 
   <div class="stage-wrap is-setup" id="stageWrap">
     <aside class="ship-dock hide" id="dockWrap" aria-label="Bandeja de barcos">
       <h3>Tus barcos</h3>
-      <p>Arrastra un barco a <b>Tu flota</b>, o tócalo y después toca el punto donde empieza</p>
+      <p>Arrastra un barco a <b>Tu flota</b>, o tócalo y después toca el plano</p>
+      <p>Una vez puesto, <b>un clic lo gira</b> ↻ y arrastrándolo se mueve</p>
       <div id="dockShips"></div>
     </aside>
 
@@ -686,13 +683,13 @@ const LEARN_PLAN=[
   {min:-10, zone:[-1,1],  len:1, from:7, hint:'Nivel 10 · Reto final: barco cerca de la esquina del cuadrante II'},
 ];
 
-let MIN=0,mine=[],enemy=[],myShots=new Set(),cpuShots=new Set(),phase='setup',horizontal=true,busy=false,timer;
+let MIN=0,mine=[],enemy=[],myShots=new Set(),cpuShots=new Set(),phase='setup',busy=false,timer;
 let hoverCell=null,aiTargets=[],aiHits=[],lastMyShot=null,lastCpuShot=null,historyStack=[];
 let aiLevel='veteran',soundOn=true,guideOn=false,audioCtx=null;
 let cursorCell={x:0,y:0};
 let typingGuide=null;
 let learnSteps=[],learnIdx=0,learnAttempts=0,learnFirstTry=0,learnFirstFlag=true,learnHitCells=new Set(),learnDone=false;
-let learnFails=0,dragLen=null,movingShip=null,shipPointerDrag=false,suppressBoardClick=false,learnGhost=null,learnGhostTimer=null,learnRun=0;
+let learnFails=0,dragLen=null,shipDrag=null,turnFail=null,turnFailTimer=null,suppressBoardClick=false,learnGhost=null,learnGhostTimer=null,learnRun=0;
 let sideFeeds={mine:[],enemy:[]};
 let cpuAnswered=false; // la máquina ya ha contestado a tu último disparo
 
@@ -848,6 +845,14 @@ function makeShip(fleet,x,y,len,hor){
   const ok=cells.every(([a,b])=>inside(a,b)&&!fleet.some(s=>s.some(([c,d])=>Math.abs(a-c)<2&&Math.abs(b-d)<2)));
   return ok?cells:null;
 }
+// Barco nuevo que pasa por (x, y): en horizontal si cabe, deslizándolo lo justo; si no, en vertical
+function newShipAt(x,y,len){
+  for(const hor of [true,false])for(let i=0;i<len;i++){
+    const ship=hor?makeShip(mine,x-i,y,len,true):makeShip(mine,x,y-i,len,false);
+    if(ship)return ship;
+  }
+  return null;
+}
 function fillFleet(baseFleet=[]){
   const sizes=remainingSizes(baseFleet);
   if(!sizes.length)return baseFleet.map(s=>s.map(c=>[...c]));
@@ -877,32 +882,49 @@ function pushHistory(){
   historyStack.push(mine.map(s=>s.map(c=>[...c])));
   if(historyStack.length>20)historyStack.shift();
 }
-function rotateShipAt(ship){
-  if(ship.length===1)return false;
-  const [ax,ay]=ship[0];
-  const isHor=ship[0][1]===ship[1][1];
-  const others=mine.filter(s=>s!==ship);
-  const rotated=makeShip(others,ax,ay,ship.length,!isHor);
-  if(!rotated)return false;
-  pushHistory();
-  const idx=mine.indexOf(ship);
-  mine[idx]=rotated;
-  return true;
+// Gira el barco 90° en sentido horario alrededor del punto tocado. Si así no cabe, lo desliza
+// lo justo para que quepa girado; si tampoco, prueba alrededor de los demás puntos del barco.
+function rotateShipAt(ship,x,y){
+  const n=ship.length,others=mine.filter(s=>s!==ship),isHor=ship[0][1]===ship[1][1];
+  const pivots=[...ship].sort(([a,b],[c,d])=>Math.abs(a-x)+Math.abs(b-y)-Math.abs(c-x)-Math.abs(d-y));
+  let fail=null;
+  for(const [cx,cy] of pivots){
+    const before=isHor?cx-ship[0][0]:cy-ship[0][1];   // puntos del barco antes del pivote
+    const ideal=isHor?cy-(n-1-before):cx-before;      // inicio exacto del giro horario
+    const free=isHor?cy:cx;
+    const starts=[...Array(n)].map((_,i)=>free-i).sort((a,b)=>Math.abs(a-ideal)-Math.abs(b-ideal));
+    for(const start of starts){
+      const [sx,sy]=isHor?[cx,start]:[start,cy];
+      const turned=makeShip(others,sx,sy,n,!isHor);
+      if(turned){
+        pushHistory();mine[mine.indexOf(ship)]=turned;
+        return {ship:turned,pivot:[cx,cy]};
+      }
+      const cells=makeShip([],sx,sy,n,!isHor);
+      if(cells&&!fail)fail={cells,blockers:others.filter(s=>s.some(([a,b])=>cells.some(([c,d])=>Math.abs(a-c)<2&&Math.abs(b-d)<2)))};
+    }
+  }
+  return {fail};
+}
+function clearTurnFail(){clearTimeout(turnFailTimer);turnFail=null;}
+function turnShip(ship,x,y){
+  if(ship.length===1)return say('Un barco de 1 punto no hace falta girarlo.');
+  const done=rotateShipAt(ship,x,y);
+  if(done.fail){
+    turnFail=done.fail;render();
+    turnFailTimer=setTimeout(()=>{turnFail=null;if(phase==='setup')render();},2600);
+    return say(`No puede girar: tocaría ${done.fail.blockers.length>1?'los barcos marcados':'el barco marcado'} en rojo. Arrástralo a otro sitio.`);
+  }
+  render();
+  const line=$('mine').querySelector(`[data-ship="${mine.indexOf(done.ship)}"]`);
+  if(line?.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    line.style.transformOrigin=`${px(done.pivot[0])}px ${py(done.pivot[1])}px`;
+    line.animate([{transform:'rotate(-90deg)'},{transform:'none'}],{duration:220,easing:'ease-out'});
+  }
 }
 
 function buildVisualFleetBar(fleet,shots,isEnemy){
   const rows=fleetRows();
-  if(phase==='setup'&&!isEnemy){
-    const rem=remainingSizes(fleet);
-    const pool=[...rem];
-    return `<div class="fleet-mini">`+rows.map(r=>`<div class="fleet-mini-row">`+r.map(len=>{
-      const idx=pool.indexOf(len);
-      const isLeft=idx!==-1;
-      if(isLeft)pool.splice(idx,1);
-      const dots=Array.from({length:len},()=>'<i></i>').join('');
-      return `<span class="mini-ship" style="opacity:${isLeft?'.35':'1'}">${dots}</span>`;
-    }).join('')+`</div>`).join('')+`</div>`;
-  }
   const byLen={5:[],4:[],3:[],2:[],1:[]};
   for(const s of fleet)byLen[s.length].push(s);
   return `<div class="fleet-mini">`+rows.map(r=>`<div class="fleet-mini-row">`+r.map(len=>{
@@ -948,6 +970,10 @@ function renderSideFeeds(){
   paint('rightFeedList',sideFeeds.enemy);
 }
 
+const dockShip=len=>{
+  const w=len*30;
+  return `<svg viewBox="0 0 ${w} 30" style="width:${w}px;height:30px">${shipDots([...Array(len)].map((_,i)=>[15+i*30,15]),'#22c55e',8.5)}</svg>`;
+};
 function renderDock(){
   const wrap=$('dockWrap'),box=$('dockShips');
   if(!wrap||!box)return;
@@ -968,7 +994,7 @@ function renderDock(){
     const sel=avail&&dragLen===len;
     const stateCls=!avail?'placed':(sel?'picking':'');
     return `<div class="dock-ship w${len} ${stateCls}"
-      draggable="${avail}" data-len="${len}" title="${avail?'Arrastra al tablero o clic para seleccionar':'Arrastra este barco en el tablero para moverlo'}">${len}</div>`;
+      draggable="${avail}" data-len="${len}" role="img" aria-label="Barco de ${len} punto${len>1?'s':''}" title="Arrastra al tablero o clic para seleccionar">${dockShip(len)}</div>`;
   }).join('')+`</div>`).join('');
   box.querySelectorAll('.dock-ship:not(.placed)').forEach(el=>{
     el.addEventListener('dragstart',e=>{
@@ -997,7 +1023,7 @@ function renderFleetCounters(){
   }
   if(phase==='setup'){
     $('mineCount').textContent=`${mine.length}/${FLEET.length} colocados`;
-    $('mineFleetBar').innerHTML=buildVisualFleetBar(mine,cpuShots,false);
+    $('mineFleetBar').innerHTML='';
   }else{
     const mineAlive=mine.filter(s=>!sunk(s,cpuShots)).length;
     const enemyAlive=enemy.filter(s=>!sunk(s,myShots)).length;
@@ -1136,6 +1162,14 @@ function waterMarks(fleet,shots){
     if(!shots.has(key(x,y))&&nextToSunk(fleet,shots,x,y))g+=`<circle class="around" cx="${px(x)}" cy="${py(y)}" r="3.5" fill="#60a5fa" opacity=".85" pointer-events="none"/>`;
   return g;
 }
+// Un barco se dibuja siempre igual: una línea con un punto en cada coordenada que ocupa.
+// points: [x, y] ya en unidades del dibujo; size: radio de los puntos
+function shipDots(points,color,size,opacity=1,attrs=''){
+  const [a,b]=points[0],[c,d]=points[points.length-1];
+  return `<g ${attrs} opacity="${opacity}" pointer-events="none"><line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${color}" stroke-width="${size*1.15}" stroke-linecap="round" opacity=".5"/>`
+    +points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${size}" fill="${color}" stroke="#0d1322" stroke-width="1.5"/>`).join('')+`</g>`;
+}
+const boardShip=(cells,color,opacity,attrs)=>shipDots(cells.map(([x,y])=>[px(x),py(y)]),color,Math.min(8.5,150/(MAX-MIN)),opacity,attrs);
 function draw(id,fleet,shots,show,hover,lastShot){
   let h='';
   for(let v=MIN;v<=MAX;v++){
@@ -1145,16 +1179,13 @@ function draw(id,fleet,shots,show,hover,lastShot){
   }
   h+=`<text x="442" y="${py(0)+4}" fill="#fbbf24">X</text><text x="${px(0)-4}" y="18" fill="#fbbf24">Y</text>`;
 
-  for(const s of fleet){
+  for(const [i,s] of fleet.entries()){
     const down=sunk(s,shots);
     const touched=!down&&s.some(([a,b])=>shots.has(key(a,b)));
     if(!show&&!down)continue;
-    const [a,b]=s[0],[c,d]=s[s.length-1];
-    const selected=s===movingShip;
-    const cls=touched?' class="ship-hit-blink"':'';
-    const col=down?'#f43f5e':(selected?'#fbbf24':(touched?'#fb7185':'#22c55e'));
-    if(selected)h+=`<line x1="${px(a)}" y1="${py(b)}" x2="${px(c)}" y2="${py(d)}" stroke="#fbbf24" stroke-width="23" stroke-linecap="round" opacity=".28"/>`;
-    h+=`<line${cls} x1="${px(a)}" y1="${py(b)}" x2="${px(c)}" y2="${py(d)}" stroke="${col}" stroke-width="${down?15:13}" stroke-linecap="round" opacity="${down?.78:.72}"/>`;
+    const dragged=s===shipDrag?.ship&&shipDrag.moved;
+    const col=down||(turnFail&&phase==='setup'&&turnFail.blockers.includes(s))?'#f43f5e':(touched?'#fb7185':'#22c55e');
+    h+=boardShip(s,col,dragged?.25:1,`data-ship="${i}"${touched?' class="ship-hit-blink"':''}`);
   }
 
   if(id==='enemy'&&phase==='learn'&&learnIdx<learnSteps.length){
@@ -1197,53 +1228,28 @@ function draw(id,fleet,shots,show,hover,lastShot){
   if(id===(duel&&turn!==me?'mine':'enemy')&&(phase==='battle'||phase==='learn')&&!busy&&typingGuide){
     h+=drawTypingPreview(typingGuide,phase==='learn'?'#2dd4bf':'#fbbf24');
   }
-  if(id==='mine'&&phase==='setup'&&typingGuide){
-    h+=drawTypingPreview(typingGuide,'#fbbf24');
-    if(typingGuide.x!==null&&typingGuide.y!==null&&inside(typingGuide.x,typingGuide.y)){
-      const left=remainingSizes(mine);
-      if(left.length){
-        const len=left[0];
-        const cells=[...Array(len)].map((_,i)=>horizontal?[typingGuide.x+i,typingGuide.y]:[typingGuide.x,typingGuide.y+i]);
-        const valid=makeShip(mine,typingGuide.x,typingGuide.y,len,horizontal)!==null;
-        const col=valid?'#22c55e':'#ef4444';
-        for(const [cx,cy] of cells){
-          if(inside(cx,cy))h+=`<circle cx="${px(cx)}" cy="${py(cy)}" r="9" fill="${col}" fill-opacity=".28" stroke="${col}" stroke-width="2" pointer-events="none"/>`;
-        }
-      }
-    }
+  if(id==='mine'&&phase==='setup'&&turnFail){
+    h+=boardShip(turnFail.cells,'#f43f5e',.45);
   }
 
-  const activePoint=hover;
+  const activePoint=turnFail&&phase==='setup'?null:hover;
   if(activePoint&&inside(activePoint.x,activePoint.y)){
     const {x,y}=activePoint;
     if(id==='mine'&&phase==='setup'){
-      if(movingShip){
-        const keepHorizontal=movingShip.every(([sx,sy])=>sy===movingShip[0][1]);
-        const candidate=makeShip(mine.filter(s=>s!==movingShip),x,y,movingShip.length,keepHorizontal);
-        const cells=candidate||[...Array(movingShip.length)].map((_,i)=>keepHorizontal?[x+i,y]:[x,y+i]);
-        const color=candidate?'#22c55e':'#ef4444';
-        for(const [cx,cy] of cells)if(inside(cx,cy))h+=`<circle cx="${px(cx)}" cy="${py(cy)}" r="9" fill="${color}" fill-opacity=".32" stroke="${color}" stroke-width="2"/>`;
-        const last=cells[cells.length-1];
-        h+=`<line x1="${px(x)}" y1="${py(y)}" x2="${px(last[0])}" y2="${py(last[1])}" stroke="${color}" stroke-width="11" stroke-linecap="round" opacity=".55"/>`;
+      if(shipDrag?.moved){
+        const {cells,ok}=dragTarget();
+        h+=boardShip(cells,ok?'#22c55e':'#f43f5e',ok?1:.6);
       }else{
       const existing=shipAt(mine,x,y);
       if(existing){
-        const [a,b]=existing[0],[c,d]=existing[existing.length-1];
-        h+=`<line x1="${px(a)}" y1="${py(b)}" x2="${px(c)}" y2="${py(d)}" stroke="#f59e0b" stroke-width="15" stroke-linecap="round" stroke-dasharray="6 4" opacity=".9"/>`;
+        h+=boardShip(existing,'#fbbf24',1);
       }else{
         const left=remainingSizes(mine);
         if(left.length){
           const len=(dragLen&&left.includes(dragLen))?dragLen:left[0];
-          const cells=[...Array(len)].map((_,i)=>horizontal?[x+i,y]:[x,y+i]);
-          const valid=makeShip(mine,x,y,len,horizontal)!==null;
-          const color=valid?'#22c55e':'#ef4444';
-          for(const [cx,cy] of cells){
-            if(inside(cx,cy)){
-              h+=`<circle cx="${px(cx)}" cy="${py(cy)}" r="9" fill="${color}" fill-opacity=".28" stroke="${color}" stroke-width="2"/>`;
-            }
-          }
-          const last=cells[cells.length-1];
-          h+=`<line x1="${px(x)}" y1="${py(y)}" x2="${px(last[0])}" y2="${py(last[1])}" stroke="${color}" stroke-width="11" stroke-linecap="round" opacity=".45"/>`;
+          const valid=newShipAt(x,y,len);
+          const cells=valid||[...Array(len)].map((_,i)=>[x+i,y]).filter(([a])=>a<=MAX);
+          h+=boardShip(cells,valid?'#22c55e':'#f43f5e',.6);
         }
       }
       h+=drawGuides(x,y,'#fbbf24');
@@ -1297,7 +1303,6 @@ function render(){
   $('minePanel').classList.toggle('hide',hideMine);
   $('summaryCard').classList.toggle('hide',phase!=='end');
   $('kbdHint').classList.toggle('hide',!(phase==='battle'||setup));
-  $('rot').textContent=horizontal?'Horizontal ↔ (R)':'Vertical ↕ (R)';
   $('undo').disabled=historyStack.length===0;
   $('autofill').disabled=mine.length===FLEET.length;
   $('start').disabled=mine.length<FLEET.length;
@@ -1325,37 +1330,18 @@ function render(){
   if(setup){
     const left=remainingSizes(mine);
     $('status').textContent=left.length
-      ?`Coloca el barco de ${left[0]} punto(s)`
-      :'Flota lista. Pulsa «Empezar la batalla».';
+      ?`Coloca el barco de ${left[0]} punto(s)${mine.length?'. Toca uno puesto para girarlo ↻':''}`
+      :'Flota lista. Toca un barco para girarlo ↻ o pulsa «Empezar la batalla».';
   }
 }
 const say=t=>$('status').textContent=t;
 
-function place(x,y,shiftKey=false){
-  const old=shipAt(mine,x,y);
-  if(old){
-    if(shiftKey){
-      pushHistory();mine.splice(mine.indexOf(old),1);mine.sort((a,b)=>b.length-a.length);
-      movingShip=null;dragLen=null;return render();
-    }
-    if(movingShip===old){
-      movingShip=null;render();return say('Movimiento cancelado.');
-    }
-    movingShip=old;dragLen=old.length;render();
-    return say('Toca el punto donde quieres mover el barco');
-  }
-  if(movingShip){
-    const ship=movingShip,idx=mine.indexOf(ship),others=mine.filter(s=>s!==ship);
-    const moved=makeShip(others,x,y,ship.length,horizontal);
-    if(!moved)return say('Ahí no cabe: se sale del plano o toca otro barco. Elige otra posición.');
-    pushHistory();mine[idx]=moved;mine.sort((a,b)=>b.length-a.length);
-    movingShip=null;dragLen=null;render();return say('Barco movido correctamente.');
-  }
+function place(x,y){
   const left=remainingSizes(mine);
   if(!left.length)return;
   const chosenLen=(dragLen&&left.includes(dragLen))?dragLen:left[0];
-  const s=makeShip(mine,x,y,chosenLen,horizontal);
-  if(!s)return say('Ahí no cabe: se sale del plano o toca otro barco.');
+  const s=newShipAt(x,y,chosenLen);
+  if(!s)return say('Ahí no cabe: tocaría otro barco. Prueba en otro punto.');
   pushHistory();mine.push(s);mine.sort((a,b)=>b.length-a.length);
   dragLen=null;render();
 }
@@ -1877,7 +1863,7 @@ function cpuTurn(){
   say('La máquina ha acertado y vuelve a disparar…');
   timer=setTimeout(cpuTurn,1100);
 }
-const act=(x,y,shiftKey=false)=>phase==='setup'?place(x,y,shiftKey):shoot(x,y);
+const act=(x,y)=>phase==='setup'?place(x,y):shoot(x,y);
 
 /* --- EVENTOS DE PUNTERO --- */
 function getCellFromEvent(e){
@@ -1906,11 +1892,12 @@ function clickBoard(e){
       $('coord').value=`${cell.x}, ${cell.y}`;
       return say(`Apuntas a ${pt(cell.x,cell.y)}. Pulsa «Disparar».`);
     }
-    act(cell.x,cell.y,e.shiftKey);
+    act(cell.x,cell.y);
     if(touch){hoverCell=null;render();}
   }
 }
 function moveBoard(e){
+  if(shipDrag)return;
   if(e.pointerType==='touch')return;
   const board=e.currentTarget.id;
   const cell=getCellFromEvent(e);
@@ -1924,47 +1911,68 @@ function moveBoard(e){
   render();
 }
 function leaveBoard(e){
+  if(shipDrag)return;
   if(hoverCell?.board===e.currentTarget.id){hoverCell=null;render();}
 }
 
 
-// Arrastrar barcos ya colocados directamente sobre el tablero.
+// Barcos ya colocados: un clic o toque los gira y arrastrar los mueve.
+// Con el dedo vale tocar justo al lado: ahí no puede ir otro barco.
+function shipUnder(cell,touch){
+  const exact=shipAt(mine,cell.x,cell.y);
+  if(exact||!touch)return exact;
+  const gap=s=>Math.min(...s.map(([a,b])=>Math.hypot(a-cell.x,b-cell.y)));
+  return mine.filter(s=>gap(s)<2).sort((a,b)=>gap(a)-gap(b))[0];
+}
+// Dónde quedaría el barco arrastrado, sin salirse del plano
+function dragTarget(){
+  const {ship,dx,dy}=shipDrag,[a,b]=ship[0],[c,d]=ship[ship.length-1];
+  const mx=Math.max(MIN-a,Math.min(MAX-c,dx)),my=Math.max(MIN-b,Math.min(MAX-d,dy));
+  const cells=ship.map(([x,y])=>[x+mx,y+my]);
+  return {cells,ok:!!makeShip(mine.filter(s=>s!==ship),cells[0][0],cells[0][1],ship.length,ship.length===1||b===d)};
+}
 $('mine').addEventListener('pointerdown',e=>{
-  if(phase!=='setup'||e.button!==0||e.pointerType==='mouse'&&e.ctrlKey)return;
+  suppressBoardClick=false;
+  if(phase!=='setup'||shipDrag||e.button!==0||e.pointerType==='mouse'&&e.ctrlKey)return;
   const cell=getCellFromEvent(e);
   if(!cell)return;
-  const ship=shipAt(mine,cell.x,cell.y);
+  const ship=shipUnder(cell,e.pointerType==='touch');
   if(!ship)return;
   e.preventDefault();
-  movingShip=ship;dragLen=ship.length;shipPointerDrag=true;suppressBoardClick=true;
-  hoverCell={board:'mine',x:cell.x,y:cell.y};
+  clearTurnFail();
+  shipDrag={ship,cell,id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,moved:false};
+  suppressBoardClick=true;
   try{$('mine').setPointerCapture(e.pointerId);}catch(_){}
+});
+$('mine').addEventListener('pointermove',e=>{
+  if(!shipDrag||e.pointerId!==shipDrag.id)return;
+  const step=$('mine').getBoundingClientRect().width*400/460/(MAX-MIN);
+  const dx=Math.round((e.clientX-shipDrag.x)/step),dy=Math.round((shipDrag.y-e.clientY)/step);
+  // Un temblor del dedo no cuenta como arrastre
+  if(!shipDrag.moved&&(!dx&&!dy||Math.hypot(e.clientX-shipDrag.x,e.clientY-shipDrag.y)<10))return;
+  if(shipDrag.moved&&dx===shipDrag.dx&&dy===shipDrag.dy)return;
+  Object.assign(shipDrag,{dx,dy,moved:true});
+  hoverCell={board:'mine',x:shipDrag.cell.x,y:shipDrag.cell.y};
   render();
-  say(`Moviendo barco de ${ship.length} punto(s). Arrástralo y suéltalo en la nueva posición.`);
 });
 $('mine').addEventListener('pointerup',e=>{
-  if(!shipPointerDrag)return;
+  if(!shipDrag||e.pointerId!==shipDrag.id)return;
   e.preventDefault();
-  const cell=getCellFromEvent(e),ship=movingShip;
-  shipPointerDrag=false;hoverCell=null;
-  if(cell&&ship&&mine.includes(ship)){
-    const idx=mine.indexOf(ship),others=mine.filter(s=>s!==ship);
-    const keepHorizontal=ship.every(([sx,sy])=>sy===ship[0][1]);
-    const moved=makeShip(others,cell.x,cell.y,ship.length,keepHorizontal);
-    if(moved){
-      pushHistory();mine[idx]=moved;mine.sort((a,b)=>b.length-a.length);
-      movingShip=null;dragLen=null;render();say('Barco trasladado correctamente.');
-    }else{
-      render();say('Ahí no cabe: se sale del plano o toca otro barco. El barco sigue seleccionado.');
-    }
-  }else{
-    render();say('Suelta el barco dentro del tablero para colocarlo.');
+  const {ship,cell,moved,dx,dy}=shipDrag,target=moved?dragTarget():null;
+  shipDrag=null;hoverCell=null;typingGuide=null;
+  if(!moved){
+    if(!e.shiftKey)return turnShip(ship,cell.x,cell.y);
+    pushHistory();mine.splice(mine.indexOf(ship),1);return render();
   }
-  setTimeout(()=>{suppressBoardClick=false;},0);
+  if(target.ok&&(dx||dy)){
+    pushHistory();mine[mine.indexOf(ship)]=target.cells;
+  }
+  render();
+  if(!target.ok)say('Ahí no cabe: tocaría otro barco. Se queda donde estaba.');
 });
-$('mine').addEventListener('pointercancel',()=>{
-  if(!shipPointerDrag)return;
-  shipPointerDrag=false;hoverCell=null;render();
+$('mine').addEventListener('pointercancel',e=>{
+  if(!shipDrag||e.pointerId!==shipDrag.id)return;
+  shipDrag=null;hoverCell=null;render();
 });
 
 $('enemy').addEventListener('click',clickBoard);
@@ -1986,7 +1994,7 @@ $('mine').addEventListener('drop',e=>{
   if(len)dragLen=len;
   const cell=getCellFromEvent(e);
   hoverCell=null;
-  if(cell)place(cell.x,cell.y,false);
+  if(cell)place(cell.x,cell.y);
   else render();
 });
 
@@ -2041,9 +2049,6 @@ $('fire').onsubmit=e=>{
 document.addEventListener('keydown',e=>{
   const inInput=e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA';
   if(e.key==='Escape'&&typingGuide){typingGuide=null;render();return;}
-  if(e.key.toLowerCase()==='r'&&phase==='setup'&&!inInput&&!e.ctrlKey&&!e.metaKey){
-    horizontal=!horizontal;render();return;
-  }
   if(e.key==='Enter'&&phase==='setup'&&!e.repeat&&!$('game').classList.contains('hide')&&mine.length===FLEET.length
      &&e.target.tagName!=='BUTTON'&&(!inInput||!e.target.value.trim())){
     e.preventDefault();$('start').click();return;
@@ -2148,7 +2153,7 @@ function duelUndo(){
 
 function reset(){
   $('learnRules').classList.add('hide');
-  movingShip=null;dragLen=null;shipPointerDrag=false;suppressBoardClick=false;duelSetup=false;if($('codeBox'))$('codeBox').classList.add('hide');
+  shipDrag=null;clearTurnFail();dragLen=null;suppressBoardClick=false;duelSetup=false;if($('codeBox'))$('codeBox').classList.add('hide');
   closeQuiz();$('diploma').classList.add('hide');quizPending=false;
   if(adventure)applyStage();
   $('duelPopup').classList.add('hide');
@@ -2226,8 +2231,7 @@ $('back').onclick=()=>{
     leaveAt=Date.now();return say('Si sales, pierdes la partida. Pulsa «Menú» otra vez para salir.');
   }
   leaveAt=0;reset();$('game').classList.add('hide');$('menu').classList.remove('hide');};
-$('rot').onclick=()=>{if(movingShip){const target=movingShip;const ok=rotateShipAt(target);if(ok){movingShip=mine.find(s=>s!==target&&s.length===target.length&&s[0][0]===target[0][0]&&s[0][1]===target[0][1])||null;render();say('Barco girado.');}else say('No cabe girado en esa posición.');return;}horizontal=!horizontal;render();};
-$('undo').onclick=()=>{if(historyStack.length){mine=historyStack.pop();render();}};
+$('undo').onclick=()=>{clearTurnFail();if(historyStack.length){mine=historyStack.pop();render();}};
 $('autofill').onclick=()=>{
   const filled=fillFleet(mine);
   if(filled){pushHistory();mine=filled;mine.sort((a,b)=>b.length-a.length);render();}
