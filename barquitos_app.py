@@ -287,6 +287,13 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
 #duelInfo .answer.water{color:#7dd3fc}
 #duelInfo .turn{font-size:1.25rem;font-weight:800;color:#f8fafc}
 #duelInfo small{color:#94a3b8}
+/* Contra la máquina: tu disparo y el suyo, uno al lado del otro */
+#duelInfo .shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;max-width:1000px;margin:0 auto}
+#duelInfo .shot small{display:block;font-weight:700}
+#duelInfo .shot .answer{font-size:clamp(1.05rem,2.5vw,1.7rem);line-height:1.2;white-space:nowrap}
+#duelInfo .answer.none{color:#475569}
+@media(max-width:760px){#duelInfo .shot span{display:block}#duelInfo .shot .sep{display:none}#duelInfo .shots{gap:4px 8px}#duelInfo .turn{font-size:1.05rem}}
+@media(max-width:480px){#duelInfo .shot .answer{font-size:min(4.1vw,1.05rem)}}
 #menu.duel-view>*:not(#duelBox){display:none!important}
 .profile-bar,#versus{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin:8px auto}
 #profileChip{display:flex;gap:10px;align-items:center}#profileChip span:last-child{color:#94a3b8;font-size:.85rem}
@@ -687,6 +694,7 @@ let typingGuide=null;
 let learnSteps=[],learnIdx=0,learnAttempts=0,learnFirstTry=0,learnFirstFlag=true,learnHitCells=new Set(),learnDone=false;
 let learnFails=0,dragLen=null,movingShip=null,shipPointerDrag=false,suppressBoardClick=false,learnGhost=null,learnGhostTimer=null,learnRun=0;
 let sideFeeds={mine:[],enemy:[]};
+let cpuAnswered=false; // la máquina ya ha contestado a tu último disparo
 
 const key=(x,y)=>x+','+y;
 const fmt=n=>String(n).replace('-','−');
@@ -1036,17 +1044,31 @@ function flashPanel(panelId,isHit){
   el.classList.add(isHit?'flash-hit':'flash-water');
 }
 
+/* --- NÚMEROS DE LOS EJES --- */
+// Algo mayores que el resto de rótulos; a más de 5 del eje, un disparo en x = −1 taparía el signo menos
+const AXIS_FONT=12,AXIS_X_BASE=14,AXIS_Y_GAP=5;
+function axisNumbers(v){
+  const f=AXIS_FONT;
+  return `<g fill="#e2e8f0" font-size="${f}" stroke="#0d1322" stroke-width="3" paint-order="stroke">
+      <text x="${px(v)}" y="${py(0)+AXIS_X_BASE}" text-anchor="middle">${fmt(v)}</text>
+      ${v?`<text x="${px(0)-AXIS_Y_GAP}" y="${py(v)+f*.35}" text-anchor="end">${fmt(v)}</text>`:''}</g>`;
+}
+// Recuadro que resalta un número del eje; tapa el número normal que tiene debajo
+function axisTag(axis,v,color,line){
+  const f=AXIS_FONT,w=Math.max(f+6,fmt(v).length*f*.62+6),hh=f+4;
+  const cx=axis==='x'?px(v):px(0)-AXIS_Y_GAP/2-w/2;
+  const base=axis==='x'?py(0)+AXIS_X_BASE:py(v)+f*.35;
+  return `<rect x="${cx-w/2}" y="${base-f*.35-hh/2}" width="${w}" height="${hh}" rx="4" fill="#0f172a" stroke="${color}" stroke-width="${line}" pointer-events="none"/>
+      <text x="${cx}" y="${base}" fill="${color}" font-size="${f}" text-anchor="middle" pointer-events="none">${fmt(v)}</text>`;
+}
+
 /* --- GUÍAS A EJES, PREVIEW DE ESCRITURA Y ETIQUETA (x, y) --- */
 function drawGuides(x,y,color='#38bdf8'){
   const cx=px(x),cy=py(y),ox=px(0),oy=py(0);
   let g='';
   g+=`<path d="M${cx} ${cy}V${oy}M${cx} ${cy}H${ox}" stroke="${color}" stroke-width="1.3" stroke-dasharray="4 4" opacity=".75" pointer-events="none"/>`;
-  g+=`<rect x="${cx-13}" y="${oy+3}" width="26" height="14" rx="4" fill="#0f172a" stroke="${color}" stroke-width="1" pointer-events="none"/>
-      <text x="${cx}" y="${oy+13}" fill="${color}" font-size="9.5" text-anchor="middle" pointer-events="none">${fmt(x)}</text>`;
-  if(y!==0){
-    g+=`<rect x="${ox-30}" y="${cy-7}" width="24" height="14" rx="4" fill="#0f172a" stroke="${color}" stroke-width="1" pointer-events="none"/>
-        <text x="${ox-18}" y="${cy+3}" fill="${color}" font-size="9.5" text-anchor="middle" pointer-events="none">${fmt(y)}</text>`;
-  }
+  g+=axisTag('x',x,color,1);
+  if(y!==0)g+=axisTag('y',y,color,1);
   const tx=cx+10>385?cx-64:cx+10;
   const ty=cy-24<22?cy+12:cy-24;
   g+=`<rect x="${tx}" y="${ty}" width="56" height="17" rx="5" fill="#0f172a" fill-opacity=".94" stroke="${color}" stroke-width="1.1" pointer-events="none"/>
@@ -1063,26 +1085,18 @@ function drawTypingPreview(guide,color='#fbbf24'){
   if(hasX&&!hasY){
     const cx=px(guide.x);
     g+=`<line x1="${cx}" y1="30" x2="${cx}" y2="430" stroke="${color}" stroke-width="2" stroke-dasharray="6 4" opacity=".8" pointer-events="none"/>`;
-    g+=`<rect x="${cx-14}" y="${oy+3}" width="28" height="15" rx="4" fill="#0f172a" stroke="${color}" stroke-width="1.4" pointer-events="none"/>
-        <text x="${cx}" y="${oy+14}" fill="${color}" font-size="9.5" text-anchor="middle" pointer-events="none">${fmt(guide.x)}</text>`;
+    g+=axisTag('x',guide.x,color,1.4);
   }
   if(hasY&&!hasX){
     const cy=py(guide.y);
     g+=`<line x1="30" y1="${cy}" x2="430" y2="${cy}" stroke="${color}" stroke-width="2" stroke-dasharray="6 4" opacity=".8" pointer-events="none"/>`;
-    if(guide.y!==0){
-      g+=`<rect x="${ox-32}" y="${cy-7}" width="26" height="15" rx="4" fill="#0f172a" stroke="${color}" stroke-width="1.4" pointer-events="none"/>
-          <text x="${ox-19}" y="${cy+4}" fill="${color}" font-size="9.5" text-anchor="middle" pointer-events="none">${fmt(guide.y)}</text>`;
-    }
+    if(guide.y!==0)g+=axisTag('y',guide.y,color,1.4);
   }
   if(hasX&&hasY){
     const cx=px(guide.x),cy=py(guide.y);
     g+=`<path d="M${cx} ${cy}V${oy}M${cx} ${cy}H${ox}" stroke="${color}" stroke-width="2" stroke-dasharray="5 4" opacity=".88" pointer-events="none"/>`;
-    g+=`<rect x="${cx-14}" y="${oy+3}" width="28" height="15" rx="4" fill="#0f172a" stroke="${color}" stroke-width="1.4" pointer-events="none"/>
-        <text x="${cx}" y="${oy+14}" fill="${color}" font-size="9.5" text-anchor="middle" pointer-events="none">${fmt(guide.x)}</text>`;
-    if(guide.y!==0){
-      g+=`<rect x="${ox-32}" y="${cy-7}" width="26" height="15" rx="4" fill="#0f172a" stroke="${color}" stroke-width="1.4" pointer-events="none"/>
-          <text x="${ox-19}" y="${cy+4}" fill="${color}" font-size="9.5" text-anchor="middle" pointer-events="none">${fmt(guide.y)}</text>`;
-    }
+    g+=axisTag('x',guide.x,color,1.4);
+    if(guide.y!==0)g+=axisTag('y',guide.y,color,1.4);
     g+=`<circle cx="${cx}" cy="${cy}" r="11" fill="${color}" fill-opacity=".22" stroke="${color}" stroke-width="2.4" pointer-events="none"/>`;
     const tx=cx+12>380?cx-68:cx+12;
     const ty=cy-26<22?cy+12:cy-26;
@@ -1127,9 +1141,7 @@ function draw(id,fleet,shots,show,hover,lastShot){
   for(let v=MIN;v<=MAX;v++){
     const axis=v===0?'#e2e8f0':'#334155',w=v===0?2.5:1;
     h+=`<path d="M${px(v)} 30V430M30 ${py(v)}H430" stroke="${axis}" stroke-width="${w}" fill="none"/>`;
-    h+=`<g fill="#cbd5e1" font-size="10" stroke="#0d1322" stroke-width="3" paint-order="stroke">
-      <text x="${px(v)}" y="${py(0)+14}" text-anchor="middle">${fmt(v)}</text>
-      ${v?`<text x="${px(0)-6}" y="${py(v)+3}" text-anchor="end">${fmt(v)}</text>`:''}</g>`;
+    h+=axisNumbers(v);
   }
   h+=`<text x="442" y="${py(0)+4}" fill="#fbbf24">X</text><text x="${px(0)-4}" y="18" fill="#fbbf24">Y</text>`;
 
@@ -1529,8 +1541,7 @@ function drawQuiz(mark){
   for(let v=MIN;v<=MAX;v++){
     const c=v===0?'#e2e8f0':'#334155';
     h+=`<path d="M${px(v)} 30V430M30 ${py(v)}H430" stroke="${c}" fill="none"/>`;
-    h+=`<text x="${px(v)}" y="${py(0)+17}" fill="#cbd5e1" font-size="10" text-anchor="middle">${fmt(v)}</text>`;
-    if(v)h+=`<text x="${px(0)-9}" y="${py(v)+3}" fill="#cbd5e1" font-size="10" text-anchor="end">${fmt(v)}</text>`;
+    h+=axisNumbers(v);
   }
   if(mark)h+=`<circle cx="${px(mark[0])}" cy="${py(mark[1])}" r="7" fill="#fde047"/>`;
   $('quizPlane').innerHTML=h;
@@ -1597,7 +1608,7 @@ function saveGame(){
   const game={at:Date.now(),name:profile.name,avatar:profile.avatar,level:profile.level,adventure,phase,MIN,MAX,FLEET,
     myShots:[...myShots],lastMyShot};
   if(phase==='learn')Object.assign(game,{learnSteps,learnIdx,learnAttempts,learnFirstTry,learnFirstFlag,learnFails,learnErrors,learnHitCells:[...learnHitCells]});
-  else Object.assign(game,{mine,enemy,cpuShots:[...cpuShots],lastCpuShot,sideFeeds,busy,aiTargets,aiHits,skill:$('freeSkill').value});
+  else Object.assign(game,{mine,enemy,cpuShots:[...cpuShots],lastCpuShot,cpuAnswered,sideFeeds,busy,aiTargets,aiHits,skill:$('freeSkill').value});
   if(duel)game.duel={me,turn,duelCodeText,duelLog,rivalName,rivalAvatar};
   try{localStorage.setItem(GAME_KEY,JSON.stringify(game));saveFailed=false;}catch(_){saveFailed=true;}
   renderResume();
@@ -1640,6 +1651,7 @@ function resumeGame(){
   }else{
     ({mine,enemy,lastCpuShot,sideFeeds,busy,aiTargets,aiHits}=g);
     cpuShots=new Set(g.cpuShots);
+    cpuAnswered=g.cpuAnswered??!!lastCpuShot;
     $('freeSkill').value=g.skill;
     if(g.duel){
       duel=true;({me,turn,duelCodeText,duelLog,rivalName,rivalAvatar}=g.duel);
@@ -1651,7 +1663,7 @@ function resumeGame(){
   const back='Partida recuperada. ';
   if(phase==='learn')say(back+'Escribe las coordenadas (x, y) de una casilla del barco objetivo.');
   else if(duel)sayTurn(back);
-  else if(busy){say(back+'Dispara la máquina…');timer=setTimeout(()=>cpuTurn('Partida recuperada.'),900);}
+  else if(busy){say(back+'Dispara la máquina…');timer=setTimeout(cpuTurn,900);}
   else say(back+'Tu turno: toca un punto.');
   $('coord').focus({preventScroll:true});
 }
@@ -1837,20 +1849,20 @@ function shoot(x,y){
   else if(myHit)sfxHit();
   else sfxWater();
 
-  const mineResult=`Tu disparo ${pt(x,y)}${MIN<0?' · '+quadrantLabel(x,y):''}: ${myRes}.`;
+  cpuAnswered=false;
   busy=!myHit;render();flashPanel('enemyPanel',myHit);
   pushSideFeed('mine',profile.avatar,x,y,myRes);
   if(allSunk(enemy,myShots))return end('🏆 ¡Has ganado! Has hundido toda la flota.',true);
   saveGame();
-  if(myHit){busy=false;return say(mineResult+' Vuelves a disparar.');}
-  say(mineResult+' Dispara la máquina…');
-  timer=setTimeout(()=>cpuTurn(mineResult),700);
+  if(myHit){busy=false;return say('¡Has acertado! Vuelves a disparar.');}
+  say('Agua. Ahora dispara la máquina…');
+  timer=setTimeout(cpuTurn,700);
 }
 
-function cpuTurn(before){
+function cpuTurn(){
   const [a,b]=chooseCpuShot();
   cpuShots.add(key(a,b));
-  lastCpuShot={x:a,y:b};
+  lastCpuShot={x:a,y:b};cpuAnswered=true;
   const hitShip=shipAt(mine,a,b);
   const cpuRes=result(mine,cpuShots,a,b);
   updateAiQueue(a,b,hitShip);
@@ -1861,10 +1873,9 @@ function cpuTurn(before){
   pushSideFeed('enemy',duel?rivalAvatar:'🤖',a,b,cpuRes);
   if(allSunk(mine,cpuShots))return end('La máquina ha hundido tu flota. ¡Otra partida!',false);
   saveGame();
-  const text=`${before} La máquina dispara a ${pt(a,b)}: ${cpuRes}.`;
-  if(!hitShip)return say(text+' Tu turno.');
-  say(text+' Vuelve a disparar…');
-  timer=setTimeout(()=>cpuTurn(`Tu flota recibe fuego.`),1100);
+  if(!hitShip)return say('Toca un punto o escribe (x, y).');
+  say('La máquina ha acertado y vuelve a disparar…');
+  timer=setTimeout(cpuTurn,1100);
 }
 const act=(x,y,shiftKey=false)=>phase==='setup'?place(x,y,shiftKey):shoot(x,y);
 
@@ -2066,18 +2077,33 @@ function seeded(text){
   return ()=>{h=(h+0x6D2B79F5)|0;let t=Math.imul(h^(h>>>15),1|h);t^=t+Math.imul(t^(t>>>7),61|t);return((t^(t>>>14))>>>0)/4294967296;};
 }
 const controlNumber=()=>10+Math.floor(seeded(duelCodeText+duelLog.map(d=>d[1]).join(';'))()*90);
+const answerClass=res=>res==='AGUA'?'water':'';
 function renderDuelInfo(){
   const box=$('duelInfo');
-  box.classList.toggle('hide',!duel);
+  const machine=!duel&&(phase==='battle'||(phase==='end'&&!learnDone));
+  box.classList.toggle('hide',!duel&&!machine);
+  if(machine)return renderMachineInfo(box);
   if(!duel)return;
   let big='';
   const last=duelLog[duelLog.length-1];
   if(last){
     const [own,k]=last,[x,y]=k.split(',').map(Number);
     const res=result(own?enemy:mine,own?myShots:cpuShots,x,y).toUpperCase();
-    big=`<div class="answer ${res==='AGUA'?'water':''}">${own?`${pt(x,y)}: ${res}`:`Contesta: ${res}`}</div>`;
+    big=`<div class="answer ${answerClass(res)}">${own?`${pt(x,y)}: ${res}`:`Contesta: ${res}`}</div>`;
   }
   box.innerHTML=`${big}<div class="turn">Turno ${duelLog.length+1} · Control <b>${controlNumber()}</b></div><small>Los dos debéis ver el mismo turno y control</small>`;
+}
+// Los dos huecos están siempre, para que el tablero no se mueva entre disparo y disparo
+function renderMachineInfo(box){
+  const slot=(who,shot,fleet,shots,empty)=>{
+    if(!shot)return `<div class="shot"><small>${who}${MIN<0?'<span>&nbsp;</span>':''}</small><div class="answer none"><span>${empty}</span><span>&nbsp;</span></div></div>`;
+    const res=result(fleet,shots,shot.x,shot.y).toUpperCase();
+    const place=MIN<0?`<b class="sep"> · </b><span>${quadrantLabel(shot.x,shot.y)}</span>`:'';
+    return `<div class="shot"><small>${who}${place}</small><div class="answer ${answerClass(res)}"><span>${pt(shot.x,shot.y)}: </span><span>${res}</span></div></div>`;
+  };
+  const turnText=phase==='end'?'Partida terminada':`Turno ${myShots.size+cpuShots.size+1} · ${busy?'Dispara la máquina':'Te toca a ti'}`;
+  box.innerHTML=`<div class="shots">${slot(`${profile.avatar} Tu disparo`,lastMyShot,enemy,myShots,'—')}${
+    slot('🤖 La máquina',cpuAnswered?lastCpuShot:null,mine,cpuShots,busy?'…':'—')}</div><div class="turn">${turnText}</div>`;
 }
 function sayTurn(before){
   say(before+(turn===me
@@ -2128,7 +2154,7 @@ function reset(){
   $('duelPopup').classList.add('hide');
   duel=false;$('duelInfo').classList.add('hide');$('duelUndo').classList.add('hide');
   clearTimeout(timer);mine=[];enemy=[];myShots=new Set();cpuShots=new Set();
-  aiTargets=[];aiHits=[];hoverCell=null;typingGuide=null;lastMyShot=null;lastCpuShot=null;historyStack=[];
+  aiTargets=[];aiHits=[];hoverCell=null;typingGuide=null;lastMyShot=null;lastCpuShot=null;cpuAnswered=false;historyStack=[];
   learnHitCells=new Set();sideFeeds={mine:[],enemy:[]};
   cursorCell={x:MIN<0?0:5,y:MIN<0?0:5};
   phase='setup';busy=false;learnDone=false;$('summaryCard').classList.add('hide');
