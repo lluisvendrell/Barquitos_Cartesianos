@@ -14,7 +14,7 @@ El juego de hundir la flota en el plano de coordenadas. Los barcos se sitúan en
 
 ## Perfil y niveles
 
-Cada jugador elige nombre y avatar. La máquina es un robot 🤖.
+Cada jugador elige nombre y mascota. La máquina es un robot 🤖.
 
 **Aventura** es el modo principal. Cada victoria sube un nivel, con un aura nueva; perder no baja. Ganar el nivel 10 da la corona.
 
@@ -29,13 +29,15 @@ Al subir de nivel hay un **reto de coordenadas** de un minuto (hasta 8 preguntas
 
 Los **planos libres** no suben nivel. Ahí se elige la máquina: fácil, normal o difícil.
 
-En **Mi perfil** están el nombre, el avatar, las auras y el diploma. Un camino de diez casillas muestra los niveles superados y lo que falta para la corona.
+En **Mi perfil** están la mascota con su aura, el nombre, la corona, el diploma y el mejor resultado del Modo Aprendizaje. Un camino de diez casillas, separado por planos, muestra los niveles superados, la mejor precisión y lo que falta para la corona. **Editar nombre y mascota** abre una ventana aparte, y los cambios se aplican al pulsar **Guardar cambios**.
+
+La portada, el perfil y los botones comparten estilo con Make 24 y EquilibraX.
 
 Durante la partida contra la máquina se ven en grande, como en el duelo, tu último disparo y el de la máquina (azul si es agua, rojo si es tocado o hundido), con el turno debajo. En los planos con negativos también sale el cuadrante o el eje.
 
 Al terminar contra la máquina, una ventana muestra el resultado, los aciertos y el porcentaje de precisión. La mejor marca se guarda para cada plano y solo cuenta en partidas ganadas.
 
-**Reiniciar mi progreso** (en Mi perfil) sirve para dispositivos compartidos.
+**Reiniciar mi progreso** (en Mi perfil) sirve para dispositivos compartidos. Pide confirmación y borra también el nombre, la mascota y la partida guardada.
 
 ## Continuar la partida
 
@@ -63,7 +65,7 @@ Hay **una sola partida guardada por dispositivo**: antes de sustituirla se pide 
 
 1. Los dos entran en **la misma app en marcha** (publicada, o en un ordenador de la misma red).
 2. En **Contra un compañero**, eligen el mismo plano, pulsan **Colocar mis barcos** y después **Crear mi código**.
-3. Se dicen el código de 4 letras, escriben el del otro y pulsan **Empezar duelo**. La app decide quién empieza. El nombre y el avatar viajan con el código.
+3. Se dicen el código de 4 letras, escriben el del otro y pulsan **Empezar duelo**. La app decide quién empieza. El nombre y la mascota viajan con el código.
 4. Decid cada disparo en voz alta y comparad el **turno** y el **control**. Si no coinciden, pulsad **Deshacer disparo**.
 
 Los códigos caducan a las 3 horas y se borran si la app se reinicia.

@@ -27,18 +27,18 @@ html_code = r"""<!DOCTYPE html>
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap');
 *{box-sizing:border-box;font-family:'Outfit',system-ui,-apple-system,sans-serif}
 html,body{height:100%;overflow-x:hidden}body{margin:0;height:100vh;min-height:100vh;padding:18px 16px 28px;color:#f8fafc;text-align:center;overflow-y:auto;overscroll-behavior:contain;
- background:radial-gradient(circle at 50% 8%,#142142 0%,#060913 72%) fixed #060913}
+ background:radial-gradient(circle at 50% 28%,#162342 0%,#050811 85%) fixed #050811}
 
-/* --- HERO / INICIO (tipografía y tamaños EquilibraX) --- */
+/* --- PORTADA: mismo estilo que Make 24 y EquilibraX --- */
 #menu{max-width:940px;margin:14px auto 0;padding:8px 0}
-.logo{width:82px;height:72px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;
- font-family:'JetBrains Mono',monospace;font-weight:800;font-size:2.85rem;line-height:1;
- background:linear-gradient(145deg,#fde047,#f59e0b);
- border:2px solid #fef08a;
- box-shadow:0 0 32px rgba(251,191,36,.32),inset 0 2px 6px rgba(255,255,255,.35)}
-.hero-title{margin:0;font-size:2.3rem;font-weight:900;letter-spacing:-0.5px;color:#ffffff}
-.hero-title span{color:#fbbf24}
-.hero-sub{color:#94a3b8;margin:8px auto 10px;max-width:560px;font-size:0.94rem;line-height:1.4}
+.logo{width:82px;height:72px;margin:0 auto 12px;border-radius:20px;display:grid;place-items:center;
+ background:linear-gradient(145deg,#fde047 0%,#eab308 55%,#ca8a04 100%);
+ border:2.5px solid #fef08a;
+ box-shadow:0 18px 40px rgba(234,179,8,.38),inset 0 2px 4px rgba(255,255,255,.55)}
+.hero-title{margin:0 auto;width:fit-content;font-size:2.3rem;font-weight:900;letter-spacing:-0.5px;
+ background:linear-gradient(90deg,#ffffff 0%,#93c5fd 50%,#fbbf24 100%);
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{color:#94a3b8;margin:6px auto 18px;max-width:540px;font-size:0.94rem;line-height:1.4}
 
 .toggle-btn{padding:6px 11px;font-size:.78rem;border-radius:10px;border:1px solid #334155;background:#070c17;color:#cbd5e1}
 .toggle-btn.on{border-color:#38bdf8;color:#e0f2fe;background:rgba(56,189,248,.16)}
@@ -50,55 +50,50 @@ html,body{height:100%;overflow-x:hidden}body{margin:0;height:100vh;min-height:10
  border:1px solid rgba(148,163,184,.2);font-size:0.68rem;color:#cbd5e1;font-weight:800}
 .stat-pill b{color:#fbbf24;font-family:'JetBrains Mono',monospace;font-weight:800}
 
-.mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:18px;justify-content:center}
-.mode-card{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;
- padding:26px 20px 22px;border-radius:20px;cursor:pointer;color:#f8fafc;
- transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
- text-decoration:none}
-.mode-card:hover{transform:translateY(-4px)}
-.mode-card.teal{
- background:linear-gradient(180deg,rgba(13,148,136,.5) 0%,rgba(9,31,38,.96) 100%);
- border:1.5px solid #2dd4bf;
- box-shadow:0 10px 28px rgba(45,212,191,.16)}
-.mode-card.teal:hover{box-shadow:0 14px 34px rgba(45,212,191,.32);border-color:#99f6e4}
-.mode-card.blue{
- background:linear-gradient(180deg,rgba(29,78,216,.55) 0%,rgba(13,25,52,.95) 100%);
- border:1.5px solid #38bdf8;
- box-shadow:0 10px 28px rgba(14,165,233,.18)}
-.mode-card.blue:hover{box-shadow:0 14px 34px rgba(56,189,248,.32);border-color:#7dd3fc}
-.mode-card.purple{
- background:linear-gradient(180deg,rgba(109,40,217,.52) 0%,rgba(23,19,48,.95) 100%);
- border:1.5px solid #a855f7;
- box-shadow:0 10px 28px rgba(168,85,247,.16)}
-.mode-card.purple:hover{box-shadow:0 14px 34px rgba(168,85,247,.32);border-color:#d8b4fe}
+.mode-grid{display:grid;grid-template-columns:repeat(3,minmax(210px,260px));gap:18px;justify-content:center}
+/* Cada tarjeta elige un tono; el tono decide borde, fondo, etiqueta y progreso */
+.mode-card{--tono:148,163,184;--tono-fondo:23,33,56;--tono-etiqueta:linear-gradient(135deg,#2563eb,#38bdf8);--tono-texto:#7dd3fc;
+ position:relative;display:block;padding:18px 14px;border-radius:18px;text-align:center;cursor:pointer;color:#f8fafc;white-space:normal;
+ background:linear-gradient(160deg,rgba(var(--tono-fondo),.5) 0%,rgba(23,33,56,.88) 100%);
+ border:1px solid rgba(var(--tono),.45);
+ transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.mode-card:hover,.mode-card:active,.mode-card:focus-visible{transform:translateY(-3px);border-color:rgb(var(--tono));box-shadow:0 14px 30px rgba(var(--tono),.26)}
+.tono-azul{--tono:56,189,248;--tono-fondo:12,74,110}
+.tono-verde{--tono:52,211,153;--tono-fondo:6,78,59;--tono-etiqueta:linear-gradient(135deg,#059669,#10b981);--tono-texto:#6ee7b7}
+.tono-ambar{--tono:251,191,36;--tono-fondo:120,53,15;--tono-etiqueta:linear-gradient(135deg,#b45309,#d97706);--tono-texto:#fde68a}
+.tono-violeta{--tono:192,132,252;--tono-fondo:46,16,101;--tono-etiqueta:linear-gradient(135deg,#9333ea,#c084fc);--tono-texto:#e9d5ff}
+.tono-rosa{--tono:251,113,133;--tono-fondo:136,19,55;--tono-etiqueta:linear-gradient(135deg,#e11d48,#f43f5e);--tono-texto:#fda4af}
+.tono-principal{--tono:125,211,252;--tono-etiqueta:#facc15;--tono-texto:#fff;border:2px solid #7dd3fc;
+ background:linear-gradient(160deg,#1d4ed8 0%,#0369a1 100%);box-shadow:0 0 26px rgba(56,189,248,.45)}
+/* La etiqueta se apoya en el borde superior para no tapar nunca el icono */
+.new-pill{position:absolute;top:-9px;right:14px;background:var(--tono-etiqueta);color:#fff;font-size:.62rem;font-weight:900;
+ padding:3px 9px;border-radius:999px;letter-spacing:.5px;text-transform:uppercase;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.tono-principal .new-pill{color:#1e1b04}
+.mode-card .icon{display:grid;place-items:center;height:40px;margin-bottom:8px;font-size:2rem;line-height:1;color:var(--tono-texto)}
+.mode-card .icon svg{width:36px;height:36px;cursor:inherit}
+.mode-card b{display:block;font-size:1.02rem;font-weight:800;margin-bottom:5px}
+.mode-card small{display:block;color:#94a3b8;font-size:.78rem;line-height:1.38;font-weight:400}
+.tono-principal small{color:#e0f2fe}
+.mode-progress-badge{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;font-family:'JetBrains Mono',monospace;
+ font-size:.7rem;font-weight:800;background:rgba(var(--tono),.14);border:1px solid rgba(var(--tono),.42);color:var(--tono-texto)}
 
-.mode-badge{position:absolute;top:14px;right:14px;font-size:0.62rem;font-weight:900;
- letter-spacing:0.5px;text-transform:uppercase;padding:4px 10px;border-radius:999px}
-.mode-card.teal .mode-badge{background:#2dd4bf;color:#042f2e}
-.mode-card.blue .mode-badge{background:#fbbf24;color:#0f172a}
-.mode-card.purple .mode-badge{background:#c084fc;color:#1e1b4b}
-
-.mode-icon{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;
- font-size:2rem;margin:6px 0 12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
-.mode-card b{display:block;font-size:1.02rem;font-weight:800;margin-bottom:6px;letter-spacing:-.01em}
-.mode-card small{color:#cbd5e1;font-size:0.78rem;line-height:1.35;min-height:2.6em;font-weight:400}
-.mode-pill{margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:0.7rem;font-weight:800;padding:5px 12px;border-radius:999px;
- background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#e2e8f0}
-
-@media (max-width: 900px) {
-  .logo{width:68px;height:58px;font-size:2.2rem}
+@media (max-width:900px){
+  .logo{width:68px;height:60px;border-radius:17px}
   .hero-title{font-size:1.85rem;line-height:1.15}
-  .hero-sub{font-size:0.84rem}
-  .mode-icon{font-size:1.8rem}
+  .hero-sub{font-size:.84rem}
+  .mode-grid{grid-template-columns:minmax(0,370px)}
+  .mode-card{display:flex;align-items:center;text-align:left;gap:14px;padding:13px 16px}
+  .mode-card .icon{flex:0 0 36px;margin:0;font-size:1.8rem}
 }
 
 /* --- BOTONES / INPUTS --- */
 .row{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:flex-start}
-button,input{font-size:.9rem;font-weight:700;border-radius:12px;border:1px solid #334155;background:#172138;color:#f8fafc;padding:9px 14px}
-button{cursor:pointer}button:hover{border-color:#38bdf8}button:disabled{opacity:.4;cursor:default}
+button,input{font-size:.9rem;font-weight:700;border-radius:12px;border:1px solid #334155;background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);color:#e2e8f0;padding:9px 14px;transition:border-color .14s ease,color .14s ease,filter .14s ease}
+button{cursor:pointer}button:hover:not(:disabled){border-color:#38bdf8;color:#fff}button:disabled{opacity:.4;cursor:default}
+input{background:#060913;color:#fff}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
-.primary{background:linear-gradient(135deg,#1d4ed8,#0369a1);border-color:#7dd3fc}
-.teal-btn{background:linear-gradient(135deg,#0d9488,#0f766e);border-color:#5eead4}
+.primary{background:linear-gradient(135deg,#2563eb,#3b82f6);border-color:#60a5fa;color:#fff}
+.teal-btn{background:linear-gradient(135deg,#10b981,#059669);border-color:#6ee7b7}
 .bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
 input{width:190px;font-family:'JetBrains Mono',monospace}
 .kbd-hint{font-size:.76rem;color:#94a3b8;margin:2px 0 8px}
@@ -106,10 +101,11 @@ input{width:190px;font-family:'JetBrains Mono',monospace}
 
 /* --- JUEGO / PANELES ILUMINADOS --- */
 #game{max-width:1420px;margin:0 auto}
-.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;max-width:1020px;margin-left:auto;margin-right:auto}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 auto 8px;max-width:1020px;
+ padding:8px 12px;border:1px solid rgba(148,163,184,.2);border-radius:16px;background:rgba(13,19,34,.94)}
 .topbar-right{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
-.mode-tag{font-size:.78rem;font-weight:900;padding:5px 11px;border-radius:999px;
- background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);color:#7dd3fc;text-transform:uppercase;letter-spacing:.05em}
+.mode-tag{font-size:.76rem;font-weight:800;padding:6px 11px;border-radius:11px;
+ background:linear-gradient(135deg,#1d4ed8,#6d28d9);border:1.5px solid #a5b4fc;color:#fff;box-shadow:0 4px 14px rgba(79,70,229,.32)}
 .quad-hint{font-size:.78rem;font-weight:700;padding:5px 11px;border-radius:999px;min-height:28px;
  background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35);color:#fde047}
 #status{font-weight:900;font-size:1.05rem;min-height:1.5em;margin:6px 0 6px;color:#fde047}
@@ -124,7 +120,7 @@ input{width:190px;font-family:'JetBrains Mono',monospace}
 
 /* Tarjeta resumen de fin de partida */
 .summary-card{max-width:580px;margin:10px auto 14px;padding:16px 18px;border-radius:18px;
- background:linear-gradient(160deg,rgba(15,23,42,.98),rgba(23,37,84,.9));
+ background:linear-gradient(160deg,#131e38 0%,#090e1c 100%);
  border:1.5px solid #fbbf24;box-shadow:0 0 28px rgba(251,191,36,.22)}
 .summary-card h3{margin:0 0 10px;font-size:1.25rem;color:#fff}
 .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:12px}
@@ -273,11 +269,10 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
 .learn-quiz button.err{background:rgba(244,63,94,.25);border-color:#f43f5e;color:#fecdd3}
 #start:not(:disabled){background:linear-gradient(135deg,#facc15,#f59e0b)!important;color:#1e1b04!important;border-color:#fef08a!important;box-shadow:0 0 22px rgba(250,204,21,.75);animation:listo 1.4s ease-in-out infinite}
 @keyframes listo{50%{box-shadow:0 0 6px rgba(250,204,21,.35)}}
-@media (prefers-reduced-motion:reduce){#start:not(:disabled){animation:none}}
-.duel-box{max-width:660px;margin:16px auto;padding:14px;border-radius:18px;border:2px solid #f43f5e;background:linear-gradient(160deg,rgba(136,19,55,.4),rgba(23,33,56,.9))}
+@media (prefers-reduced-motion:reduce){#start:not(:disabled),.face::before,.pet-avatar-aura-wrap::before{animation:none!important}}
+.duel-box{max-width:660px;margin:16px auto;padding:14px;border-radius:18px;border:1px solid rgba(251,113,133,.6);background:linear-gradient(160deg,rgba(136,19,55,.5) 0%,rgba(23,33,56,.88) 100%)}
 .duel-box p{margin:6px 0;color:#cbd5e1;font-size:.88rem}
 .duel-box select{background:#172138;color:#f8fafc;border-radius:10px;padding:8px}
-.mode-card.rose{border-color:#f43f5e;background:linear-gradient(160deg,rgba(136,19,55,.55),rgba(23,33,56,.9))}
 #enemyPanel.waiting,#minePanel.waiting{border:3px solid #fde047!important;box-shadow:0 0 28px rgba(250,204,21,.7);animation:espera 1.3s ease-in-out infinite}
 @keyframes espera{50%{box-shadow:0 0 8px rgba(250,204,21,.3)}}
 @media (prefers-reduced-motion:reduce){#enemyPanel.waiting,#minePanel.waiting{animation:none}}
@@ -294,44 +289,31 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
 @media(max-width:760px){#duelInfo .shot span{display:block}#duelInfo .shot .sep{display:none}#duelInfo .shots{gap:4px 8px}#duelInfo .turn{font-size:1.05rem}}
 @media(max-width:480px){#duelInfo .shot .answer{font-size:min(4.1vw,1.05rem)}}
 #menu.duel-view>*:not(#duelBox){display:none!important}
-.profile-bar,#versus{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin:8px auto}
-#profileChip{display:flex;gap:10px;align-items:center}#profileChip span:last-child{color:#94a3b8;font-size:.85rem}
-.face{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid;font-size:1.6rem;background:#0f172a;flex:0 0 44px}
+#versus{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin:8px auto}
+.face{position:relative;display:inline-grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:50%;font-size:1.55rem;line-height:1;
+ background:radial-gradient(circle at 30% 25%,#334155,#0f172a);box-shadow:0 0 14px color-mix(in srgb,var(--pet-aura) 40%,transparent)}
+.face::before{content:"";position:absolute;inset:0;border:2px solid var(--pet-aura);border-radius:50%;animation:petAuraPulse 2.8s ease-in-out infinite;pointer-events:none}
 .face i{position:absolute;top:-15px;font-style:normal;font-size:1rem}
-#profileEdit{margin:8px auto;text-align:center}
-#avatarRow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
-#avatarRow button{font-size:1.5rem;padding:4px 8px}#avatarRow button.active{border:2px solid #fde047}
 #versus em{font-style:normal;font-weight:900;color:#fbbf24}
 .news{font-weight:900;font-size:1.15rem;color:#fde047;margin-bottom:10px}
   #duelPopup{position:relative;inset:auto;z-index:2;display:flex;justify-content:center;align-items:center;padding:0;margin:12px auto;overflow:visible;background:transparent;pointer-events:auto}
   #duelPopup.hide{display:none}
-  #duelPopup .pop{width:min(420px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;padding:26px;border-radius:24px;text-align:center;background:#0f172a;border:2px solid #fde047;box-shadow:0 0 40px rgba(250,204,21,.35)}
+  #duelPopup .pop{width:min(420px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;padding:26px;border-radius:24px;text-align:center;background:linear-gradient(160deg,#131e38 0%,#090e1c 100%);border:1.5px solid #fbbf24;box-shadow:0 0 40px rgba(250,204,21,.35)}
   #duelPopup .emoji{font-size:3.6rem}#duelPopup h2{margin:6px 0;font-size:1.8rem;color:#fde047}
   #duelPopup.lost .pop{border-color:#38bdf8;box-shadow:0 0 40px rgba(56,189,248,.3)}#duelPopup.lost h2{color:#7dd3fc}
   #duelPopup button{margin:6px}
-  #levelPath{margin:6px auto 16px;text-align:center}#levelPath small{color:#94a3b8}
   .steps{display:flex;gap:5px;justify-content:center;margin-bottom:6px}
   .step{display:grid;place-items:center;flex:0 1 34px;aspect-ratio:1;min-width:0;border-radius:9px;border:2px solid #334155;color:#94a3b8;font-weight:800;font-size:.85rem}
   .step.done{background:var(--c,#fde047);border-color:var(--c,#fde047);color:#0f172a}
   .step.now{border-color:var(--c);color:#fff;box-shadow:0 0 14px var(--c)}
   .accuracy{display:block;margin-top:10px;color:#e0f2fe;font-weight:700}
-  .mode-card.adventure{border:2px solid #fde047;background:linear-gradient(160deg,#1d4ed8,#0369a1);box-shadow:0 0 26px rgba(250,204,21,.4)}
-  .mode-card.adventure small{color:#e0f2fe}.mode-card.adventure .mode-icon{font-size:1.6rem}
   .free-level{margin:10px auto;text-align:center;color:#cbd5e1;font-size:.85rem}.free-level select{background:#172138;color:#f8fafc;border-radius:10px;padding:7px}
   .stage-wrap.is-learn .row{flex:1 1 470px;max-width:500px;margin:0}
   .stage-wrap.is-learn #enemyPanel{width:100%}
-  .overlay{position:fixed;inset:0;z-index:60;display:flex;justify-content:center;align-items:center;padding:16px 12px;overflow-y:auto;overscroll-behavior:contain;background:rgba(3,7,18,.9);text-align:center}
-  .overlay.hide{display:none}.overlay .box{width:min(520px,100%);padding:16px;border-radius:20px;background:#0f172a;border:2px solid #fde047}
+  .overlay{position:fixed;inset:0;z-index:60;display:flex;justify-content:center;align-items:center;padding:16px 12px;overflow-y:auto;overscroll-behavior:contain;background:rgba(2,6,23,.86);backdrop-filter:blur(8px);text-align:center}
+  .overlay.hide{display:none}.overlay .box{width:min(520px,100%);padding:20px;border-radius:22px;background:linear-gradient(160deg,#131e38 0%,#090e1c 100%);border:1px solid rgba(56,189,248,.45);box-shadow:0 24px 60px rgba(0,0,0,.6)}
   #quizPlane{width:min(440px,100%,58vh);touch-action:manipulation;cursor:crosshair}#dipCanvas{width:100%;height:auto;border-radius:12px}
-  #quiz h3{margin:8px 0}#menuDiploma{display:block;margin:0 auto 12px}#menuDiploma.hide{display:none}
-  #editProfile{border-radius:999px}
-  #profileModal{z-index:55}#profileModal h3{margin:14px 0 8px;font-size:1rem}
-  .modal-head{display:flex;justify-content:space-between;align-items:center}.modal-head h2{margin:0;font-size:1.3rem}
-  #profileBig{display:flex;flex-direction:column;align-items:center;gap:6px;margin:14px 0 6px}
-  #profileBig .face{width:86px;height:86px;flex-basis:86px;font-size:3rem;border-width:4px}#profileBig .face i{top:-24px;font-size:1.6rem}
-  #profileBig span:last-child{color:#94a3b8}
-  #auraInfo i{display:inline-block;width:18px;height:18px;border-radius:50%;margin:3px}#auraInfo small,#marks{display:block;color:#94a3b8;font-size:.82rem}
-  #resetProfile{margin-top:12px}
+  #quiz h3{margin:8px 0}
   #myCode{font:900 3.4rem 'JetBrains Mono',monospace;letter-spacing:8px;color:#fde047}
   #rivalCode{text-transform:uppercase;width:150px;font-size:1.4rem;text-align:center}
 #codeBox{position:static;inset:auto;z-index:auto;display:block;padding:0;margin:12px auto;background:transparent;overflow:visible}
@@ -374,9 +356,6 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
   #resumeText{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .resume-card button{flex:none;background:none;border-color:transparent;padding:6px 10px;font-size:.85rem}
   #resumeGo{color:#7dd3fc;text-decoration:underline;text-underline-offset:3px}#resumeDrop{color:#94a3b8}
-  /* iconos de los modos sin marco */
-  .mode-card .mode-icon{background:none!important;border:0!important;box-shadow:none!important;width:auto!important;height:auto!important;padding:0!important;margin:0 auto 6px!important}
-  #menu .profile-bar{margin:0 auto 18px}
   .howto{flex-basis:100%;color:#cbd5e1;font-size:.85rem}.howto summary{cursor:pointer;color:#7dd3fc;font-weight:800}.howto p{max-width:480px;margin:6px auto}
   @media (hover:none),(max-width:700px){#kbdHint{display:none!important}}
   /* móvil: el plano primero; botones, barcos e historial debajo */
@@ -388,24 +367,225 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     #stageWrap{margin:4px auto}#stageWrap>.row{order:1;width:100%}#stageWrap>.ship-dock{order:2}#stageWrap>.side-feed{order:3}
     #stageWrap .panel{display:flex;flex-direction:column;padding:8px}#stageWrap .panel .fleet-bar{order:3}
   }
-  #profileModal .box{width:min(520px,100%);border:1px solid rgba(148,163,184,.3);padding:20px;text-align:left;margin:auto}
-  #profileModal h3{margin:18px 0 8px;font-size:.78rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em}
-  #profileClose{width:38px;height:38px;padding:0;border-radius:50%}
-  .pf-hero{display:flex;gap:16px;align-items:center;margin-top:16px;padding:16px;border-radius:18px;background:linear-gradient(135deg,rgba(29,78,216,.35),rgba(13,19,34,.9))}
-  #profileModal #profileBig{margin:0}.pf-id{flex:1;min-width:0}.pf-id label{font-size:.75rem;color:#93c5fd;font-weight:800}
-  #profileModal #nameInput{display:block;width:100%;margin:3px 0 6px;font-size:1.25rem}#pfGoal{margin:0;color:#fde047;font-size:.88rem;line-height:1.35}
-  #profileModal #profileEdit{text-align:left;margin:0}
-  #profileModal #avatarRow{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:0}#profileModal #avatarRow button{padding:6px 0}
-  #levelPath{display:grid;gap:8px;margin:0;text-align:left}
-  .stage-card{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid rgba(148,163,184,.18);background:#0b1120}
-  .stage-card.here{border-color:#38bdf8;background:#10203d}
-  .stage-name{flex:0 0 82px}.stage-name b,.stage-name small{display:block}.stage-name small{color:#94a3b8}
-  .stage-card .steps{margin:0;justify-content:flex-start;flex:1;min-width:0}
-  #profileModal #marks{margin-top:8px}
-  .pf-actions{display:flex;gap:8px;margin-top:18px}.pf-actions .primary{flex:1;padding:13px;font-size:1rem}#menuDiploma.hide{display:none}
-  #profileModal #menuDiploma{margin:0}
-  #profileModal #resetProfile{display:block;margin:12px auto 0;background:none;border:0;color:#94a3b8;text-decoration:underline;font-size:.8rem}
-  @media(max-width:480px){#profileModal #avatarRow{grid-template-columns:repeat(4,1fr)}#profileModal .box{padding:14px}.stage-name{flex-basis:70px}.stage-card{padding:9px}}
+
+  /* --- PERFIL: bloque compartido con Make 24 y EquilibraX (si cambia en una, cambiarlo en las tres) --- */
+  @keyframes petAuraPulse {
+    0%, 100% { opacity: 0.55; transform: scale(0.97); }
+    50% { opacity: 1; transform: scale(1.04); }
+  }
+  .splash-profile-panel {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: max-content;
+    max-width: 100%;
+    margin: 0 auto 24px;
+    padding: 8px 12px;
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.78);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  }
+  .splash-profile-greeting { color: #dbeafe; font-size: 0.9rem; font-weight: 900; overflow-wrap: anywhere; min-width: 0; }
+  .splash-profile-edit {
+    border: 1px solid rgba(245, 158, 11, 0.48);
+    border-radius: 999px;
+    padding: 8px 12px;
+    color: #fde68a;
+    background: rgba(120, 53, 15, 0.25);
+    font-weight: 900;
+    font-size: 0.78rem;
+  }
+  .splash-profile-edit:hover:not(:disabled) { background: rgba(120, 53, 15, 0.42); border-color: #fbbf24; }
+  .profile-card {
+    width: min(480px, 100%);
+    max-height: 92dvh;
+    overflow-y: auto;
+    margin: 0 auto;
+    padding: 22px;
+    background: linear-gradient(160deg, #131e38 0%, #090e1c 100%);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 22px;
+    color: #f8fafc;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  }
+  .profile-card h2 { margin: 0 0 6px; font-size: 1.45rem; font-weight: 900; }
+  .profile-card p { color: #cbd5e1; margin: 0 0 14px; font-size: 0.88rem; line-height: 1.45; }
+  .profile-label { display: block; margin: 0 0 7px; font-size: 0.88rem; font-weight: 800; color: #e2e8f0; }
+  .profile-name-input {
+    width: 100%;
+    padding: 12px 14px;
+    margin: 0 0 16px;
+    border-radius: 12px;
+    border: 2px solid #334155;
+    background: #060913;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+  }
+  .profile-name-input:focus { border-color: var(--accent-cyan); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15); }
+  .avatar-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; }
+  .avatar-choice {
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    padding: 9px 4px;
+    border: 2px solid rgba(148, 163, 184, 0.25);
+    border-radius: 14px;
+    background: rgba(30, 41, 59, 0.65);
+  }
+  .avatar-choice .animal { font-size: 1.9rem; line-height: 1.2; }
+  .avatar-choice .animal-name { font-size: 0.74rem; font-weight: 800; color: #cbd5e1; }
+  .avatar-choice.selected {
+    border-color: #38bdf8;
+    background: linear-gradient(145deg, rgba(3, 105, 161, 0.55), rgba(30, 41, 59, 0.9));
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+  }
+  .btn-profile {
+    width: 100%;
+    padding: 12px 18px;
+    border: 1px solid #60a5fa;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff;
+    font-weight: 900;
+    font-size: 0.98rem;
+  }
+  .btn-profile:hover:not(:disabled) { filter: brightness(1.12); }
+
+  .pet-profile-card {
+    width: min(1040px, 100%);
+    max-height: 93dvh;
+    overflow-y: auto;
+    background: linear-gradient(160deg, #131e38 0%, #090e1c 100%);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 22px;
+    padding: 20px;
+    color: #f8fafc;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  }
+  .pet-profile-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+  .pet-profile-head h2 { margin: 0; font-size: 1.4rem; font-weight: 900; }
+  .pet-profile-intro { margin: 0 0 14px; color: #bdcbe0; font-size: 0.84rem; line-height: 1.45; }
+  .pet-profile-grid { display: grid; grid-template-columns: minmax(290px, 0.8fr) minmax(0, 1.2fr); gap: 16px; align-items: stretch; }
+  .pet-profile-left, .pet-profile-right {
+    background: rgba(7, 14, 29, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 18px;
+    padding: 14px;
+    min-width: 0;
+  }
+  .pet-profile-left { display: flex; flex-direction: column; gap: 10px; }
+  .pet-profile-right h3 { margin: 0 0 4px; font-size: 1.08rem; font-weight: 900; }
+  .pet-learning-intro { margin: 0 0 12px; color: #aab8ca; font-size: 0.8rem; line-height: 1.4; }
+  .pet-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    min-height: 146px;
+    padding: 18px 12px 12px;
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  .pet-preview-name { font-size: 1.3rem; font-weight: 900; overflow-wrap: anywhere; }
+  .pet-info-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 16px;
+    background: rgba(30, 41, 59, 0.55);
+    color: #aab8ca;
+    font-size: 0.78rem;
+    line-height: 1.42;
+    text-align: left;
+  }
+  .pet-info-box strong { color: #e2e8f0; font-size: 0.92rem; }
+  .pet-info-box .pet-info-icon { font-size: 1.6rem; flex-shrink: 0; }
+  .pet-info-box.activo { border-color: rgba(251, 191, 36, 0.8); background: linear-gradient(115deg, rgba(120, 83, 10, 0.34), rgba(88, 58, 8, 0.2)); color: #fef3c7; }
+  .pet-info-box.activo strong { color: #fff; }
+  .pet-info-box:not(.activo) .pet-info-icon { filter: grayscale(0.7); opacity: 0.7; }
+  .aura-dots { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0 4px; }
+  .aura-dots span { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.55); }
+  .aura-dots .actual { outline: 2px solid #fff; outline-offset: 1px; }
+  .pet-course-row { margin-top: 8px; padding: 10px 11px; border-radius: 14px; background: rgba(30, 41, 59, 0.72); }
+  .pet-course-top, .pet-course-note { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .pet-course-name { font-size: 0.86rem; font-weight: 900; color: #f1f5f9; }
+  .pet-course-value { font-size: 0.8rem; font-weight: 900; color: #cbd5e1; white-space: nowrap; }
+  .pet-course-bar { height: 7px; margin-top: 7px; border-radius: 99px; background: rgba(148, 163, 184, 0.2); overflow: hidden; }
+  .pet-course-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #38bdf8, #34d399); }
+  .pet-course-note { align-items: flex-start; margin-top: 5px; font-size: 0.72rem; line-height: 1.35; color: #aab8ca; }
+  .pet-course-note strong { color: #7dd3fc; font-weight: 800; text-align: right; }
+  .pet-profile-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  .pet-reset-hint { font-size: 0.72rem; color: #94a3b8; line-height: 1.35; }
+  .pet-reset-btn { padding: 10px 14px; border: 1px solid rgba(248, 113, 113, 0.58); background: rgba(127, 29, 29, 0.25); color: #fecaca; font-weight: 900; border-radius: 12px; }
+  .pet-reset-btn:hover:not(:disabled) { background: rgba(127, 29, 29, 0.48); border-color: #f87171; }
+  .pet-reset-dialog {
+    width: min(400px, 100%);
+    padding: 20px;
+    border-radius: 18px;
+    background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid rgba(248, 113, 113, 0.55);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    text-align: center;
+  }
+  .pet-reset-dialog h3 { margin: 0 0 8px; font-size: 1.08rem; }
+  .pet-reset-dialog p { margin: 0 0 16px; font-size: 0.86rem; color: #cbd5e1; line-height: 1.5; }
+  .pet-reset-dialog-actions { display: flex; gap: 9px; }
+  .pet-reset-dialog-actions button { flex: 1; padding: 11px; border-radius: 12px; }
+  .pet-reset-confirm-btn { background: #b91c1c; border-color: #f87171; color: #fff; }
+
+  .profile-actions { display: flex; gap: 10px; }
+  .profile-cancel { flex: 1; border-radius: 14px; background: #334155; border-color: #64748b; }
+  .pet-avatar-aura-wrap { position: relative; flex: 0 0 104px; width: 104px; height: 104px; display: grid; place-items: center; }
+  .pet-avatar-aura-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 3px solid var(--pet-aura, #38bdf8);
+    box-shadow: 0 0 18px var(--pet-aura, #38bdf8), inset 0 0 12px color-mix(in srgb, var(--pet-aura, #38bdf8) 35%, transparent);
+    animation: petAuraPulse 2.8s ease-in-out infinite;
+  }
+  .pet-preview-avatar { position: relative; z-index: 1; font-size: 4rem; line-height: 1; }
+  .pet-master-crown { position: absolute; z-index: 3; top: -15px; left: 50%; transform: translateX(-50%); font-size: 1.8rem; line-height: 1; display: none; }
+  .pet-avatar-aura-wrap.is-master .pet-master-crown { display: block; }
+  @media (max-width: 760px) {
+    .splash-profile-panel { gap: 9px; padding: 7px 10px; }
+    .splash-profile-greeting { font-size: 0.8rem; }
+    .splash-profile-edit { padding: 7px 10px; font-size: 0.72rem; }
+    .profile-card { padding: 18px 15px; }
+    .pet-profile-card { padding: 14px; }
+    .pet-profile-grid { grid-template-columns: 1fr; }
+    .pet-profile-footer { align-items: stretch; flex-direction: column; }
+  }
+
+  /* --- PERFIL: lo propio de Barquitos --- */
+  #profileModal{z-index:55}#editModal{z-index:57}#resetModal{z-index:58}
+  #profileModal .pet-profile-card{margin:auto;text-align:left}
+  #editModal .profile-card,#resetModal .pet-reset-dialog{margin:auto}
+  .profile-name-input{font-family:'Outfit',system-ui,sans-serif}
+  .avatar-choice{display:flex;align-items:center}
+  .stage-row.here{outline:1px solid rgba(56,189,248,.7);background:rgba(12,74,110,.4)}
+  .stage-row .steps{justify-content:flex-start;margin:9px 0 0}
+  .step{flex-basis:32px}
+  .pf-actions{display:flex;gap:9px;margin-top:auto}
+  .pf-actions .btn-continue{flex:1;padding:12px 18px;font-size:.98rem;border-radius:14px;background:linear-gradient(135deg,#10b981 0%,#059669 100%);border-color:#6ee7b7;color:#fff}
+  .pf-actions #menuDiploma{border-radius:14px;border-color:#fbbf24;color:#fde68a}
 </style></head><body>
 
 <div id="quiz" class="overlay hide" role="dialog" aria-modal="true"><div class="box">
@@ -417,110 +597,99 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     <canvas id="dipCanvas" width="1000" height="700" role="img" aria-label="Diploma de la corona"></canvas>
     <div class="bar"><button type="button" class="primary" id="dipSave">Descargar diploma</button><button type="button" id="dipClose">Cerrar</button></div>
   </div></div>
-  <div id="profileModal" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="profileTitle"><div class="box">
-    <div class="modal-head"><h2 id="profileTitle">Mi perfil</h2><button type="button" id="profileClose" aria-label="Cerrar">✕</button></div>
-    <div class="pf-hero">
-      <div id="profileBig"></div>
-      <div class="pf-id">
-        <label for="nameInput">Tu nombre</label>
-        <input id="nameInput" maxlength="16" placeholder="Escribe tu nombre o apodo">
-        <p id="pfGoal"></p>
+  <div id="profileModal" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <div class="pet-profile-card">
+      <div class="pet-profile-head"><h2 id="profileTitle">👤 Mi perfil</h2><button type="button" id="profileClose">Cerrar ✕</button></div>
+      <p class="pet-profile-intro">Tu mascota evoluciona contigo: gana batallas en la Aventura para conseguir las 10 auras y la corona.</p>
+      <div class="pet-profile-grid">
+        <section class="pet-profile-left">
+          <div class="pet-preview">
+            <div class="pet-avatar-aura-wrap" id="profileBig"><span class="pet-preview-avatar" id="profileBigAvatar"></span><span class="pet-master-crown" role="img" aria-label="Corona">👑</span></div>
+            <strong class="pet-preview-name" id="profileBigName"></strong>
+          </div>
+          <button type="button" class="btn-profile" id="profileEditOpen">✏️ Editar nombre y mascota</button>
+          <div class="pet-info-box activo" id="auraInfo"></div>
+          <div class="pet-info-box" id="crownInfo"></div>
+          <div class="pf-actions">
+            <button type="button" class="btn-continue" id="pfPlay"></button>
+            <button type="button" id="menuDiploma" class="hide">🎓 Mi diploma</button>
+          </div>
+        </section>
+        <section class="pet-profile-right" aria-labelledby="pathTitle">
+          <h3 id="pathTitle">🧭 Camino a la corona</h3><p class="pet-learning-intro">Tu nivel en la Aventura y lo que has conseguido en cada plano.</p>
+          <div class="pet-course-row">
+            <div class="pet-course-top"><span class="pet-course-name" id="pfLevel"></span><span class="pet-course-value" id="pfWins"></span></div>
+            <div class="pet-course-bar"><span id="pfFill"></span></div>
+          </div>
+          <div id="levelPath"></div>
+          <div class="pet-course-row" id="learnRow"></div>
+        </section>
       </div>
+      <div class="pet-profile-footer"><span class="pet-reset-hint">Para dispositivos compartidos: deja el perfil como nuevo.</span><button type="button" class="pet-reset-btn" id="resetProfile">↻ Reiniciar mi progreso</button></div>
     </div>
-    <div id="profileEdit"><h3>Elige tu avatar</h3><div id="avatarRow"></div></div>
-    <h3>Camino a la corona</h3><div id="levelPath"></div><div id="marks"></div>
-    <div class="pf-actions">
-      <button type="button" class="primary" id="pfPlay"></button>
-      <button type="button" id="menuDiploma" class="hide">🎓 Mi diploma</button>
+  </div>
+  <div id="editModal" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <div class="profile-card">
+      <div style="font-size:2.4rem;margin-bottom:5px" id="editPreview" aria-hidden="true"></div>
+      <h2 id="editTitle">Tu perfil</h2>
+      <p>Puedes cambiar tu nombre o mascota cuando quieras. Tu progreso no se modifica.</p>
+      <label for="nameInput" class="profile-label">Tu nombre o apodo</label>
+      <input id="nameInput" class="profile-name-input" maxlength="16" autocomplete="nickname" placeholder="Por ejemplo, Alex">
+      <div class="profile-label">Elige tu mascota</div>
+      <div class="avatar-grid" id="avatarRow"></div>
+      <div class="profile-actions"><button type="button" class="profile-cancel" id="editCancel">Cancelar</button><button type="button" class="btn-profile" id="editSave">Guardar cambios</button></div>
     </div>
-    <button type="button" id="resetProfile">Reiniciar mi progreso</button>
-  </div></div>
+  </div>
+  <div id="resetModal" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+    <div class="pet-reset-dialog"><h3 id="resetTitle">⚠️ ¿Reiniciar tu progreso?</h3>
+      <p>Volverás al nivel 1 y perderás la corona y tus mejores marcas. También se borran tu nombre, tu mascota y la partida guardada.</p>
+      <div class="pet-reset-dialog-actions"><button type="button" id="resetCancel">Cancelar</button><button type="button" class="pet-reset-confirm-btn" id="resetConfirm">Sí, reiniciar</button></div></div>
+  </div>
   <section id="menu">
   <div class="logo" aria-hidden="true">
-    <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#1e1b04" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M2 20c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/>
       <path d="M4 16l2-7h12l2 7"/>
       <path d="M12 9V4l5 2.5L12 9"/>
     </svg>
   </div>
-  <h1 class="hero-title">Barquitos <span>Cartesianos</span></h1>
+  <h1 class="hero-title">Barquitos Cartesianos</h1>
   <p class="hero-sub">Aprende las coordenadas (x, y) en batallas navales</p>
-  <div class="profile-bar"><div id="profileChip"></div><button type="button" id="editProfile">👤 Mi perfil</button></div>
+  <div class="splash-profile-panel" role="region" aria-label="Mi perfil de jugador"><div id="profileChip" style="display:contents"></div><button type="button" class="splash-profile-edit" id="editProfile">👤 Mi perfil</button></div>
 
   <div id="resumeCard" class="resume-card hide" role="region" aria-label="Partida sin terminar">
     <span id="resumeText"></span><button type="button" id="resumeGo">Continuar</button><button type="button" id="resumeDrop" aria-label="Descartar la partida" title="Descartar la partida">✕</button>
   </div>
   <div class="mode-grid">
-    <button class="mode-card adventure" id="advCard">
-      <span class="mode-badge">Modo principal</span>
-      <div class="mode-icon" aria-hidden="true">👑</div>
-      <b>Aventura</b>
-      <small>Sube tu nivel ganando batallas</small>
-      <span class="mode-pill" id="advLevel"></span>
+    <button type="button" class="mode-card tono-verde" id="startLearn">
+      <span class="new-pill">Empieza aquí</span>
+      <span class="icon" aria-hidden="true">🎓</span>
+      <span class="mode-text"><b>Modo Aprendizaje</b><small>10 barcos objetivo, distintos en cada partida: cuadrantes, ejes y negativos</small><span class="mode-progress-badge">Escribe (x, y)</span></span>
     </button>
-    <button class="mode-card rose" id="duelCard">
-      <span class="mode-badge">En pareja</span>
-      <div class="mode-icon" aria-hidden="true">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fda4af" stroke-width="2.2" stroke-linecap="round">
-          <circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-6 10-6 10 0M14 20c0-4 7-4 7 0"/>
-        </svg>
-      </div>
-      <b>Contra un compañero</b>
-      <small>Colocad vuestras flotas, intercambiad códigos y disparad en voz alta</small>
-      <span class="mode-pill">2 jugadores</span>
+    <button type="button" class="mode-card tono-principal" id="advCard">
+      <span class="new-pill">Modo principal</span>
+      <span class="icon" aria-hidden="true">👑</span>
+      <span class="mode-text"><b>Aventura</b><small>Sube tu nivel ganando batallas</small><span class="mode-progress-badge" id="advLevel"></span></span>
     </button>
-    <button class="mode-card teal" id="startLearn">
-      <span class="mode-badge">Empieza aquí</span>
-      <div class="mode-icon" aria-hidden="true">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 10L12 5 2 10l10 5 10-5z"/>
-          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-        </svg>
-      </div>
-      <b>Modo Aprendizaje</b>
-      <small>10 barcos objetivo, distintos en cada partida: cuadrantes, ejes y negativos</small>
-      <span class="mode-pill">Escribe (x, y)</span>
+    <button type="button" class="mode-card tono-rosa" id="duelCard">
+      <span class="new-pill">En pareja</span>
+      <span class="icon" aria-hidden="true">🤝</span>
+      <span class="mode-text"><b>Contra un compañero</b><small>Colocad vuestras flotas, intercambiad códigos y disparad en voz alta</small><span class="mode-progress-badge">2 jugadores</span></span>
     </button>
-
-    <button class="mode-card blue" data-min="0">
-      <span class="mode-badge">Batalla</span>
-      <div class="mode-icon" aria-hidden="true">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 20h16M4 20V4"/>
-          <circle cx="10" cy="14" r="2" fill="#fbbf24" stroke="none"/>
-          <circle cx="16" cy="8" r="2" fill="#38bdf8" stroke="none"/>
-        </svg>
-      </div>
-      <b>Plano de 0 a 10</b>
-      <small>Solo coordenadas positivas en el primer cuadrante. Ideal para empezar a jugar</small>
-      <span class="mode-pill">0 ≤ x, y ≤ 10</span>
+    <button type="button" class="mode-card tono-azul" data-min="0">
+      <span class="new-pill">Batalla</span>
+      <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M4 20V4"/><circle cx="10" cy="14" r="2" fill="#fbbf24" stroke="none"/><circle cx="16" cy="8" r="2" fill="#38bdf8" stroke="none"/></svg></span>
+      <span class="mode-text"><b>Plano de 0 a 10</b><small>Solo coordenadas positivas en el primer cuadrante. Ideal para empezar a jugar</small><span class="mode-progress-badge">0 ≤ x, y ≤ 10</span></span>
     </button>
-
-    <button class="mode-card teal" data-min="-5" data-max="5">
-      <span class="mode-badge">Como en papel</span>
-      <div class="mode-icon" aria-hidden="true">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round">
-          <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/>
-          <circle cx="16.5" cy="7.5" r="1.8" fill="#fbbf24" stroke="none"/><circle cx="7.5" cy="16.5" r="1.8" fill="#38bdf8" stroke="none"/>
-        </svg>
-      </div>
-      <b>Plano de −5 a 5</b>
-      <small>Cuatro cuadrantes, con puntos más grandes</small>
-      <span class="mode-pill">−5 ≤ x, y ≤ 5</span>
+    <button type="button" class="mode-card tono-ambar" data-min="-5" data-max="5">
+      <span class="new-pill">Como en papel</span>
+      <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/><circle cx="16.5" cy="7.5" r="1.8" fill="#fbbf24" stroke="none"/><circle cx="7.5" cy="16.5" r="1.8" fill="#38bdf8" stroke="none"/></svg></span>
+      <span class="mode-text"><b>Plano de −5 a 5</b><small>Cuatro cuadrantes, con puntos más grandes</small><span class="mode-progress-badge">−5 ≤ x, y ≤ 5</span></span>
     </button>
-    <button class="mode-card purple" data-min="-10">
-      <span class="mode-badge">4 cuadrantes</span>
-      <div class="mode-icon" aria-hidden="true">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d8b4fe" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3v18M3 12h18"/>
-          <circle cx="7" cy="7" r="1.8" fill="#fbbf24" stroke="none"/>
-          <circle cx="17" cy="16" r="1.8" fill="#f43f5e" stroke="none"/>
-          <circle cx="8" cy="17" r="1.8" fill="#38bdf8" stroke="none"/>
-        </svg>
-      </div>
-      <b>Plano de −10 a 10</b>
-      <small>Cuatro cuadrantes completos con números positivos y negativos</small>
-      <span class="mode-pill">−10 ≤ x, y ≤ 10</span>
+    <button type="button" class="mode-card tono-violeta" data-min="-10">
+      <span class="new-pill">4 cuadrantes</span>
+      <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><circle cx="7" cy="7" r="1.8" fill="#fbbf24" stroke="none"/><circle cx="17" cy="16" r="1.8" fill="#f43f5e" stroke="none"/><circle cx="8" cy="17" r="1.8" fill="#38bdf8" stroke="none"/></svg></span>
+      <span class="mode-text"><b>Plano de −10 a 10</b><small>Cuatro cuadrantes completos con números positivos y negativos</small><span class="mode-progress-badge">−10 ≤ x, y ≤ 10</span></span>
     </button>
   </div>
 
@@ -532,7 +701,7 @@ svg{width:100%;touch-action:manipulation;font-family:'JetBrains Mono',monospace;
     </div>
     <div class="duel-player">
       <div class="duel-self-line" id="duelOwnIdentity"></div>
-      <button type="button" class="duel-edit-profile" id="duelEditProfile">Cambiar nombre o avatar</button>
+      <button type="button" class="duel-edit-profile" id="duelEditProfile">Cambiar nombre o mascota</button>
     </div>
     <ol class="duel-steps">
       <li><span><b>Elegid el mismo modo</b> y colocad cada uno vuestros barcos</span></li>
@@ -1397,6 +1566,8 @@ function showSummary(won,isLearnDone=false){
 /* --- PERFIL, AURAS Y NIVELES --- */
 const PROFILE_KEY='barquitos_profile';
 const AVATARS=['🦊','🐼','🦉','🐱','🐸','🐯','🐰','🐵'];
+const AVATAR_NAMES=['Zorro','Panda','Búho','Gato','Rana','Tigre','Conejo','Mono'];
+const AURA_NAMES=['Ola','Laguna','Alga','Palmera','Sol','Atardecer','Coral','Medusa','Tormenta','Faro'];
 const AURAS=['#38bdf8','#2dd4bf','#4ade80','#a3e635','#facc15','#fb923c','#fb7185','#e879f9','#a78bfa','#fde047'];
 let profile={name:'',avatar:'🦊',level:1,crown:false,best:{}};
 try{
@@ -1409,28 +1580,39 @@ try{
 }catch(_){}
 const saveProfile=()=>{try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch(_){}};
 const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const face=(icon,color,crown)=>`<span class="face" style="border-color:${color};box-shadow:0 0 14px ${color}">${crown?'<i>👑</i>':''}${icon}</span>`;
+const face=(icon,color,crown)=>`<span class="face" style="--pet-aura:${color}">${crown?'<i>👑</i>':''}${icon}</span>`;
 const myFace=()=>face(profile.avatar,AURAS[profile.level-1],profile.crown);
 const myName=()=>esc(profile.name||'Jugador');
 function renderProfile(){
-  $('profileChip').innerHTML=`${myFace()}<b>${myName()}</b><span>${profile.crown?'Corona conseguida':`Nivel ${profile.level} de 10`}</span>`;
+  $('profileChip').innerHTML=`${myFace()}<span class="splash-profile-greeting">¡Qué bien tenerte aquí${profile.name?`, ${myName()}`:''}!</span>`;
   if($('duelOwnIdentity'))$('duelOwnIdentity').innerHTML=`${myFace()}<b>${myName()}</b>`;
   const cell=i=>{const n=i+1,done=profile.crown||n<profile.level,now=!profile.crown&&n===profile.level;
     return `<span class="step${done?' done':''}${now?' now':''}" style="--c:${AURAS[i]}" title="Nivel ${n}">${done?'✓':n}</span>`;};
-  $('levelPath').innerHTML=[[0,3,'0 a 10','5 barcos'],[3,6,'−5 a 5','7 barcos'],[6,10,'−10 a 10','10 barcos']].map(([from,to,plane,ships])=>{
-    const here=!profile.crown&&profile.level>from&&profile.level<=to;
-    return `<div class="stage-card${here?' here':''}"><div class="stage-name"><b>${plane}</b><small>${ships}</small></div>
-      <div class="steps">${[...Array(to-from)].map((_,i)=>cell(from+i)).join('')}${to===10?`<span class="step crown${profile.crown?' done':''}">👑</span>`:''}</div></div>`;
+  const levelsDone=profile.crown?10:profile.level-1,left=10-levelsDone,aura=AURAS[profile.level-1];
+  $('levelPath').innerHTML=[[0,3,'0 a 10','5 barcos','a0'],[3,6,'−5 a 5','7 barcos','a-5'],[6,10,'−10 a 10','10 barcos','a-10']].map(([from,to,plane,ships,mark])=>{
+    const here=!profile.crown&&profile.level>from&&profile.level<=to,best=profile.best[mark];
+    return `<div class="pet-course-row stage-row${here?' here':''}"><div class="pet-course-top"><span class="pet-course-name">Plano de ${plane}</span><span class="pet-course-value">${Math.max(0,Math.min(to,levelsDone)-from)}/${to-from}</span></div>
+      <div class="steps">${[...Array(to-from)].map((_,i)=>cell(from+i)).join('')}${to===10?`<span class="step crown${profile.crown?' done':''}">👑</span>`:''}</div>
+      <div class="pet-course-note"><span>Niveles ${from+1} a ${to} · ${ships}</span><strong>${best===undefined?'Sin marca todavía':`Mejor precisión: ${best} %`}</strong></div></div>`;
   }).join('');
-  const left=11-profile.level;
-  $('pfGoal').textContent=profile.crown?'👑 Has conseguido la corona':`Nivel ${profile.level} de 10 · ${left===1?'te falta 1 victoria':`te faltan ${left} victorias`} para la corona`;
+  $('pfLevel').textContent=profile.crown?'👑 Aventura completada':`⭐ Nivel ${profile.level} de 10`;
+  $('pfWins').textContent=`${levelsDone} / 10 victorias`;
+  $('pfFill').style.width=`${levelsDone*10}%`;
+  const learn=loadStats().learn||{best:0,done:0};
+  $('learnRow').innerHTML=`<div class="pet-course-top"><span class="pet-course-name">🎓 Modo Aprendizaje</span><span class="pet-course-value">${learn.done?`${learn.best}/10`:'—'}</span></div>
+    <div class="pet-course-bar"><span style="width:${learn.best*10}%"></span></div>
+    <div class="pet-course-note"><span>${learn.done?'Tu mejor resultado a la primera':'Disponible para practicar'}</span><strong>${learn.done?`${learn.done} ${learn.done===1?'vez completado':'veces completado'}`:'10 barcos objetivo'}</strong></div>`;
+  $('auraInfo').innerHTML=`<span class="pet-info-icon">✨</span><div><strong>Aura ${AURA_NAMES[profile.level-1]}</strong><div class="aura-dots">${AURAS.map((c,i)=>
+    `<span title="Nivel ${i+1}: ${AURA_NAMES[i]}" class="${i===profile.level-1?'actual':''}" style="background:${c}"></span>`).join('')}</div>Cambia de color en cada nivel · ${profile.level} de 10</div>`;
+  $('crownInfo').classList.toggle('activo',profile.crown);
+  $('crownInfo').innerHTML=`<span class="pet-info-icon">👑</span><div><strong>Corona</strong><br>${profile.crown?'¡Conseguida! Ya la lleva tu mascota.':`Se consigue al ganar el nivel 10. ${left===1?'Te falta 1 victoria.':`Te faltan ${left} victorias.`}`}</div>`;
   $('pfPlay').textContent=profile.crown?'Jugar el nivel final':`▶ Jugar nivel ${profile.level}`;
   $('menuDiploma').classList.toggle('hide',!profile.crown);
-  $('profileBig').innerHTML=myFace();
-  const marks=[['a0','0 a 10'],['a-5','−5 a 5'],['a-10','−10 a 10']].filter(([k])=>profile.best[k]!==undefined);
-  $('marks').textContent=marks.length?'Mejor precisión: '+marks.map(([k,n])=>`${n}: ${profile.best[k]} %`).join(' · '):'';
+  $('profileBig').style.setProperty('--pet-aura',aura);
+  $('profileBig').classList.toggle('is-master',profile.crown);
+  $('profileBigAvatar').textContent=profile.avatar;
+  $('profileBigName').textContent=profile.name||'Jugador';
   $('advLevel').textContent=profile.crown?'Corona conseguida · juega el final':`Jugar nivel ${profile.level}`;
-  document.querySelectorAll('[data-avatar]').forEach(b=>b.classList.toggle('active',b.dataset.avatar===profile.avatar));
 }
 function renderVersus(){
   if($('start'))$('start').dataset.duel=duelSetup?'1':'';
@@ -2201,21 +2383,36 @@ $('popDiploma').onclick=showDiploma;$('menuDiploma').onclick=showDiploma;
 $('dipClose').onclick=()=>$('diploma').classList.add('hide');
 $('dipSave').onclick=()=>{const a=document.createElement('a');a.download='diploma_barquitos.png';a.href=$('dipCanvas').toDataURL('image/png');a.click();};
 $('advCard').onclick=()=>{adventure=true;reset();$('menu').classList.add('hide');$('game').classList.remove('hide');render();};
-$('avatarRow').innerHTML=AVATARS.map(a=>`<button type="button" data-avatar="${a}" aria-label="Avatar ${a}">${a}</button>`).join('');
-$('nameInput').value=profile.name;
-let resetArmed=0;
-$('resetProfile').onclick=()=>{
-  if(Date.now()-resetArmed>4000){resetArmed=Date.now();$('resetProfile').textContent='¿Seguro? Pulsa otra vez';
-    setTimeout(()=>{$('resetProfile').textContent='Reiniciar mi progreso';},4000);return;}
-  resetArmed=0;profile={name:'',avatar:'🦊',level:1,crown:false,best:{}};saveProfile();clearGame();
-  $('nameInput').value='';$('resetProfile').textContent='Reiniciar mi progreso';renderProfile();
-};
+$('avatarRow').innerHTML=AVATARS.map((a,i)=>`<button type="button" class="avatar-choice" data-avatar="${a}"><span class="animal">${a}</span><span class="animal-name">${AVATAR_NAMES[i]}</span></button>`).join('');
+const openModal=(id,focus)=>{$(id).classList.remove('hide');$(focus).focus({preventScroll:true});};
+const closeModal=(id,focus)=>{$(id).classList.add('hide');$(focus)?.focus({preventScroll:true});};
+const isOpen=id=>!$(id).classList.contains('hide');
+// Editar nombre y mascota: nada cambia hasta pulsar «Guardar cambios»
+let pickedAvatar=profile.avatar;
+function pickAvatar(a){
+  pickedAvatar=a;$('editPreview').textContent=a;
+  document.querySelectorAll('[data-avatar]').forEach(b=>{const on=b.dataset.avatar===a;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on);});
+}
+const closeEdit=()=>closeModal('editModal','profileEditOpen');
+$('profileEditOpen').onclick=()=>{$('nameInput').value=profile.name;pickAvatar(profile.avatar);openModal('editModal','nameInput');};
+$('editCancel').onclick=closeEdit;
+$('editSave').onclick=()=>{profile.name=$('nameInput').value.trim();profile.avatar=pickedAvatar;saveProfile();renderProfile();closeEdit();};
+$('nameInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();$('editSave').click();}};
+document.querySelectorAll('[data-avatar]').forEach(b=>b.onclick=()=>pickAvatar(b.dataset.avatar));
+const closeReset=()=>closeModal('resetModal','resetProfile');
+$('resetProfile').onclick=()=>openModal('resetModal','resetCancel');
+$('resetCancel').onclick=closeReset;
+$('resetConfirm').onclick=()=>{profile={name:'',avatar:'🦊',level:1,crown:false,best:{}};saveProfile();clearGame();renderProfile();closeReset();};
 $('editProfile').onclick=()=>{renderProfile();$('profileModal').classList.remove('hide');$('profileClose').focus({preventScroll:true});};
 $('pfPlay').onclick=()=>{$('profileModal').classList.add('hide');$('advCard').click();};
-$('profileClose').onclick=()=>$('profileModal').classList.add('hide');
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('diploma').classList.contains('hide'))$('profileModal').classList.add('hide');});
-$('nameInput').oninput=()=>{profile.name=$('nameInput').value.trim();saveProfile();renderProfile();};
-document.querySelectorAll('[data-avatar]').forEach(b=>b.onclick=()=>{profile.avatar=b.dataset.avatar;saveProfile();renderProfile();});
+const closeProfile=()=>closeModal('profileModal',$('duelBox').classList.contains('hide')?'editProfile':'duelEditProfile');
+$('profileClose').onclick=closeProfile;
+// Tocar fuera cierra la ventana, como en Make 24 y EquilibraX
+[['profileModal',closeProfile],['editModal',closeEdit],['resetModal',closeReset]].forEach(([id,close])=>$(id).addEventListener('click',e=>{if(e.target.id===id)close();}));
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||isOpen('diploma'))return;
+  if(isOpen('resetModal'))closeReset();else if(isOpen('editModal'))closeEdit();else if(isOpen('profileModal'))closeProfile();
+});
 renderProfile();
 function showDuelScreen(open){
   $('menu').classList.toggle('duel-view',open);
